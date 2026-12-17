@@ -1,0 +1,26 @@
+name: Stage 1 validation
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: "2.4.0"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m unittest discover -s tests -v
+      - run: k6 inspect benchmarks/k6/sentiment.js
+      - run: k6 inspect -e RELAY_PROFILE=trace benchmarks/k6/sentiment.js
+      - run: python tests/k6_smoke.py
