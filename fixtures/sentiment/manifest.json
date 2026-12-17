@@ -1,0 +1,42 @@
+{
+  "model": "sentiment",
+  "version": "v1",
+  "source": {
+    "repository": "distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+    "revision": "714eb0fa89d2f80546fda750413ed43d93601a13",
+    "license": "Apache-2.0"
+  },
+  "artifacts": {
+    "onnx/model.onnx": "252cf7048af94a1599019fef35961b2bd3d6db13df0b0a4b032b92baeae31939",
+    "config.json": "582122c8f414793d131e10022ce9ba04e3811a9da6389137ee2f18665b4f4d15",
+    "tokenizer_config.json": "5ab9097b4149371c5fd52b2d6e26cb6f9c07c0d19fcfdda895b1adad6b57c3e0",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "runtime": {
+    "provider": "CPUExecutionProvider",
+    "precision": "fp32",
+    "labels": [
+      "negative",
+      "positive"
+    ],
+    "tokenizer": "DistilBertTokenizer",
+    "max_sequence_tokens": 128,
+    "pad_to_max_length": true,
+    "truncation_side": "right"
+  },
+  "provenance": "Original synthetic feedback written for this project. No user production text or external evaluation corpus.",
+  "golden_status": "expected_labels_pending_worker_validation",
+  "replay": {
+    "path": "replay.json",
+    "order_seed": 417,
+    "proportions": {
+      "short": 6,
+      "medium": 4,
+      "long": 2
+    }
+  },
+  "fixture_sha256": {
+    "contract-cases.json": "24cc99c5316a826f948cac36c7bf5d93c793599b1476fafbcf85318f5ee92b2c",
+    "replay.json": "6ca13e44fe0c4e5479445b00ea53274ec1c476969c6a66127b2c8be744535cae"
+  }
+}

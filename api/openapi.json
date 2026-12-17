@@ -1,0 +1,342 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Relay prediction API",
+    "version": "0.1.0",
+    "description": "Stage 1 contract. The first supported model is sentiment."
+  },
+  "paths": {
+    "/v1/models/{model}/predict": {
+      "post": {
+        "operationId": "predict",
+        "description": "Runs a single stateless inference. Version selection is server-side. The published lab contract is for a private development endpoint.",
+        "parameters": [
+          {
+            "name": "model",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 63,
+              "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "X-Relay-Timeout-Ms",
+            "in": "header",
+            "required": false,
+            "description": "Positive caller budget in milliseconds. Relay uses the lesser of this value and its configured server deadline.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "The gateway checks the 16,384-byte UTF-8 JSON body limit before parsing. The first adapter accepts the sentiment schema.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentimentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A valid prediction from the resolved model version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentimentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid JSON, content type, request schema, or timeout header.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "invalid_request"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "req-example",
+                  "code": "invalid_request",
+                  "message": "Invalid JSON, content type, request schema, or timeout header."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown model.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "model_not_found"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "req-example",
+                  "code": "model_not_found",
+                  "message": "Unknown model."
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body exceeds the byte limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "request_too_large"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "req-example",
+                  "code": "request_too_large",
+                  "message": "Request body exceeds the byte limit."
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Admission or caller quota is full.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "overloaded"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "req-example",
+                  "code": "overloaded",
+                  "message": "Admission or caller quota is full."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected internal failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "internal_error"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "req-example",
+                  "code": "internal_error",
+                  "message": "Unexpected internal failure."
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Serving capacity is temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "unavailable"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "req-example",
+                  "code": "unavailable",
+                  "message": "Serving capacity is temporarily unavailable."
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "The effective request deadline expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "deadline_exceeded"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "req-example",
+                  "code": "deadline_exceeded",
+                  "message": "The effective request deadline expired."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SentimentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S",
+            "description": "Feedback text with at least one non-whitespace character. The tokenizer applies right truncation at 128 tokens including special tokens."
+          }
+        }
+      },
+      "SentimentResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "model",
+          "version",
+          "prediction"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "model": {
+            "const": "sentiment"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "prediction": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "confidence"
+            ],
+            "properties": {
+              "label": {
+                "enum": [
+                  "negative",
+                  "positive"
+                ]
+              },
+              "confidence": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "code",
+          "message"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "code": {
+            "enum": [
+              "invalid_request",
+              "model_not_found",
+              "request_too_large",
+              "overloaded",
+              "internal_error",
+              "unavailable",
+              "deadline_exceeded"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      }
+    }
+  }
+}

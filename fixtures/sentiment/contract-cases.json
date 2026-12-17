@@ -1,0 +1,100 @@
+[
+  {
+    "id": "positive",
+    "body": {
+      "text": "I love this product. It works perfectly and the service was excellent."
+    },
+    "status": 200,
+    "expected_label": "positive"
+  },
+  {
+    "id": "negative",
+    "body": {
+      "text": "This product is terrible. It broke immediately and I regret buying it."
+    },
+    "status": 200,
+    "expected_label": "negative"
+  },
+  {
+    "id": "unicode",
+    "body": {
+      "text": "The café delivery was prompt ☕."
+    },
+    "status": 200
+  },
+  {
+    "id": "empty",
+    "body": {
+      "text": ""
+    },
+    "status": 400
+  },
+  {
+    "id": "blank",
+    "body": {
+      "text": " \t\n "
+    },
+    "status": 400
+  },
+  {
+    "id": "wrong_type",
+    "body": {
+      "text": 17
+    },
+    "status": 400
+  },
+  {
+    "id": "missing",
+    "body": {},
+    "status": 400
+  },
+  {
+    "id": "unknown_field",
+    "body": {
+      "text": "Fine",
+      "extra": true
+    },
+    "status": 400
+  },
+  {
+    "id": "max_text_boundary",
+    "body": {
+      "text": {
+        "repeat": "x",
+        "count": 4096
+      }
+    },
+    "status": 200
+  },
+  {
+    "id": "over_text_boundary",
+    "body": {
+      "text": {
+        "repeat": "x",
+        "count": 4097
+      }
+    },
+    "status": 400
+  },
+  {
+    "id": "small_char_count_large_body",
+    "body": {
+      "text": {
+        "repeat": "𐍈",
+        "count": 4096
+      }
+    },
+    "status": 413
+  },
+  {
+    "id": "token_truncation",
+    "body": {
+      "text": {
+        "repeat": "the ",
+        "count": 150
+      }
+    },
+    "status": 200,
+    "expected_truncation": true
+  }
+]

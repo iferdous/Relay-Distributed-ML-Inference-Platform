@@ -1,0 +1,62 @@
+[
+  {
+    "id": "r01",
+    "bucket": "short",
+    "text": "Excellent service."
+  },
+  {
+    "id": "r02",
+    "bucket": "medium",
+    "text": "The order arrived early and the installation took only a few minutes. Support answered my question on the first try."
+  },
+  {
+    "id": "r03",
+    "bucket": "short",
+    "text": "Broke after one day."
+  },
+  {
+    "id": "r04",
+    "bucket": "medium",
+    "text": "The packaging looked fine, but the power button stopped working the next day. The replacement form would not load."
+  },
+  {
+    "id": "r05",
+    "bucket": "short",
+    "text": "Easy to set up."
+  },
+  {
+    "id": "r06",
+    "bucket": "long",
+    "text": "I ordered this as a replacement for a device I had used for several years. The package arrived in good condition, and the printed guide made it easy to assemble the stand and connect the cables. I spent the first evening comparing the controls with the older model. The new controls were easy to reach, and the display was readable from across the room. I tried the default settings for several days before changing anything. When I contacted support to ask about another cable, they replied quickly and explained which connection I needed. I would recommend this model to someone who wants a simple setup and helpful support."
+  },
+  {
+    "id": "r07",
+    "bucket": "short",
+    "text": "The app keeps crashing."
+  },
+  {
+    "id": "r08",
+    "bucket": "medium",
+    "text": "I had to call twice to resolve a billing error. The second person was helpful, but the process took most of the afternoon."
+  },
+  {
+    "id": "r09",
+    "bucket": "short",
+    "text": "Great build quality."
+  },
+  {
+    "id": "r10",
+    "bucket": "medium",
+    "text": "The setup was straightforward. I found the accessibility controls quickly and the instructions were clear enough to follow without another device."
+  },
+  {
+    "id": "r11",
+    "bucket": "short",
+    "text": "I would return it."
+  },
+  {
+    "id": "r12",
+    "bucket": "long",
+    "text": "I bought the device ahead of a long trip because the description said I could use it offline. Before leaving home I followed the setup guide, downloaded the content, and restarted the device to check that everything was available. It worked while the network was connected. At the station the device asked me to sign in again and would not show the saved files. I contacted the support team after arriving and tried each suggested fix, including resetting the settings and starting the download again. The same issue returned the next morning. I would have chosen a different product if the offline limitation had been clear."
+  }
+]

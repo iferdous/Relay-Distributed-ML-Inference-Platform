@@ -1,0 +1,6 @@
+.relay/
+.venv/
+__pycache__/
+.DS_Store
+benchmarks/runs/
+*.onnx
