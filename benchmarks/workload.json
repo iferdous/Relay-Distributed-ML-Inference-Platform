@@ -1,0 +1,59 @@
+{
+  "model": "sentiment",
+  "thresholds": {
+    "status": "provisional_stage3_pilot",
+    "success_rate": 0.99,
+    "p95_ms": 250,
+    "request_deadline_ms": 400,
+    "client_timeout_ms": 1000
+  },
+  "generator": {
+    "pre_allocated_vus": 25,
+    "max_vus": 120,
+    "steady_rate_per_second": 10,
+    "steady_duration": "60s",
+    "trace_start_rate": 1
+  },
+  "trace": [
+    {
+      "phase": "quiet",
+      "duration": "10s",
+      "target": 1
+    },
+    {
+      "phase": "ramp",
+      "duration": "20s",
+      "target": 10
+    },
+    {
+      "phase": "steady",
+      "duration": "40s",
+      "target": 10
+    },
+    {
+      "phase": "spike_entry",
+      "duration": "1s",
+      "target": 40
+    },
+    {
+      "phase": "burst",
+      "duration": "30s",
+      "target": 40
+    },
+    {
+      "phase": "saturation_probe",
+      "duration": "20s",
+      "target": 80
+    },
+    {
+      "phase": "recovery_entry",
+      "duration": "5s",
+      "target": 10
+    },
+    {
+      "phase": "recovery",
+      "duration": "30s",
+      "target": 10
+    }
+  ]
+}
