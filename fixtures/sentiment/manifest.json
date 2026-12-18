@@ -22,7 +22,18 @@
     "tokenizer": "DistilBertTokenizer",
     "max_sequence_tokens": 128,
     "pad_to_max_length": true,
-    "truncation_side": "right"
+    "truncation_side": "right",
+    "onnx_opset": 11,
+    "preprocessing_revision": "bert-wordpiece-v1",
+    "inputs": {
+      "input_ids": "tensor(int64)",
+      "attention_mask": "tensor(int64)"
+    },
+    "output": {
+      "name": "logits",
+      "type": "tensor(float)",
+      "classes": 2
+    }
   },
   "provenance": "Original synthetic feedback written for this project. No user production text or external evaluation corpus.",
   "golden_status": "expected_labels_pending_worker_validation",
@@ -38,5 +49,11 @@
   "fixture_sha256": {
     "contract-cases.json": "24cc99c5316a826f948cac36c7bf5d93c793599b1476fafbcf85318f5ee92b2c",
     "replay.json": "6ca13e44fe0c4e5479445b00ea53274ec1c476969c6a66127b2c8be744535cae"
+  },
+  "artifact_bytes": {
+    "onnx/model.onnx": 267955711,
+    "config.json": 629,
+    "tokenizer_config.json": 48,
+    "vocab.txt": 231508
   }
 }
