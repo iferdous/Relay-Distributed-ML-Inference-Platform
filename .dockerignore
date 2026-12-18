@@ -1,0 +1,7 @@
+**
+!worker/
+!worker/*.py
+!worker/requirements.txt
+!fixtures/
+!fixtures/sentiment/
+!fixtures/sentiment/manifest.json
