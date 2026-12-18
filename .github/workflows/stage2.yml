@@ -1,0 +1,47 @@
+name: Stage 2 worker
+
+on:
+  push:
+    paths:
+      - .dockerignore
+      - .github/workflows/stage2.yml
+      - fixtures/sentiment/**
+      - scripts/stage2_*
+      - worker/**
+  pull_request:
+    paths:
+      - .dockerignore
+      - .github/workflows/stage2.yml
+      - fixtures/sentiment/**
+      - scripts/stage2_*
+      - worker/**
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      TOKENIZERS_PARALLELISM: "false"
+      OPENBLAS_NUM_THREADS: "1"
+      RELAY_MODEL_DIR: .relay/models/sentiment-v1
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install pinned worker dependencies
+        run: python -m pip install --only-binary=:all: -r worker/requirements.txt
+      - name: Verify model artifacts
+        run: python -m worker.bundle --dest "$RELAY_MODEL_DIR"
+      - name: Verify lifecycle, tokenizer, and ONNX batch equivalence
+        run: python -m unittest discover -s worker/tests -v
+      - name: Build and exercise the Linux worker image
+        run: |
+          docker build -f worker/Dockerfile -t relay-worker:stage2 .
+          bash scripts/stage2_container.sh
