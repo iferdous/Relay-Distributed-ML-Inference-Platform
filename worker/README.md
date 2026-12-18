@@ -35,3 +35,9 @@ RELAY_MODEL_DIR=.relay/models/sentiment-v1 \
 Start the worker directly with `python -m worker.http_service --bundle .relay/models/sentiment-v1`. The direct listener defaults to loopback on port 8081. ONNX Runtime defaults to two intra-op threads, one inter-op thread, and one admitted request at a time. Override `--threads` or `--concurrency` for experiments and record the change. Full capacity returns 429. A corrupt bundle stays failed and never admits inference. SIGTERM closes admission and allows already admitted requests to finish within the container's shutdown grace.
 
 The next stage puts the Go gateway and gRPC contract in front of the same inference model. Use the [serving walkthrough](../docs/stages/03-go-gateway-and-baseline.md) for the platform baseline.
+
+## Verified local profile
+
+The [ARM64 profile](../benchmarks/stage2-local-arm64.json) records a cold startup and 60 sequential predictions after five HTTP warmup requests. This run reached readiness **636 ms** after model loading started. Warm ONNX inference was **55.7 ms p50** and **93.2 ms p95**. Peak container memory increased from about **660 MiB** at readiness to **673 MiB** after the probes and measured traffic. With one request slot, an eight-request burst returned one prediction and seven explicit overload responses.
+
+These measurements cover the private worker endpoint on one machine. The Stage 3 benchmark will measure the full serving path.

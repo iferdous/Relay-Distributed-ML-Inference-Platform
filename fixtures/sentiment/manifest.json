@@ -36,7 +36,7 @@
     }
   },
   "provenance": "Original synthetic feedback written for this project. No user production text or external evaluation corpus.",
-  "golden_status": "expected_labels_pending_worker_validation",
+  "golden_status": "verified_in_container",
   "replay": {
     "path": "replay.json",
     "order_seed": 417,

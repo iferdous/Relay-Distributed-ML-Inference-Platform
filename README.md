@@ -8,8 +8,9 @@ Relay is a Go and Python model serving project for deploying versioned ONNX mode
 - [Prediction API and error contract](api/README.md)
 - [Pinned model and synthetic fixtures](fixtures/sentiment/README.md)
 - [Benchmark workload and usage](benchmarks/README.md)
+- [CPU worker build and verification](worker/README.md)
 
-Stage 1 defines the contract, fixtures and load generator. The benchmark targets are provisional until the Stage 3 serving pilot. Stage 2 builds the actual Python ONNX worker and verifies the model's outputs.
+Stages 1 and 2 are complete. The Dockerized CPU worker serves the pinned sentiment model and passed golden, invalid-input, corruption, and lifecycle checks. The benchmark targets remain provisional until the Stage 3 gateway pilot.
 
 ## Validate Stage 1
 
@@ -23,4 +24,4 @@ python -m unittest discover -s tests -v
 python tests/k6_smoke.py
 ```
 
-The k6 smoke test uses a local HTTP stub to verify that the harness accepts a valid result and rejects a mismatched serving version. The real worker is the next stage.
+The k6 smoke test uses a local HTTP stub to verify that the harness accepts a valid result and rejects a mismatched serving version. Use the worker guide to exercise the real ONNX model.
