@@ -1,0 +1,110 @@
+{
+  "collected_at_utc": "2026-12-18T23:50:19.621065+00:00",
+  "worker_code_commit": "be9a43430a46615b46fbd088abaefad4fac8718f",
+  "scope": "Local synthetic single-worker profile using a native Linux ARM64 container. One run.",
+  "environment": {
+    "host_cpu": "Apple M3",
+    "docker_engine": "29.5.2",
+    "image_id": "sha256:4010bf2f88aba092b6a6c34907d588fe6188705b5cd5234e99962fff37dd66ca",
+    "platform": "linux/arm64",
+    "image_base": "python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+    "worker_uid": 10001,
+    "cpu_limit_cores": 2.0,
+    "memory_limit_bytes": 1610612736,
+    "onnxruntime": "1.24.4",
+    "intra_op_threads": 2,
+    "inter_op_threads": 1,
+    "request_slots": 1
+  },
+  "model": {
+    "name": "sentiment",
+    "version": "v1",
+    "artifact_sha256": {
+      "onnx/model.onnx": "252cf7048af94a1599019fef35961b2bd3d6db13df0b0a4b032b92baeae31939",
+      "config.json": "582122c8f414793d131e10022ce9ba04e3811a9da6389137ee2f18665b4f4d15",
+      "tokenizer_config.json": "5ab9097b4149371c5fd52b2d6e26cb6f9c07c0d19fcfdda895b1adad6b57c3e0",
+      "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+    }
+  },
+  "method": {
+    "cold_start_boundary": "Start of worker model loading to ready after one in-process warmup inference.",
+    "warmup_http_requests": 5,
+    "timed_http_requests": 60,
+    "workload_sha256": "6ca13e44fe0c4e5479445b00ea53274ec1c476969c6a66127b2c8be744535cae",
+    "timing": "Nearest-rank percentiles from sequential requests through the private loopback HTTP endpoint.",
+    "resource_scope": "Container cgroup samples are cumulative. The final sample includes fixture, burst, and profile traffic."
+  },
+  "observations": {
+    "burst_statuses": {
+      "200": 1,
+      "429": 7
+    },
+    "fixture_cases": 12,
+    "predictions": {
+      "negative": {
+        "confidence": 0.9995757599258556,
+        "label": "negative"
+      },
+      "positive": {
+        "confidence": 0.9998773346001268,
+        "label": "positive"
+      }
+    },
+    "profile_requests": 60,
+    "startup_ms": 636.4241250000049,
+    "timing_ms": {
+      "http_round_trip": {
+        "p50": 57.723,
+        "p95": 94.64
+      },
+      "inference": {
+        "p50": 55.733,
+        "p95": 93.183
+      },
+      "postprocess": {
+        "p50": 0.063,
+        "p95": 0.073
+      },
+      "preprocess": {
+        "p50": 0.081,
+        "p95": 0.221
+      }
+    }
+  },
+  "resources": {
+    "sampled_at_readiness": {
+      "cgroup_memory_peak_bytes": 691511296,
+      "cgroup_cpu_stat": {
+        "usage_usec": 815579,
+        "user_usec": 590143,
+        "system_usec": 225436,
+        "nice_usec": 0,
+        "nr_periods": 11,
+        "nr_throttled": 0,
+        "throttled_usec": 0,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    },
+    "sampled_after_traffic": {
+      "cgroup_memory_peak_bytes": 705265664,
+      "cgroup_cpu_stat": {
+        "usage_usec": 9347795,
+        "user_usec": 9061930,
+        "system_usec": 285865,
+        "nice_usec": 0,
+        "nr_periods": 58,
+        "nr_throttled": 6,
+        "throttled_usec": 165440,
+        "nr_bursts": 0,
+        "burst_usec": 0
+      }
+    }
+  },
+  "corrupt_bundle": {
+    "readiness": 503,
+    "state": "failed",
+    "live": 200,
+    "predict": 503
+  }
+}
