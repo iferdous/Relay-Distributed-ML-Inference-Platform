@@ -9,7 +9,7 @@
     "/v1/models/{model}/predict": {
       "post": {
         "operationId": "predict",
-        "description": "Runs a single stateless inference. Version selection is server-side. The published lab contract is for a private development endpoint.",
+        "description": "Runs a single stateless inference. Version selection is server-side. The published lab contract is for a private development endpoint. Deployments may require a bearer token when configured.",
         "parameters": [
           {
             "name": "model",
@@ -77,6 +77,39 @@
                   "request_id": "req-example",
                   "code": "invalid_request",
                   "message": "Invalid JSON, content type, request schema, or timeout header."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "A configured bearer token is missing or invalid.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ErrorResponse"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "const": "unauthorized"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "request_id": "req-example",
+                  "code": "unauthorized",
+                  "message": "A valid bearer token is required."
                 }
               }
             }
@@ -237,7 +270,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {},
+          {
+            "labBearer": []
+          }
+        ]
       }
     }
   },
@@ -327,7 +366,8 @@
               "overloaded",
               "internal_error",
               "unavailable",
-              "deadline_exceeded"
+              "deadline_exceeded",
+              "unauthorized"
             ]
           },
           "message": {
@@ -336,6 +376,12 @@
             "maxLength": 512
           }
         }
+      }
+    },
+    "securitySchemes": {
+      "labBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

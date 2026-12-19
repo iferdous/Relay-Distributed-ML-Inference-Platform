@@ -31,7 +31,7 @@ class StageOneContractTests(unittest.TestCase):
         self.assertEqual(body["schema"]["$ref"], "#/components/schemas/SentimentRequest")
         responses = self.predict["responses"]
         self.assertEqual(
-            set(responses), {"200", "400", "404", "413", "429", "500", "503", "504"}
+            set(responses), {"200", "400", "401", "404", "413", "429", "500", "503", "504"}
         )
         success = responses["200"]["content"]["application/json"]
         self.assertEqual(success["schema"]["$ref"], "#/components/schemas/SentimentResponse")
