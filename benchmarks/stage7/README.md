@@ -39,3 +39,16 @@ The arms ran sequentially on the same one-node ARM64 kind cluster with two gatew
 The original collector sampled scheduled status for completed pods as well as live ones. The corrected Prometheus range replay selects only Running or Pending pods for that scheduled-count series. Desired and ready counts in the table come directly from Deployment metrics.
 
 [Matched workload phases](trace.json) · [Deployment and Grafana runbook](../../deploy/stage7/README.md)
+
+
+## Recovery drills and dashboard
+
+- Removing one gateway from Prometheus made both scaling queries empty. Removing the second preserved that state. KEDA reported fallback and warmed two replicas in **39.5 seconds**. Both gateways returned HTTP 200 predictions during complete scrape loss. Restoring both scrapes brought the deployment back to one ready replica.
+- Cordon kept **three requested pods unschedulable** while the HPA wanted four and one remained ready. The 40-second test offered 961 requests and served 427 valid predictions, with 506 HTTP 429s, eight HTTP 503s and 20 HTTP 504s. After uncordon, the first recovered sample showed three warm workers.
+- The dashboard was served by the lab's Grafana instance with **eight provisioned panels**, and a real Prometheus proxy request succeeded.
+
+The measured pair used the original 256 MiB artifact-init memory limit. A Linux cold-worker bootstrap later exited with code 137. The final image uses a 640 MiB limit for the init container's staging and verification of the 268 MB tar. Serving-worker limits stayed at 2 vCPU and 1,536 MiB. The supplemental fault drills used the final version.
+
+[Comparison audit](comparison.json) · [Fault results](faults.json) · [Dashboard verification](dashboard-verification.json) · [Provenance](provenance.json) · [Raw archive](raw-evidence.tar.gz) · [Archive checksum](raw-evidence.tar.gz.sha256)
+
+The checksum-verified ARM64 image export and original observations are retained on SSK under `.relay/`. Extract the raw archive and run `python3 scripts/audit_stage7.py <archive>/comparison <output.json>` to reproduce the comparison from client events and sampled capacity.
