@@ -1,4 +1,4 @@
-"""Private gRPC transport for the unbatched Relay worker."""
+"""Private gRPC transport for the Relay inference worker."""
 
 import argparse
 import logging
@@ -15,20 +15,25 @@ from relay.v1 import inference_pb2 as pb
 from relay.v1 import inference_pb2_grpc as rpc
 
 from .bundle import load_manifest
-from .encoding import InvalidInput
+from .encoding import MAX_BATCH_ITEMS, InvalidInput, validate_text
 from .inference import InferenceItem, SentimentModel
 from .lifecycle import Worker, WorkerOverloaded, WorkerUnavailable
 
 SERVICE = pb.DESCRIPTOR.services_by_name["Inference"].full_name
 MODEL_VERSION = ("sentiment", "v1")
 REVISION = 1
-MESSAGE_LIMIT = 32 * 1024
+MESSAGE_LIMIT = 576 * 1024
 LOGGER = logging.getLogger("relay.worker")
 
 
 class InferenceService(rpc.InferenceServicer):
-    def __init__(self, worker: Worker, registry: CollectorRegistry):
+    def __init__(self, worker: Worker, registry: CollectorRegistry, max_batch_size: int = 1):
         self.worker = worker
+        self.max_batch_size = max_batch_size
+        self.batch_size = Histogram(
+            "relay_worker_batch_size", "Items in executed worker batches.",
+            buckets=(1, 2, 3, 4, 6, 8, 12, 16, 24, 32), registry=registry,
+        )
         self.phases = Histogram(
             "relay_worker_phase_duration_seconds",
             "Duration of completed worker phases.",
@@ -39,45 +44,59 @@ class InferenceService(rpc.InferenceServicer):
     def PredictBatch(self, request, context):
         if (request.model, request.version) != MODEL_VERSION or request.schema_revision != REVISION:
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Unknown model version or schema revision.")
-        if len(request.items) != 1:
-            context.abort(grpc.StatusCode.INVALID_ARGUMENT, "The baseline requires exactly one item.")
-        item = request.items[0]
-        if not 1 <= len(item.request_id) <= 128 or item.WhichOneof("input") != "sentiment":
-            context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Missing request ID or inference input.")
+        if not 1 <= len(request.items) <= self.max_batch_size:
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Batch size exceeds the worker's configured limit.")
+        request_ids = {item.request_id for item in request.items}
+        if len(request_ids) != len(request.items) or any(
+            not 1 <= len(item.request_id) <= 128 or item.WhichOneof("input") != "sentiment"
+            for item in request.items
+        ):
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Invalid or duplicate item identity.")
         if not context.is_active():
             context.abort(grpc.StatusCode.CANCELLED, "The caller is no longer waiting.")
-        try:
-            model, result = self.worker.infer([InferenceItem(item.request_id, item.sentiment.text)])
-        except InvalidInput:
-            return pb.PredictBatchResponse(
-                model=request.model, version=request.version, schema_revision=REVISION,
-                results=[pb.PredictItemResult(
+
+        valid = []
+        results = {}
+        for item in request.items:
+            try:
+                validate_text(item.sentiment.text)
+                valid.append(InferenceItem(item.request_id, item.sentiment.text))
+            except InvalidInput:
+                results[item.request_id] = pb.PredictItemResult(
                     request_id=item.request_id,
                     failure=pb.ItemFailure(code=pb.ItemFailure.INVALID_INPUT),
-                )],
+                )
+        if not valid:
+            return pb.PredictBatchResponse(
+                model=request.model, version=request.version, schema_revision=REVISION,
+                results=[results[item.request_id] for item in request.items],
             )
+        try:
+            model, result = self.worker.infer(valid)
         except WorkerUnavailable:
             context.abort(grpc.StatusCode.UNAVAILABLE, "The worker is not ready.")
         except WorkerOverloaded:
             context.abort(grpc.StatusCode.RESOURCE_EXHAUSTED, "All worker slots are busy.")
         except Exception as error:
-            LOGGER.error("inference_failed request_id=%s type=%s", item.request_id, type(error).__name__)
+            LOGGER.error("inference_failed first_request_id=%s type=%s", valid[0].request_id, type(error).__name__)
             context.abort(grpc.StatusCode.INTERNAL, "Inference failed.")
 
-        prediction = result.predictions[0]
+        self.batch_size.observe(len(valid))
         timing = result.timing_ms
+        for prediction in result.predictions:
+            results[prediction.request_id] = pb.PredictItemResult(
+                request_id=prediction.request_id,
+                sentiment=pb.SentimentPrediction(
+                    label=prediction.label, confidence=prediction.confidence, truncated=prediction.truncated,
+                ),
+            )
         for phase in ("preprocess", "inference", "postprocess"):
             self.phases.labels(phase).observe(getattr(timing, phase) / 1_000)
         if not context.is_active():
             context.abort(grpc.StatusCode.CANCELLED, "The caller is no longer waiting.")
         return pb.PredictBatchResponse(
             model=model.model, version=model.version, schema_revision=REVISION,
-            results=[pb.PredictItemResult(
-                request_id=prediction.request_id,
-                sentiment=pb.SentimentPrediction(
-                    label=prediction.label, confidence=prediction.confidence, truncated=prediction.truncated,
-                ),
-            )],
+            results=[results[item.request_id] for item in request.items],
             timing=pb.Timings(
                 preprocess_ms=timing.preprocess, inference_ms=timing.inference, postprocess_ms=timing.postprocess,
             ),
@@ -93,9 +112,13 @@ def main() -> None:
     parser.add_argument("--metrics-port", type=int, default=9091)
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--concurrency", type=int, default=1)
+    parser.add_argument("--max-batch-size", type=int, default=1)
     args = parser.parse_args()
     if args.bundle is None or not 1 <= args.threads <= 32 or not 1 <= args.concurrency <= 32:
         parser.error("Provide --bundle and set --threads and --concurrency between 1 and 32.")
+
+    if not 1 <= args.max_batch_size <= MAX_BATCH_ITEMS:
+        parser.error(f"--max-batch-size must be between 1 and {MAX_BATCH_ITEMS}.")
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     worker = Worker(args.concurrency)
@@ -134,7 +157,7 @@ def main() -> None:
             pool, maximum_concurrent_rpcs=args.concurrency + 4,
             options=(("grpc.max_receive_message_length", MESSAGE_LIMIT), ("grpc.max_send_message_length", MESSAGE_LIMIT)),
         )
-        rpc.add_InferenceServicer_to_server(InferenceService(worker, registry), server)
+        rpc.add_InferenceServicer_to_server(InferenceService(worker, registry, args.max_batch_size), server)
         health_pb2_grpc.add_HealthServicer_to_server(health_service, server)
         server.add_insecure_port(f"{args.host}:{args.port}")
         metrics, _ = start_http_server(args.metrics_port, addr=args.host, registry=registry)
