@@ -71,6 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--steady-only", action="store_true", help="Audit a supplemental steady sweep without a trace.")
     args = parser.parse_args()
     manifest = json.loads((args.run / "manifest.json").read_text())
     summary = json.loads((args.run / "summary.json").read_text())
@@ -78,11 +79,13 @@ def main():
     assert manifest["steady_seconds"] == int(manifest["workload"]["generator"]["steady_duration"].removesuffix("s"))
     assert len(summary["trials"]) == len(manifest["rates"]) * manifest["trials_per_rate"]
     assert Counter(t["offered_rps"] for t in summary["trials"]) == dict.fromkeys(manifest["rates"], manifest["trials_per_rate"])
-    assert summary["trace"] is not None
+    if not args.steady_only:
+        assert summary["trace"] is not None
 
     reconciliation = {}
     raw_checksums = []
-    for trial in [*summary["trials"], summary["trace"]]:
+    trials = summary["trials"] + ([summary["trace"]] if summary["trace"] else [])
+    for trial in trials:
         directory = args.run / trial["trial"]
         raw = directory / "metrics.json.gz"
         recalculated = summarize(raw, trial["duration_s"], manifest["workload"]["thresholds"])
@@ -96,11 +99,14 @@ def main():
         with raw.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         raw_checksums.append(f"{digest}  {trial['trial']}/metrics.json.gz")
-    assert summary["highest_passing_offered_rps"] is not None
-    assert summary["first_missed_offered_rps"] is not None
+    if not args.steady_only:
+        assert summary["highest_passing_offered_rps"] is not None
+        assert summary["first_missed_offered_rps"] is not None
 
-    phases = trace_phases(args.run / summary["trace"]["trial"] / "metrics.json.gz", manifest["workload"]["trace"])
-    assert sum(p.get("relay_issued", 0) for p in phases) == summary["trace"]["issued"]
+    phases = []
+    if summary["trace"]:
+        phases = trace_phases(args.run / summary["trace"]["trial"] / "metrics.json.gz", manifest["workload"]["trace"])
+        assert sum(p.get("relay_issued", 0) for p in phases) == summary["trace"]["issued"]
     args.output.mkdir(parents=True, exist_ok=True)
     for name in ("manifest.json", "steady.csv"):
         shutil.copyfile(args.run / name, args.output / name)
