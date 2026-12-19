@@ -1,0 +1,68 @@
+name: Stage 4 batching
+
+on:
+  push:
+    paths:
+      - .github/workflows/stage4.yml
+      - .dockerignore
+      - batcher/**
+      - gateway/**
+      - cmd/**
+      - worker/**
+      - compose*.yaml
+      - scripts/stage4_*
+      - scripts/run_stage4_benchmark.py
+  pull_request:
+    paths:
+      - .github/workflows/stage4.yml
+      - .dockerignore
+      - batcher/**
+      - gateway/**
+      - cmd/**
+      - worker/**
+      - compose*.yaml
+      - scripts/stage4_*
+      - scripts/run_stage4_benchmark.py
+
+permissions:
+  contents: read
+
+jobs:
+  batching:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RELAY_HTTP_PORT: 18080
+      RELAY_GATEWAY_METRICS_PORT: 19090
+      RELAY_WORKER_METRICS_PORT: 19091
+      RELAY_BATCH_FORMATION: 20ms
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.12"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify scheduler timing, shutdown, fairness, and data races
+        run: |
+          go test -race ./...
+          go test -race -count=10 ./batcher
+          go vet ./...
+      - name: Build the batching topology
+        run: |
+          python -m worker.bundle --dest .relay/models/sentiment-v1
+          docker compose -f compose.yaml -f compose.stage4.yaml up -d --build --wait --wait-timeout 100
+      - name: Verify real HTTP batching and ONNX equivalence at supported caps
+        run: |
+          python scripts/stage3_smoke.py http://127.0.0.1:18080
+          python scripts/stage4_smoke.py http://127.0.0.1:18080 http://127.0.0.1:19090/metrics
+          docker compose -f compose.yaml -f compose.stage4.yaml exec -T worker python - < scripts/stage4_worker_probe.py
+      - name: Show diagnostics
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.stage4.yaml logs --no-color
+      - name: Stop the batching topology
+        if: always()
+        run: docker compose -f compose.yaml -f compose.stage4.yaml down
