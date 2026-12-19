@@ -1,0 +1,93 @@
+name: Stage 7 Kubernetes autoscaling
+
+on:
+  push:
+    paths: &stage7
+      - .github/workflows/stage7.yml
+      - batcher/**
+      - cluster/**
+      - cmd/**
+      - deploy/stage7/**
+      - gateway/**
+      - registry/**
+      - scripts/*stage7*
+      - benchmarks/k6/stage7.js
+      - benchmarks/stage7/trace.json
+      - worker/grpc_service.py
+  pull_request:
+    paths: *stage7
+
+permissions:
+  contents: read
+
+jobs:
+  autoscaling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.12"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: "2.4.0"
+      - name: Verify races and the replica ownership contract
+        run: |
+          go test -race ./...
+          go vet ./...
+      - name: Prepare the pinned kind cluster and sentiment artifact
+        run: |
+          mkdir -p "$RUNNER_TEMP/relay-bin"
+          curl --fail --silent --show-error --location --retry 3 https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o "$RUNNER_TEMP/relay-bin/kind"
+          chmod +x "$RUNNER_TEMP/relay-bin/kind"
+          export PATH="$RUNNER_TEMP/relay-bin:$PATH"
+          echo "$RUNNER_TEMP/relay-bin" >> "$GITHUB_PATH"
+          docker build -f worker/Dockerfile -t relay-worker:stage6 -t relay-worker:stage7 .
+          docker build -f registry/Dockerfile -t relay-registry:stage6 -t relay-registry:stage7 .
+          docker build -f gateway/Dockerfile -t relay-gateway:stage6 -t relay-gateway:stage7 .
+          RELAY_SKIP_BUILD=1 bash scripts/stage6_up.sh
+          python3 -m worker.bundle --dest .relay/models/sentiment-v1
+          python3 -m scripts.stage6_pack --bundle .relay/models/sentiment-v1 --manifest fixtures/sentiment/manifest.json --output .relay/stage6/sentiment.tar
+          export KUBECONFIG="$PWD/.relay/stage6/kubeconfig"
+          kubectl -n relay-stage6 exec -i deploy/relay-operator -- /relayctl register --model sentiment < .relay/stage6/sentiment.tar
+          kubectl -n relay-stage6 exec deploy/relay-operator -- /relayctl deploy --model sentiment --replicas 1
+          kubectl -n relay-stage6 exec deploy/relay-operator -- /relayctl wait --model sentiment
+      - name: Install KEDA and verify reset and scrape coverage rules
+        run: |
+          RELAY_SKIP_BUILD=1 bash scripts/stage7_up.sh
+          export KUBECONFIG="$PWD/.relay/stage6/kubeconfig"
+          kubectl -n relay-stage6 exec -i deploy/relay-prometheus -- sh -c 'cat >/tmp/relay-rules.test.yaml && promtool test rules /tmp/relay-rules.test.yaml' < deploy/stage7/rules.test.yaml
+      - name: Observe warm scale-up and stabilized downscale during real k6 traffic
+        run: |
+          python3 scripts/run_stage7.py compare .relay/stage7/ci --arms dynamic
+          python3 scripts/audit_stage7.py .relay/stage7/ci .relay/stage7/ci/audit.json
+      - name: Exercise missing-metric fallback
+        run: python3 scripts/stage7_faults.py .relay/stage7/ci-fallback --only fallback
+      - name: Preserve time series and client evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: stage7-kind-autoscaling
+          include-hidden-files: true
+          if-no-files-found: ignore
+          path: |
+            .relay/stage7/ci/
+            .relay/stage7/ci-fallback/
+      - name: Show bounded cluster diagnostics
+        if: failure()
+        run: |
+          if test -s .relay/stage6/kubeconfig; then
+            export KUBECONFIG="$PWD/.relay/stage6/kubeconfig"
+            kubectl -n relay-stage6 get hpa,scaledobjects,pods -o wide || true
+            kubectl -n relay-stage6 describe hpa relay-sentiment-v1 || true
+            kubectl -n keda logs deploy/keda-operator --tail=40 || true
+          fi
+      - name: Remove the isolated cluster
+        if: always()
+        run: kind delete cluster --name relay-stage6
