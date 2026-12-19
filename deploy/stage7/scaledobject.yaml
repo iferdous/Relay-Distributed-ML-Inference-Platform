@@ -1,0 +1,42 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: relay-sentiment-v1
+  namespace: relay-stage6
+spec:
+  scaleTargetRef:
+    name: relay-sentiment-v1
+  pollingInterval: 5
+  minReplicaCount: 1
+  maxReplicaCount: 4
+  fallback:
+    failureThreshold: 2
+    replicas: 2
+    behavior: currentReplicasIfHigher
+  advanced:
+    horizontalPodAutoscalerConfig:
+      name: relay-sentiment-v1
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies: [{type: Pods, value: 2, periodSeconds: 10}]
+        scaleDown:
+          stabilizationWindowSeconds: 35
+          policies: [{type: Pods, value: 1, periodSeconds: 10}]
+  triggers:
+    - type: prometheus
+      name: valid-demand
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://relay-prometheus.relay-stage6.svc:9090
+        query: relay_stage7:demand_rps
+        threshold: "6"
+        ignoreNullValues: "false"
+    - type: prometheus
+      name: queued-and-active
+      metricType: AverageValue
+      metadata:
+        serverAddress: http://relay-prometheus.relay-stage6.svc:9090
+        query: relay_stage7:pressure_items
+        threshold: "1.5"
+        ignoreNullValues: "false"
