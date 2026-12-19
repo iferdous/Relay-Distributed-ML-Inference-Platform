@@ -1,0 +1,124 @@
+{
+  "run_id": "arm64-stage4-formal",
+  "phase": "formal",
+  "source_commit": "09849f1789d7cd3e5148819888e76b7b70ae9343",
+  "git_dirty": false,
+  "frozen_stage3_source": "b9c8caf4573bc6d91a6439402090df6bcbe0fb0a",
+  "images": {
+    "gateway": {
+      "id": "sha256:e6dfcaa2a56e32b810052745f98467f07e27cf17d71e3156981bda88a93e8dde",
+      "cpu_limit": 0.5,
+      "memory_limit": "134217728"
+    },
+    "worker": {
+      "id": "sha256:842f7e0b3c0d4e8eb85934693dcfe92f54cddeb337fcb28ff09e951983ded52a",
+      "cpu_limit": 2,
+      "memory_limit": "1610612736"
+    }
+  },
+  "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, darwin/arm64)",
+  "docker": "29.5.2",
+  "profiles": {
+    "single": [
+      1,
+      "8ms"
+    ],
+    "sixteen": [
+      16,
+      "8ms"
+    ]
+  },
+  "offered_rates": [
+    2,
+    8,
+    15,
+    30
+  ],
+  "steady_seconds": 30,
+  "repeats": 2,
+  "queue_wait": "180ms",
+  "worker_slots": 1,
+  "selection_rule": "At the highest screening rate, prefer batched profiles with p95 within the frozen limit, zero generator drops and no golden mismatches. In that set, select the highest measured goodput, breaking ties by lower p95 and then smaller maximum batch size. If none meet the latency limit, select the highest timely goodput among generator-valid profiles.",
+  "soft_latency_target_ms": 250,
+  "estimated_ms_per_item": 60,
+  "workload": {
+    "model": "sentiment",
+    "thresholds": {
+      "status": "frozen_stage3_baseline",
+      "success_rate": 0.99,
+      "p95_ms": 250,
+      "request_deadline_ms": 400,
+      "client_timeout_ms": 1000
+    },
+    "generator": {
+      "pre_allocated_vus": 25,
+      "max_vus": 120,
+      "steady_rate_per_second": 10,
+      "steady_duration": "60s",
+      "trace_start_rate": 1
+    },
+    "trace": [
+      {
+        "phase": "quiet",
+        "duration": "10s",
+        "target": 1
+      },
+      {
+        "phase": "ramp",
+        "duration": "20s",
+        "target": 10
+      },
+      {
+        "phase": "steady",
+        "duration": "40s",
+        "target": 10
+      },
+      {
+        "phase": "spike_entry",
+        "duration": "1s",
+        "target": 40
+      },
+      {
+        "phase": "burst",
+        "duration": "30s",
+        "target": 40
+      },
+      {
+        "phase": "saturation_probe",
+        "duration": "20s",
+        "target": 80
+      },
+      {
+        "phase": "recovery_entry",
+        "duration": "5s",
+        "target": 10
+      },
+      {
+        "phase": "recovery",
+        "duration": "30s",
+        "target": 10
+      }
+    ],
+    "baseline": {
+      "steady_rates_per_second": [
+        2,
+        6,
+        8,
+        15,
+        30
+      ],
+      "steady_trials_per_rate": 2,
+      "golden_every_n_requests": 12
+    }
+  },
+  "artifact_sha256": {
+    "onnx/model.onnx": "252cf7048af94a1599019fef35961b2bd3d6db13df0b0a4b032b92baeae31939",
+    "config.json": "582122c8f414793d131e10022ce9ba04e3811a9da6389137ee2f18665b4f4d15",
+    "tokenizer_config.json": "5ab9097b4149371c5fd52b2d6e26cb6f9c07c0d19fcfdda895b1adad6b57c3e0",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "fixture_sha256": {
+    "contract-cases.json": "24cc99c5316a826f948cac36c7bf5d93c793599b1476fafbcf85318f5ee92b2c",
+    "replay.json": "6ca13e44fe0c4e5479445b00ea53274ec1c476969c6a66127b2c8be744535cae"
+  }
+}

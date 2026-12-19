@@ -1,0 +1,14 @@
+064d78a2b1a114fea9b87a3de0d23fceb735231ae161acbad0024f9ae1e9a161  direct-rate-015-trial-1/metrics.json.gz
+7a949f168e9d6da1489148a7947095049560b5f967aee4a7492cb2b782f3157c  direct-rate-030-trial-1/metrics.json.gz
+29751ae33704bd8443c5ec5711274de9bb1e499a875d0a834fc79c252f67514d  single-rate-015-trial-1/metrics.json.gz
+da0a3438d23abce3b1b47fef9ebccd8be2fab414cbe3471581a367f686d1ba4f  single-rate-030-trial-1/metrics.json.gz
+c3992123b5ab520778e632beb2e5bd7d28709d237f66a9591cf106c75408d8c8  four-rate-015-trial-1/metrics.json.gz
+e579ecf54b63d599d8c5c6ae17a5c0142d8c6464d91e3cb142b43cb7d2d78c5e  four-rate-030-trial-1/metrics.json.gz
+685689df6636bc0f276febd8793139a4abb9ca96d07c4be2bf39de813aea5f5b  eight-rate-015-trial-1/metrics.json.gz
+88c6dce92b435d4db857e54c1020aaeb39e2a93cc80edd0d83f2140ea59c93ce  eight-rate-030-trial-1/metrics.json.gz
+4723f7f4d491710c69db1e1810191bb0fc825a476c2c42196c238ac1e56bc242  sixteen-rate-015-trial-1/metrics.json.gz
+c25a83dd9d4185c6440b2120d55d1b98faaa2677e302d690e4b340700459176c  sixteen-rate-030-trial-1/metrics.json.gz
+c3ed134e1e6ec457a3a699e8ed2b265d70bfcf8a2626b2fd6793ae48463ded54  thirtytwo-rate-015-trial-1/metrics.json.gz
+e49c94c6ccfb258ec0d861022282a2965a028372b81c822e311128713e214c8b  thirtytwo-rate-030-trial-1/metrics.json.gz
+99bcbce57a8fe25edc981e094a1adfa358874a20f31e8f77dcc99b0ecc642da6  four-long-rate-015-trial-1/metrics.json.gz
+cf5697f6d7516741f81ca0fbd2d7a1bbab1e2008cf096cb4de19b5f3a5bcdf14  four-long-rate-030-trial-1/metrics.json.gz

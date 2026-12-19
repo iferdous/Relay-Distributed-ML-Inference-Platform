@@ -1,0 +1,1512 @@
+{
+  "run_id": "arm64-stage4-formal",
+  "candidate_selection": null,
+  "trials": [
+    {
+      "profile": "single",
+      "trial": "single-rate-002-trial-1",
+      "offered_rps": 2,
+      "started_utc": "2026-12-19T01:21:08+00:00",
+      "ended_utc": "2026-12-19T01:21:39+00:00",
+      "wall_elapsed_s": 30.231,
+      "k6_exit_code": 0,
+      "duration_s": 30,
+      "scheduled_iterations": 61,
+      "issued": 61,
+      "valid": 61,
+      "timely": 61,
+      "valid_rate": 1.0,
+      "goodput_per_s": 2.033333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 6,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 61
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 95,
+      "p95_ms": 150,
+      "p99_ms": 163,
+      "telemetry": {
+        "gateway": {
+          "terminal": 61,
+          "validated": 61,
+          "admitted": 61,
+          "overloaded": 0
+        },
+        "dispatched_batch_sizes": {
+          "count": 61,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 61
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 61,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 61
+          }
+        },
+        "formation_wait_s": {
+          "count": 61,
+          "mean": 1.513590163934427e-05,
+          "p95_upper_bound": 0.001,
+          "nonempty_buckets": {
+            "0.001": 61
+          }
+        },
+        "capacity_wait_s": {
+          "count": 61,
+          "mean": 0.0,
+          "p95_upper_bound": 0.001,
+          "nonempty_buckets": {
+            "0.001": 61
+          }
+        },
+        "worker_rpc_s": {
+          "count": 61,
+          "mean": 0.09513869880327872,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.075": 3,
+            "0.1": 50,
+            "0.15": 6,
+            "0.2": 2
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "single",
+      "trial": "single-rate-008-trial-1",
+      "offered_rps": 8,
+      "started_utc": "2026-12-19T01:21:42+00:00",
+      "ended_utc": "2026-12-19T01:22:12+00:00",
+      "wall_elapsed_s": 30.255,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 241,
+      "issued": 241,
+      "valid": 230,
+      "timely": 217,
+      "valid_rate": 0.9543568464730291,
+      "goodput_per_s": 7.233333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 21,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 230,
+        "429": 10,
+        "504": 1
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 68,
+      "p95_ms": 274,
+      "p99_ms": 410,
+      "telemetry": {
+        "gateway": {
+          "terminal": 241,
+          "validated": 241,
+          "admitted": 241,
+          "overloaded": 10
+        },
+        "dispatched_batch_sizes": {
+          "count": 234,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 234
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 231,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 231
+          }
+        },
+        "formation_wait_s": {
+          "count": 234,
+          "mean": 0.00040760309829059797,
+          "p95_upper_bound": 0.001,
+          "nonempty_buckets": {
+            "0.001": 229,
+            "0.01": 2,
+            "0.025": 1,
+            "0.05": 2
+          }
+        },
+        "capacity_wait_s": {
+          "count": 234,
+          "mean": 0.013260499833333333,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.001": 181,
+            "0.003": 3,
+            "0.005": 3,
+            "0.01": 3,
+            "0.025": 7,
+            "0.05": 12,
+            "0.075": 7,
+            "0.1": 6,
+            "0.15": 10,
+            "0.2": 2
+          }
+        },
+        "worker_rpc_s": {
+          "count": 234,
+          "mean": 0.08561998155555559,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.003": 1,
+            "0.025": 1,
+            "0.05": 1,
+            "0.075": 156,
+            "0.1": 25,
+            "0.15": 30,
+            "0.2": 11,
+            "0.25": 6,
+            "0.3": 1,
+            "0.4": 1,
+            "0.5": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "single",
+      "trial": "single-rate-015-trial-1",
+      "offered_rps": 15,
+      "started_utc": "2026-12-19T01:22:16+00:00",
+      "ended_utc": "2026-12-19T01:22:46+00:00",
+      "wall_elapsed_s": 30.362,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 451,
+      "issued": 451,
+      "valid": 413,
+      "timely": 395,
+      "valid_rate": 0.9157427937915743,
+      "goodput_per_s": 13.166666666666666,
+      "dropped_iterations": 0,
+      "golden_checks": 38,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 413,
+        "429": 37,
+        "504": 1
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 183,
+      "p95_ms": 248,
+      "p99_ms": 360,
+      "telemetry": {
+        "gateway": {
+          "terminal": 451,
+          "validated": 451,
+          "admitted": 451,
+          "overloaded": 37
+        },
+        "dispatched_batch_sizes": {
+          "count": 420,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 420
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 414,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 414
+          }
+        },
+        "formation_wait_s": {
+          "count": 420,
+          "mean": 0.0398674894952381,
+          "p95_upper_bound": 0.1,
+          "nonempty_buckets": {
+            "0.001": 111,
+            "0.003": 2,
+            "0.005": 2,
+            "0.01": 11,
+            "0.025": 38,
+            "0.05": 88,
+            "0.075": 92,
+            "0.1": 69,
+            "0.15": 7
+          }
+        },
+        "capacity_wait_s": {
+          "count": 420,
+          "mean": 0.0595193604666667,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.001": 41,
+            "0.003": 1,
+            "0.005": 4,
+            "0.01": 4,
+            "0.025": 11,
+            "0.05": 23,
+            "0.075": 284,
+            "0.1": 25,
+            "0.15": 22,
+            "0.2": 5
+          }
+        },
+        "worker_rpc_s": {
+          "count": 420,
+          "mean": 0.07109085660714287,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.003": 3,
+            "0.005": 1,
+            "0.05": 1,
+            "0.075": 351,
+            "0.1": 30,
+            "0.15": 24,
+            "0.2": 6,
+            "0.25": 2,
+            "0.3": 1,
+            "0.4": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "single",
+      "trial": "single-rate-030-trial-1",
+      "offered_rps": 30,
+      "started_utc": "2026-12-19T01:22:50+00:00",
+      "ended_utc": "2026-12-19T01:23:20+00:00",
+      "wall_elapsed_s": 30.339,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 901,
+      "issued": 901,
+      "valid": 326,
+      "timely": 262,
+      "valid_rate": 0.36182019977802443,
+      "goodput_per_s": 8.733333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 76,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 326,
+        "429": 565,
+        "504": 10
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 188,
+      "p95_ms": 288,
+      "p99_ms": 402,
+      "telemetry": {
+        "gateway": {
+          "terminal": 901,
+          "validated": 901,
+          "admitted": 901,
+          "overloaded": 565
+        },
+        "dispatched_batch_sizes": {
+          "count": 401,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 401
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 336,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 336
+          }
+        },
+        "formation_wait_s": {
+          "count": 401,
+          "mean": 0.0739476460099751,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.001": 44,
+            "0.003": 2,
+            "0.005": 1,
+            "0.01": 4,
+            "0.025": 10,
+            "0.05": 27,
+            "0.075": 36,
+            "0.1": 194,
+            "0.15": 83
+          }
+        },
+        "capacity_wait_s": {
+          "count": 401,
+          "mean": 0.0690580038852868,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.001": 18,
+            "0.003": 7,
+            "0.005": 4,
+            "0.01": 10,
+            "0.025": 21,
+            "0.05": 5,
+            "0.075": 237,
+            "0.1": 48,
+            "0.15": 31,
+            "0.2": 20
+          }
+        },
+        "worker_rpc_s": {
+          "count": 401,
+          "mean": 0.07476599148877801,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.001": 4,
+            "0.003": 10,
+            "0.005": 5,
+            "0.01": 10,
+            "0.025": 27,
+            "0.05": 6,
+            "0.075": 238,
+            "0.1": 49,
+            "0.15": 28,
+            "0.2": 7,
+            "0.25": 12,
+            "0.3": 1,
+            "0.4": 3,
+            "0.5": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "sixteen",
+      "trial": "sixteen-rate-002-trial-1",
+      "offered_rps": 2,
+      "started_utc": "2026-12-19T01:23:24+00:00",
+      "ended_utc": "2026-12-19T01:23:54+00:00",
+      "wall_elapsed_s": 30.245,
+      "k6_exit_code": 0,
+      "duration_s": 30,
+      "scheduled_iterations": 61,
+      "issued": 61,
+      "valid": 61,
+      "timely": 61,
+      "valid_rate": 1.0,
+      "goodput_per_s": 2.033333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 6,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 61
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 100,
+      "p95_ms": 152,
+      "p99_ms": 244,
+      "telemetry": {
+        "gateway": {
+          "terminal": 61,
+          "validated": 61,
+          "admitted": 61,
+          "overloaded": 0
+        },
+        "dispatched_batch_sizes": {
+          "count": 61,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 61
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 61,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 61
+          }
+        },
+        "formation_wait_s": {
+          "count": 61,
+          "mean": 0.008000000000000005,
+          "p95_upper_bound": 0.01,
+          "nonempty_buckets": {
+            "0.01": 61
+          }
+        },
+        "capacity_wait_s": {
+          "count": 61,
+          "mean": 0.0010938251311475408,
+          "p95_upper_bound": 0.003,
+          "nonempty_buckets": {
+            "0.001": 29,
+            "0.003": 31,
+            "0.005": 1
+          }
+        },
+        "worker_rpc_s": {
+          "count": 61,
+          "mean": 0.0944626093770492,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.075": 10,
+            "0.1": 39,
+            "0.15": 9,
+            "0.2": 1,
+            "0.25": 2
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "sixteen",
+      "trial": "sixteen-rate-008-trial-1",
+      "offered_rps": 8,
+      "started_utc": "2026-12-19T01:23:58+00:00",
+      "ended_utc": "2026-12-19T01:24:28+00:00",
+      "wall_elapsed_s": 30.211,
+      "k6_exit_code": 0,
+      "duration_s": 30,
+      "scheduled_iterations": 241,
+      "issued": 241,
+      "valid": 241,
+      "timely": 235,
+      "valid_rate": 1.0,
+      "goodput_per_s": 7.833333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 21,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 241
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 78,
+      "p95_ms": 183,
+      "p99_ms": 266,
+      "telemetry": {
+        "gateway": {
+          "terminal": 241,
+          "validated": 241,
+          "admitted": 241,
+          "overloaded": 0
+        },
+        "dispatched_batch_sizes": {
+          "count": 239,
+          "mean": 1.00836820083682,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 237,
+            "2.0": 2
+          }
+        },
+        "budget_limited_dispatches": 2,
+        "executed_batch_sizes": {
+          "count": 239,
+          "mean": 1.00836820083682,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 237,
+            "2.0": 2
+          }
+        },
+        "formation_wait_s": {
+          "count": 241,
+          "mean": 0.007933609958506229,
+          "p95_upper_bound": 0.01,
+          "nonempty_buckets": {
+            "0.001": 2,
+            "0.01": 239
+          }
+        },
+        "capacity_wait_s": {
+          "count": 241,
+          "mean": 0.005911958348547719,
+          "p95_upper_bound": 0.05,
+          "nonempty_buckets": {
+            "0.001": 89,
+            "0.003": 125,
+            "0.005": 1,
+            "0.01": 2,
+            "0.025": 9,
+            "0.05": 7,
+            "0.075": 2,
+            "0.1": 2,
+            "0.15": 4
+          }
+        },
+        "worker_rpc_s": {
+          "count": 239,
+          "mean": 0.07847351710460247,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.075": 174,
+            "0.1": 31,
+            "0.15": 24,
+            "0.2": 7,
+            "0.25": 3
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "sixteen",
+      "trial": "sixteen-rate-015-trial-1",
+      "offered_rps": 15,
+      "started_utc": "2026-12-19T01:24:32+00:00",
+      "ended_utc": "2026-12-19T01:25:02+00:00",
+      "wall_elapsed_s": 30.381,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 451,
+      "issued": 451,
+      "valid": 378,
+      "timely": 301,
+      "valid_rate": 0.8381374722838137,
+      "goodput_per_s": 10.033333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 38,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 378,
+        "429": 66,
+        "504": 7
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 221,
+      "p95_ms": 310,
+      "p99_ms": 406,
+      "telemetry": {
+        "gateway": {
+          "terminal": 451,
+          "validated": 451,
+          "admitted": 451,
+          "overloaded": 66
+        },
+        "dispatched_batch_sizes": {
+          "count": 326,
+          "mean": 1.205521472392638,
+          "p95_upper_bound": 2.0,
+          "nonempty_buckets": {
+            "1.0": 259,
+            "2.0": 67
+          }
+        },
+        "budget_limited_dispatches": 215,
+        "executed_batch_sizes": {
+          "count": 320,
+          "mean": 1.203125,
+          "p95_upper_bound": 2.0,
+          "nonempty_buckets": {
+            "1.0": 255,
+            "2.0": 65
+          }
+        },
+        "formation_wait_s": {
+          "count": 393,
+          "mean": 0.005699745547073795,
+          "p95_upper_bound": 0.01,
+          "nonempty_buckets": {
+            "0.001": 113,
+            "0.01": 280
+          }
+        },
+        "capacity_wait_s": {
+          "count": 393,
+          "mean": 0.10812278228753189,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.001": 8,
+            "0.003": 13,
+            "0.005": 3,
+            "0.01": 5,
+            "0.025": 17,
+            "0.05": 36,
+            "0.075": 34,
+            "0.1": 14,
+            "0.15": 170,
+            "0.2": 93
+          }
+        },
+        "worker_rpc_s": {
+          "count": 326,
+          "mean": 0.09228224454601237,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.005": 1,
+            "0.01": 2,
+            "0.025": 2,
+            "0.05": 1,
+            "0.075": 201,
+            "0.1": 32,
+            "0.15": 52,
+            "0.2": 19,
+            "0.25": 11,
+            "0.3": 3,
+            "0.4": 2
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "sixteen",
+      "trial": "sixteen-rate-030-trial-1",
+      "offered_rps": 30,
+      "started_utc": "2026-12-19T01:25:06+00:00",
+      "ended_utc": "2026-12-19T01:25:36+00:00",
+      "wall_elapsed_s": 30.339,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 900,
+      "issued": 900,
+      "valid": 372,
+      "timely": 283,
+      "valid_rate": 0.41333333333333333,
+      "goodput_per_s": 9.433333333333334,
+      "dropped_iterations": 0,
+      "golden_checks": 75,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 372,
+        "429": 527,
+        "504": 1
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 187,
+      "p95_ms": 276,
+      "p99_ms": 341,
+      "telemetry": {
+        "gateway": {
+          "terminal": 900,
+          "validated": 900,
+          "admitted": 900,
+          "overloaded": 527
+        },
+        "dispatched_batch_sizes": {
+          "count": 375,
+          "mean": 1.0186666666666666,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 369,
+            "2.0": 5,
+            "3.0": 1
+          }
+        },
+        "budget_limited_dispatches": 369,
+        "executed_batch_sizes": {
+          "count": 370,
+          "mean": 1.008108108108108,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 367,
+            "2.0": 3
+          }
+        },
+        "formation_wait_s": {
+          "count": 382,
+          "mean": 0.00045185002094240835,
+          "p95_upper_bound": 0.01,
+          "nonempty_buckets": {
+            "0.001": 360,
+            "0.005": 1,
+            "0.01": 21
+          }
+        },
+        "capacity_wait_s": {
+          "count": 382,
+          "mean": 0.15919325639267018,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.001": 3,
+            "0.003": 1,
+            "0.025": 1,
+            "0.05": 2,
+            "0.075": 3,
+            "0.1": 1,
+            "0.15": 45,
+            "0.2": 326
+          }
+        },
+        "worker_rpc_s": {
+          "count": 375,
+          "mean": 0.08039560271733334,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.001": 1,
+            "0.003": 2,
+            "0.01": 1,
+            "0.075": 252,
+            "0.1": 65,
+            "0.15": 35,
+            "0.2": 14,
+            "0.25": 3,
+            "0.3": 2
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "sixteen",
+      "trial": "sixteen-rate-030-trial-2",
+      "offered_rps": 30,
+      "started_utc": "2026-12-19T01:25:40+00:00",
+      "ended_utc": "2026-12-19T01:26:10+00:00",
+      "wall_elapsed_s": 30.408,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 901,
+      "issued": 901,
+      "valid": 418,
+      "timely": 364,
+      "valid_rate": 0.46392896781354054,
+      "goodput_per_s": 12.133333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 76,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 418,
+        "429": 482,
+        "504": 1
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 188,
+      "p95_ms": 256,
+      "p99_ms": 304,
+      "telemetry": {
+        "gateway": {
+          "terminal": 901,
+          "validated": 901,
+          "admitted": 901,
+          "overloaded": 482
+        },
+        "dispatched_batch_sizes": {
+          "count": 420,
+          "mean": 1.0142857142857142,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 416,
+            "2.0": 2,
+            "3.0": 2
+          }
+        },
+        "budget_limited_dispatches": 416,
+        "executed_batch_sizes": {
+          "count": 417,
+          "mean": 1.0047961630695443,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 415,
+            "2.0": 2
+          }
+        },
+        "formation_wait_s": {
+          "count": 426,
+          "mean": 0.0007348744107981226,
+          "p95_upper_bound": 0.01,
+          "nonempty_buckets": {
+            "0.001": 386,
+            "0.005": 2,
+            "0.01": 38
+          }
+        },
+        "capacity_wait_s": {
+          "count": 426,
+          "mean": 0.15840510804929572,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.001": 1,
+            "0.003": 2,
+            "0.025": 7,
+            "0.05": 1,
+            "0.1": 1,
+            "0.15": 44,
+            "0.2": 370
+          }
+        },
+        "worker_rpc_s": {
+          "count": 420,
+          "mean": 0.07189261735714281,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.001": 2,
+            "0.003": 1,
+            "0.075": 341,
+            "0.1": 44,
+            "0.15": 26,
+            "0.2": 2,
+            "0.25": 3,
+            "0.3": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "sixteen",
+      "trial": "sixteen-rate-015-trial-2",
+      "offered_rps": 15,
+      "started_utc": "2026-12-19T01:26:14+00:00",
+      "ended_utc": "2026-12-19T01:26:45+00:00",
+      "wall_elapsed_s": 30.873,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 451,
+      "issued": 451,
+      "valid": 421,
+      "timely": 360,
+      "valid_rate": 0.9334811529933481,
+      "goodput_per_s": 12.0,
+      "dropped_iterations": 0,
+      "golden_checks": 38,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 421,
+        "429": 28,
+        "504": 2
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 207,
+      "p95_ms": 277,
+      "p99_ms": 353,
+      "telemetry": {
+        "gateway": {
+          "terminal": 451,
+          "validated": 451,
+          "admitted": 451,
+          "overloaded": 28
+        },
+        "dispatched_batch_sizes": {
+          "count": 326,
+          "mean": 1.3067484662576687,
+          "p95_upper_bound": 2.0,
+          "nonempty_buckets": {
+            "1.0": 226,
+            "2.0": 100
+          }
+        },
+        "budget_limited_dispatches": 163,
+        "executed_batch_sizes": {
+          "count": 324,
+          "mean": 1.3055555555555556,
+          "p95_upper_bound": 2.0,
+          "nonempty_buckets": {
+            "1.0": 225,
+            "2.0": 99
+          }
+        },
+        "formation_wait_s": {
+          "count": 426,
+          "mean": 0.005746478873239442,
+          "p95_upper_bound": 0.01,
+          "nonempty_buckets": {
+            "0.001": 120,
+            "0.01": 306
+          }
+        },
+        "capacity_wait_s": {
+          "count": 426,
+          "mean": 0.09096898241549313,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.001": 11,
+            "0.003": 3,
+            "0.005": 2,
+            "0.01": 14,
+            "0.025": 21,
+            "0.05": 66,
+            "0.075": 58,
+            "0.1": 33,
+            "0.15": 168,
+            "0.2": 50
+          }
+        },
+        "worker_rpc_s": {
+          "count": 326,
+          "mean": 0.09213082584662587,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.01": 2,
+            "0.075": 194,
+            "0.1": 14,
+            "0.15": 92,
+            "0.2": 18,
+            "0.25": 4,
+            "0.3": 1,
+            "0.4": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "sixteen",
+      "trial": "sixteen-rate-008-trial-2",
+      "offered_rps": 8,
+      "started_utc": "2026-12-19T01:26:48+00:00",
+      "ended_utc": "2026-12-19T01:27:19+00:00",
+      "wall_elapsed_s": 30.381,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 241,
+      "issued": 241,
+      "valid": 227,
+      "timely": 218,
+      "valid_rate": 0.941908713692946,
+      "goodput_per_s": 7.266666666666667,
+      "dropped_iterations": 0,
+      "golden_checks": 21,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 227,
+        "429": 11,
+        "504": 3
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 81,
+      "p95_ms": 241,
+      "p99_ms": 434,
+      "telemetry": {
+        "gateway": {
+          "terminal": 241,
+          "validated": 241,
+          "admitted": 241,
+          "overloaded": 11
+        },
+        "dispatched_batch_sizes": {
+          "count": 233,
+          "mean": 1.0042918454935623,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 232,
+            "2.0": 1
+          }
+        },
+        "budget_limited_dispatches": 4,
+        "executed_batch_sizes": {
+          "count": 229,
+          "mean": 1.0043668122270741,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 228,
+            "2.0": 1
+          }
+        },
+        "formation_wait_s": {
+          "count": 234,
+          "mean": 0.007760683760683768,
+          "p95_upper_bound": 0.01,
+          "nonempty_buckets": {
+            "0.001": 7,
+            "0.01": 227
+          }
+        },
+        "capacity_wait_s": {
+          "count": 234,
+          "mean": 0.010943722076923006,
+          "p95_upper_bound": 0.075,
+          "nonempty_buckets": {
+            "0.001": 83,
+            "0.003": 111,
+            "0.005": 2,
+            "0.01": 3,
+            "0.025": 6,
+            "0.05": 10,
+            "0.075": 8,
+            "0.1": 3,
+            "0.15": 6,
+            "0.2": 2
+          }
+        },
+        "worker_rpc_s": {
+          "count": 233,
+          "mean": 0.08578606819313288,
+          "p95_upper_bound": 0.2,
+          "nonempty_buckets": {
+            "0.003": 1,
+            "0.01": 1,
+            "0.025": 2,
+            "0.075": 146,
+            "0.1": 37,
+            "0.15": 30,
+            "0.2": 7,
+            "0.25": 3,
+            "0.3": 3,
+            "0.4": 3
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "sixteen",
+      "trial": "sixteen-rate-002-trial-2",
+      "offered_rps": 2,
+      "started_utc": "2026-12-19T01:27:22+00:00",
+      "ended_utc": "2026-12-19T01:27:52+00:00",
+      "wall_elapsed_s": 30.153,
+      "k6_exit_code": 0,
+      "duration_s": 30,
+      "scheduled_iterations": 60,
+      "issued": 60,
+      "valid": 60,
+      "timely": 60,
+      "valid_rate": 1.0,
+      "goodput_per_s": 2.0,
+      "dropped_iterations": 0,
+      "golden_checks": 5,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 60
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 103,
+      "p95_ms": 142,
+      "p99_ms": 173,
+      "telemetry": {
+        "gateway": {
+          "terminal": 60,
+          "validated": 60,
+          "admitted": 60,
+          "overloaded": 0
+        },
+        "dispatched_batch_sizes": {
+          "count": 60,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 60
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 60,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 60
+          }
+        },
+        "formation_wait_s": {
+          "count": 60,
+          "mean": 0.008000000000000007,
+          "p95_upper_bound": 0.01,
+          "nonempty_buckets": {
+            "0.01": 60
+          }
+        },
+        "capacity_wait_s": {
+          "count": 60,
+          "mean": 0.0011578458666659703,
+          "p95_upper_bound": 0.003,
+          "nonempty_buckets": {
+            "0.001": 23,
+            "0.003": 37
+          }
+        },
+        "worker_rpc_s": {
+          "count": 60,
+          "mean": 0.09490362291666633,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.075": 4,
+            "0.1": 43,
+            "0.15": 12,
+            "0.2": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "single",
+      "trial": "single-rate-030-trial-2",
+      "offered_rps": 30,
+      "started_utc": "2026-12-19T01:27:57+00:00",
+      "ended_utc": "2026-12-19T01:28:27+00:00",
+      "wall_elapsed_s": 30.326,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 900,
+      "issued": 900,
+      "valid": 448,
+      "timely": 402,
+      "valid_rate": 0.49777777777777776,
+      "goodput_per_s": 13.4,
+      "dropped_iterations": 0,
+      "golden_checks": 75,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 448,
+        "429": 452
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 203,
+      "p95_ms": 251,
+      "p99_ms": 312,
+      "telemetry": {
+        "gateway": {
+          "terminal": 900,
+          "validated": 900,
+          "admitted": 900,
+          "overloaded": 452
+        },
+        "dispatched_batch_sizes": {
+          "count": 448,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 448
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 448,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 448
+          }
+        },
+        "formation_wait_s": {
+          "count": 448,
+          "mean": 0.09516276136607149,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.001": 8,
+            "0.005": 1,
+            "0.01": 1,
+            "0.025": 5,
+            "0.05": 15,
+            "0.075": 18,
+            "0.1": 183,
+            "0.15": 217
+          }
+        },
+        "capacity_wait_s": {
+          "count": 448,
+          "mean": 0.06693483846874995,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.001": 1,
+            "0.05": 1,
+            "0.075": 395,
+            "0.1": 23,
+            "0.15": 20,
+            "0.2": 8
+          }
+        },
+        "worker_rpc_s": {
+          "count": 448,
+          "mean": 0.0673630251607143,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.075": 396,
+            "0.1": 24,
+            "0.15": 20,
+            "0.2": 7,
+            "0.25": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "single",
+      "trial": "single-rate-015-trial-2",
+      "offered_rps": 15,
+      "started_utc": "2026-12-19T01:28:30+00:00",
+      "ended_utc": "2026-12-19T01:29:01+00:00",
+      "wall_elapsed_s": 30.297,
+      "k6_exit_code": 99,
+      "duration_s": 30,
+      "scheduled_iterations": 451,
+      "issued": 451,
+      "valid": 434,
+      "timely": 417,
+      "valid_rate": 0.9623059866962306,
+      "goodput_per_s": 13.9,
+      "dropped_iterations": 0,
+      "golden_checks": 38,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 434,
+        "429": 17
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 173,
+      "p95_ms": 235,
+      "p99_ms": 281,
+      "telemetry": {
+        "gateway": {
+          "terminal": 451,
+          "validated": 451,
+          "admitted": 451,
+          "overloaded": 17
+        },
+        "dispatched_batch_sizes": {
+          "count": 434,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 434
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 434,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 434
+          }
+        },
+        "formation_wait_s": {
+          "count": 434,
+          "mean": 0.03270499359907819,
+          "p95_upper_bound": 0.1,
+          "nonempty_buckets": {
+            "0.001": 146,
+            "0.003": 5,
+            "0.005": 4,
+            "0.01": 11,
+            "0.025": 33,
+            "0.05": 89,
+            "0.075": 99,
+            "0.1": 44,
+            "0.15": 3
+          }
+        },
+        "capacity_wait_s": {
+          "count": 434,
+          "mean": 0.05717226594700451,
+          "p95_upper_bound": 0.1,
+          "nonempty_buckets": {
+            "0.001": 21,
+            "0.003": 1,
+            "0.005": 2,
+            "0.01": 7,
+            "0.025": 26,
+            "0.05": 51,
+            "0.075": 283,
+            "0.1": 22,
+            "0.15": 17,
+            "0.2": 4
+          }
+        },
+        "worker_rpc_s": {
+          "count": 434,
+          "mean": 0.06920407507603688,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.075": 381,
+            "0.1": 29,
+            "0.15": 11,
+            "0.2": 12,
+            "0.25": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "single",
+      "trial": "single-rate-008-trial-2",
+      "offered_rps": 8,
+      "started_utc": "2026-12-19T01:29:04+00:00",
+      "ended_utc": "2026-12-19T01:29:34+00:00",
+      "wall_elapsed_s": 30.149,
+      "k6_exit_code": 0,
+      "duration_s": 30,
+      "scheduled_iterations": 240,
+      "issued": 240,
+      "valid": 240,
+      "timely": 240,
+      "valid_rate": 1.0,
+      "goodput_per_s": 8.0,
+      "dropped_iterations": 0,
+      "golden_checks": 20,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 240
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 61,
+      "p95_ms": 144,
+      "p99_ms": 184,
+      "telemetry": {
+        "gateway": {
+          "terminal": 240,
+          "validated": 240,
+          "admitted": 240,
+          "overloaded": 0
+        },
+        "dispatched_batch_sizes": {
+          "count": 240,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 240
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 240,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 240
+          }
+        },
+        "formation_wait_s": {
+          "count": 240,
+          "mean": 4.7669958334199215e-06,
+          "p95_upper_bound": 0.001,
+          "nonempty_buckets": {
+            "0.001": 240
+          }
+        },
+        "capacity_wait_s": {
+          "count": 240,
+          "mean": 0.002370580558333361,
+          "p95_upper_bound": 0.025,
+          "nonempty_buckets": {
+            "0.001": 220,
+            "0.003": 2,
+            "0.005": 2,
+            "0.01": 1,
+            "0.025": 4,
+            "0.05": 8,
+            "0.075": 3
+          }
+        },
+        "worker_rpc_s": {
+          "count": 240,
+          "mean": 0.0699514045458335,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.075": 204,
+            "0.1": 9,
+            "0.15": 21,
+            "0.2": 5,
+            "0.25": 1
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    },
+    {
+      "profile": "single",
+      "trial": "single-rate-002-trial-2",
+      "offered_rps": 2,
+      "started_utc": "2026-12-19T01:29:38+00:00",
+      "ended_utc": "2026-12-19T01:30:08+00:00",
+      "wall_elapsed_s": 30.205,
+      "k6_exit_code": 0,
+      "duration_s": 30,
+      "scheduled_iterations": 61,
+      "issued": 61,
+      "valid": 61,
+      "timely": 61,
+      "valid_rate": 1.0,
+      "goodput_per_s": 2.033333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 6,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 61
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 93,
+      "p95_ms": 152,
+      "p99_ms": 160,
+      "telemetry": {
+        "gateway": {
+          "terminal": 61,
+          "validated": 61,
+          "admitted": 61,
+          "overloaded": 0
+        },
+        "dispatched_batch_sizes": {
+          "count": 61,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 61
+          }
+        },
+        "budget_limited_dispatches": 0,
+        "executed_batch_sizes": {
+          "count": 61,
+          "mean": 1.0,
+          "p95_upper_bound": 1.0,
+          "nonempty_buckets": {
+            "1.0": 61
+          }
+        },
+        "formation_wait_s": {
+          "count": 61,
+          "mean": 1.811550819694242e-05,
+          "p95_upper_bound": 0.001,
+          "nonempty_buckets": {
+            "0.001": 61
+          }
+        },
+        "capacity_wait_s": {
+          "count": 61,
+          "mean": 0.0,
+          "p95_upper_bound": 0.001,
+          "nonempty_buckets": {
+            "0.001": 61
+          }
+        },
+        "worker_rpc_s": {
+          "count": 61,
+          "mean": 0.09616229309835991,
+          "p95_upper_bound": 0.15,
+          "nonempty_buckets": {
+            "0.075": 2,
+            "0.1": 49,
+            "0.15": 8,
+            "0.2": 2
+          }
+        },
+        "worker_cgroup_peak_bytes": 690761728,
+        "worker_cgroup_limit_bytes": 1610612736
+      }
+    }
+  ]
+}
