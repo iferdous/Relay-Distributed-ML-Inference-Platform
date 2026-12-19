@@ -1,0 +1,152 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: relay-stage6
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: relay-worker
+  namespace: relay-stage6
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: relay-gateway
+  namespace: relay-stage6
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: relay-registry
+  namespace: relay-stage6
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: relay-operator
+  namespace: relay-stage6
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: relay-routing
+  namespace: relay-stage6
+data:
+  routes.json: "[]"
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: relay-discovery
+  namespace: relay-stage6
+rules:
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["list", "watch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["relay-routing"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: relay-discovery
+  namespace: relay-stage6
+subjects:
+  - kind: ServiceAccount
+    name: relay-gateway
+    namespace: relay-stage6
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: relay-discovery}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: relay-reconcile
+  namespace: relay-stage6
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "create", "update"]
+  - apiGroups: [""]
+    resources: ["services"]
+    verbs: ["get", "create"]
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["relay-routing"]
+    verbs: ["get", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: relay-reconcile
+  namespace: relay-stage6
+subjects:
+  - kind: ServiceAccount
+    name: relay-registry
+    namespace: relay-stage6
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: relay-reconcile}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: deny-backend-ingress
+  namespace: relay-stage6
+spec:
+  podSelector:
+    matchExpressions:
+      - {key: relay.dev/role, operator: In, values: [worker, postgres, artifact, registry, operator]}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-worker-inference
+  namespace: relay-stage6
+spec:
+  podSelector:
+    matchLabels: {relay.dev/role: worker}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {relay.dev/role: gateway}
+      ports: [{port: 50051, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-registry-database
+  namespace: relay-stage6
+spec:
+  podSelector:
+    matchLabels: {relay.dev/role: postgres}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - {key: relay.dev/role, operator: In, values: [registry, operator]}
+      ports: [{port: 5432, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-artifact-clients
+  namespace: relay-stage6
+spec:
+  podSelector:
+    matchLabels: {relay.dev/role: artifact}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - {key: relay.dev/role, operator: In, values: [worker, operator]}
+      ports: [{port: 8333, protocol: TCP}]

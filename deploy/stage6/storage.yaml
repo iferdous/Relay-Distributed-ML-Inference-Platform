@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: relay-postgres
+  namespace: relay-stage6
+spec:
+  selector: {relay.dev/role: postgres}
+  ports: [{name: postgres, port: 5432}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: relay-postgres
+  namespace: relay-stage6
+spec:
+  serviceName: relay-postgres
+  replicas: 1
+  selector:
+    matchLabels: {relay.dev/role: postgres}
+  template:
+    metadata:
+      labels: {relay.dev/role: postgres}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: postgres:17.9-bookworm@sha256:47f917f7409eacd22fc5dfb1dee634e1b55cf0c01d1a7eb701be2227a03e0641
+          envFrom: [{secretRef: {name: relay-postgres}}]
+          env: [{name: PGDATA, value: /var/lib/postgresql/data/pgdata}]
+          ports: [{name: postgres, containerPort: 5432}]
+          volumeMounts: [{name: database, mountPath: /var/lib/postgresql/data}]
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "relay", "-d", "relay"]}
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+  volumeClaimTemplates:
+    - metadata: {name: database}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 2Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: relay-artifacts
+  namespace: relay-stage6
+spec:
+  selector: {relay.dev/role: artifact}
+  ports: [{name: s3, port: 8333}]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: relay-artifacts
+  namespace: relay-stage6
+spec:
+  serviceName: relay-artifacts
+  replicas: 1
+  selector:
+    matchLabels: {relay.dev/role: artifact}
+  template:
+    metadata:
+      labels: {relay.dev/role: artifact}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: seaweedfs
+          image: chrislusf/seaweedfs:4.22@sha256:84429e5f21fad82246f5cfae7b39e9a17da18afb62f2b79c25ccd364ab02793b
+          args: ["mini", "-dir=/data", "-ip=localhost", "-ip.bind=0.0.0.0", "-admin.ui=false", "-s3.config=/credentials/s3.json", "-s3.iam=false", "-s3.port.iceberg=0"]
+          ports: [{name: s3, containerPort: 8333}]
+          volumeMounts:
+            - {name: artifacts, mountPath: /data}
+            - {name: credentials, mountPath: /credentials, readOnly: true}
+          readinessProbe:
+            tcpSocket: {port: s3}
+            periodSeconds: 2
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {cpu: "2", memory: 1Gi}
+      volumes:
+        - name: credentials
+          secret: {secretName: relay-s3-config}
+  volumeClaimTemplates:
+    - metadata: {name: artifacts}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: {requests: {storage: 8Gi}}
