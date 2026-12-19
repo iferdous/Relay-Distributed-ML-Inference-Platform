@@ -1,4 +1,4 @@
-// Package routing reserves capacity across a fixed set of private worker endpoints.
+// Package routing reserves capacity across a bounded set of private worker endpoints.
 package routing
 
 import (
@@ -40,6 +40,7 @@ type Pool struct {
 	workers []*worker
 	cursor  int
 	changed chan struct{}
+	ctx     context.Context
 	cancel  context.CancelFunc
 	done    sync.WaitGroup
 }
@@ -49,6 +50,12 @@ type worker struct {
 	generation *instance
 	state      string
 	observed   time.Time
+	target     Target
+	stop       context.CancelFunc
+	close      func() error
+	closeTimer *time.Timer
+	active     int
+	retired    bool
 }
 
 // A new process at the same address gets its own accounting. Old reservations
@@ -70,7 +77,7 @@ func New(cfg Config, endpoints []Endpoint, log *slog.Logger) (*Pool, error) {
 	if cfg.Policy != RoundRobin && cfg.Policy != LeastOutstanding {
 		return nil, fmt.Errorf("unknown routing policy %q", cfg.Policy)
 	}
-	if len(endpoints) < 1 || len(endpoints) > 32 || cfg.Timeout <= 0 || cfg.Interval <= 0 ||
+	if len(endpoints) > 32 || cfg.Timeout <= 0 || cfg.Interval <= 0 ||
 		cfg.StaleAfter <= cfg.Interval+cfg.Timeout || cfg.Cooldown <= 0 || cfg.FailureThreshold < 2 {
 		return nil, errors.New("invalid replica count, health timing or quarantine threshold")
 	}
@@ -84,16 +91,29 @@ func New(cfg Config, endpoints []Endpoint, log *slog.Logger) (*Pool, error) {
 		p.workers = append(p.workers, &worker{Endpoint: e, state: "probing"})
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	p.cancel = cancel
+	p.ctx, p.cancel = ctx, cancel
 	for _, w := range p.workers {
-		p.done.Go(func() { p.watch(ctx, w) })
+		p.start(w)
 	}
 	return p, nil
 }
 
 func (p *Pool) Close() {
+	p.mu.Lock()
 	p.cancel()
+	for _, w := range p.workers {
+		p.closeWorker(w)
+	}
+	p.workers = nil
+	p.notify()
+	p.mu.Unlock()
 	p.done.Wait()
+}
+
+func (p *Pool) start(w *worker) {
+	ctx, cancel := context.WithCancel(p.ctx)
+	w.stop = cancel
+	p.done.Go(func() { p.watch(ctx, w) })
 }
 
 func (p *Pool) watch(ctx context.Context, w *worker) {
@@ -118,6 +138,9 @@ func (p *Pool) watch(ctx context.Context, w *worker) {
 func (p *Pool) update(w *worker, info *relayv1.DescribeResponse, err error, now time.Time) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if w.retired {
+		return
+	}
 	before := p.state(w, now)
 	var prior string
 	if w.generation != nil {
@@ -137,6 +160,10 @@ func (p *Pool) update(w *worker, info *relayv1.DescribeResponse, err error, now 
 		i := w.generation
 		i.key = batcher.Key{Model: info.GetModel(), Version: info.GetVersion(), Schema: info.GetSchemaRevision(), Width: info.GetInputWidth()}
 		i.slots, i.maxBatch = int(info.GetSlots()), int(info.GetMaxBatchSize())
+		if w.target.Key != (batcher.Key{}) && i.key != w.target.Key {
+			w.state = "incompatible"
+			break
+		}
 		switch info.GetReadiness() {
 		case relayv1.DescribeResponse_READY:
 			w.state = "ready"
@@ -278,6 +305,7 @@ func (p *Pool) reserve(key batcher.Key, items int, exclude string, now time.Time
 	p.cursor = (index + 1) % len(p.workers)
 	w := p.workers[index]
 	i := w.generation
+	w.active++
 	i.batches++
 	i.items += items
 	var once sync.Once
@@ -289,9 +317,13 @@ func (p *Pool) reserve(key batcher.Key, items int, exclude string, now time.Time
 func (p *Pool) release(w *worker, i *instance, items int, err error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	w.active--
 	i.batches--
 	i.items -= items
-	if i == w.generation && i.quarantineUntil.IsZero() {
+	if w.retired && w.active == 0 {
+		p.closeWorker(w)
+	}
+	if !w.retired && i == w.generation && i.quarantineUntil.IsZero() {
 		switch status.Code(err) {
 		case codes.OK:
 			i.failures = 0
