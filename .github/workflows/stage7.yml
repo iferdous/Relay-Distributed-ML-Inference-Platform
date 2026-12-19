@@ -57,6 +57,8 @@ jobs:
           export KUBECONFIG="$PWD/.relay/stage6/kubeconfig"
           kubectl -n relay-stage6 exec -i deploy/relay-operator -- /relayctl register --model sentiment < .relay/stage6/sentiment.tar
           kubectl -n relay-stage6 exec deploy/relay-operator -- /relayctl deploy --model sentiment --replicas 1
+          kubectl -n relay-stage6 wait --for=create deployment/relay-sentiment-v1 --timeout=90s
+          kubectl -n relay-stage6 rollout status deployment/relay-sentiment-v1 --timeout=180s
           kubectl -n relay-stage6 exec deploy/relay-operator -- /relayctl wait --model sentiment
       - name: Install KEDA and verify reset and scrape coverage rules
         run: |
@@ -86,6 +88,7 @@ jobs:
             export KUBECONFIG="$PWD/.relay/stage6/kubeconfig"
             kubectl -n relay-stage6 get hpa,scaledobjects,pods -o wide || true
             kubectl -n relay-stage6 describe hpa relay-sentiment-v1 || true
+            kubectl -n relay-stage6 get pods -l relay.dev/role=worker -o custom-columns='NAME:.metadata.name,INIT_REASON:.status.initContainerStatuses[*].lastState.terminated.reason,INIT_EXIT:.status.initContainerStatuses[*].lastState.terminated.exitCode' || true
             kubectl -n keda logs deploy/keda-operator --tail=40 || true
           fi
       - name: Remove the isolated cluster

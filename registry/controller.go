@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
+	apiequality "k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -202,6 +203,7 @@ func (c *Controller) ensure(ctx context.Context, intent Intent) (*appsv1.Deploym
 	if oldGen == intent.Generation && current.Spec.Replicas != nil && *current.Spec.Replicas == *next.Spec.Replicas &&
 		len(current.Spec.Template.Spec.Containers) == 1 && current.Spec.Template.Spec.Containers[0].Image == c.WorkerImage &&
 		len(current.Spec.Template.Spec.InitContainers) == 1 && current.Spec.Template.Spec.InitContainers[0].Image == c.ToolsImage &&
+		apiequality.Semantic.DeepEqual(current.Spec.Template.Spec.InitContainers[0].Resources, next.Spec.Template.Spec.InitContainers[0].Resources) &&
 		current.Spec.Template.Annotations["relay.dev/bundle-digest"] == intent.Digest {
 		return current, nil
 	}
@@ -258,8 +260,8 @@ func (c *Controller) deployment(name string, labels map[string]string, intent In
 						Name: "fetch-model", Image: c.ToolsImage, ImagePullPolicy: corev1.PullIfNotPresent, SecurityContext: locked, VolumeMounts: []corev1.VolumeMount{mount},
 						Args:    []string{"fetch", "--digest", intent.Digest, "--output", "/artifact/model"},
 						EnvFrom: []corev1.EnvFromSource{{SecretRef: &corev1.SecretEnvSource{LocalObjectReference: corev1.LocalObjectReference{Name: "relay-artifact-reader"}}}},
-						Resources: corev1.ResourceRequirements{Requests: corev1.ResourceList{corev1.ResourceCPU: resource.MustParse("100m"), corev1.ResourceMemory: resource.MustParse("64Mi")},
-							Limits: corev1.ResourceList{corev1.ResourceCPU: resource.MustParse("1"), corev1.ResourceMemory: resource.MustParse("256Mi")}},
+						Resources: corev1.ResourceRequirements{Requests: corev1.ResourceList{corev1.ResourceCPU: resource.MustParse("100m"), corev1.ResourceMemory: resource.MustParse("128Mi")},
+							Limits: corev1.ResourceList{corev1.ResourceCPU: resource.MustParse("1"), corev1.ResourceMemory: resource.MustParse("640Mi")}},
 					}},
 					Containers: []corev1.Container{{
 						Name: "inference", Image: c.WorkerImage, ImagePullPolicy: corev1.PullIfNotPresent, SecurityContext: locked,
