@@ -17,6 +17,7 @@ from relay.v1 import inference_pb2 as pb
 from relay.v1 import inference_pb2_grpc as rpc
 
 from .bundle import load_manifest
+from .embedding import EmbeddingModel
 from .encoding import MAX_BATCH_ITEMS, InvalidInput, validate_text
 from .inference import InferenceItem, SentimentModel
 from .lifecycle import Worker, WorkerOverloaded, WorkerUnavailable
@@ -30,9 +31,10 @@ LOGGER = logging.getLogger("relay.worker")
 
 
 class InferenceService(rpc.InferenceServicer):
-    def __init__(self, worker: Worker, registry: CollectorRegistry, max_batch_size: int = 1):
+    def __init__(self, worker: Worker, registry: CollectorRegistry, max_batch_size: int = 1, contract=MODEL_VERSION):
         self.instance_id = uuid4().hex
         self.worker = worker
+        self.model, self.version = contract
         self.max_batch_size = max_batch_size
         self.batch_size = Histogram(
             "relay_worker_batch_size", "Items in executed worker batches.",
@@ -55,18 +57,18 @@ class InferenceService(rpc.InferenceServicer):
         }
         return pb.DescribeResponse(
             instance_id=self.instance_id, readiness=readiness[state["state"]],
-            model=MODEL_VERSION[0], version=MODEL_VERSION[1], schema_revision=REVISION,
+            model=self.model, version=self.version, schema_revision=REVISION,
             input_width=INPUT_WIDTH, slots=state["capacity"], max_batch_size=self.max_batch_size,
         )
 
     def PredictBatch(self, request, context):
-        if (request.model, request.version) != MODEL_VERSION or request.schema_revision != REVISION:
+        if (request.model, request.version) != (self.model, self.version) or request.schema_revision != REVISION:
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Unknown model version or schema revision.")
         if not 1 <= len(request.items) <= self.max_batch_size:
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Batch size exceeds the worker's configured limit.")
         request_ids = {item.request_id for item in request.items}
         if len(request_ids) != len(request.items) or any(
-            not 1 <= len(item.request_id) <= 128 or item.WhichOneof("input") != "sentiment"
+            not 1 <= len(item.request_id) <= 128 or item.WhichOneof("input") != self.model
             for item in request.items
         ):
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "Invalid or duplicate item identity.")
@@ -77,8 +79,9 @@ class InferenceService(rpc.InferenceServicer):
         results = {}
         for item in request.items:
             try:
-                validate_text(item.sentiment.text)
-                valid.append(InferenceItem(item.request_id, item.sentiment.text))
+                text = getattr(item, self.model).text
+                validate_text(text)
+                valid.append(InferenceItem(item.request_id, text))
             except InvalidInput:
                 results[item.request_id] = pb.PredictItemResult(
                     request_id=item.request_id,
@@ -102,12 +105,13 @@ class InferenceService(rpc.InferenceServicer):
         self.batch_size.observe(len(valid))
         timing = result.timing_ms
         for prediction in result.predictions:
-            results[prediction.request_id] = pb.PredictItemResult(
-                request_id=prediction.request_id,
-                sentiment=pb.SentimentPrediction(
+            if self.model == "embedding":
+                outcome = {"embedding": pb.EmbeddingPrediction(values=prediction.values, truncated=prediction.truncated)}
+            else:
+                outcome = {"sentiment": pb.SentimentPrediction(
                     label=prediction.label, confidence=prediction.confidence, truncated=prediction.truncated,
-                ),
-            )
+                )}
+            results[prediction.request_id] = pb.PredictItemResult(request_id=prediction.request_id, **outcome)
         for phase in ("preprocess", "inference", "postprocess"):
             self.phases.labels(phase).observe(getattr(timing, phase) / 1_000)
         if not context.is_active():
@@ -132,7 +136,11 @@ def main(model_factory=SentimentModel) -> None:
     parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument("--max-batch-size", type=int, default=1)
     parser.add_argument("--drain-notice-ms", type=int, default=0)
+    parser.add_argument("--model", choices=["embedding", "sentiment"], default="sentiment")
+    parser.add_argument("--version", default="v1")
+    parser.add_argument("--fail-on-load", action="store_true")
     args = parser.parse_args()
+    contract = (args.model, args.version)
     if not 0 <= args.drain_notice_ms <= 2_000:
         parser.error("--drain-notice-ms must be between 0 and 2000.")
     if args.bundle is None or not 1 <= args.threads <= 32 or not 1 <= args.concurrency <= 32:
@@ -155,32 +163,39 @@ def main(model_factory=SentimentModel) -> None:
     )
 
     stop = Event()
+    load_failed = Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stop.set())
     health_service = health.HealthServicer()
     health_service.set(SERVICE, health_pb2.HealthCheckResponse.NOT_SERVING)
     health_service.set("", health_pb2.HealthCheckResponse.NOT_SERVING)
+    health_service.set("relay.liveness", health_pb2.HealthCheckResponse.SERVING)
 
     def load() -> SentimentModel:
         manifest = load_manifest(args.manifest)
-        if (manifest["model"], manifest["version"]) != MODEL_VERSION:
-            raise ValueError("The baseline must load sentiment/v1.")
+        if manifest["model"] != args.model:
+            raise ValueError("The model artifact disagrees with its serving adapter.")
+        manifest["version"] = args.version
         if manifest["runtime"]["max_sequence_tokens"] != INPUT_WIDTH:
             raise ValueError("The baseline must load a fixed 128-token input shape.")
-        return model_factory(args.bundle, manifest, args.threads)
+        factory = EmbeddingModel if args.model == "embedding" else model_factory
+        return factory(args.bundle, manifest, args.threads)
 
     def warm() -> None:
         worker.warm(load)
         if worker.status()["state"] == "ready":
             for name in ("", SERVICE):
                 health_service.set(name, health_pb2.HealthCheckResponse.SERVING)
+        elif worker.status()["state"] == "failed" and args.fail_on_load:
+            load_failed.set()
+            stop.set()
 
     with futures.ThreadPoolExecutor(max_workers=args.concurrency + 4) as pool:
         server = grpc.server(
             pool, maximum_concurrent_rpcs=args.concurrency + 4,
             options=(("grpc.max_receive_message_length", MESSAGE_LIMIT), ("grpc.max_send_message_length", MESSAGE_LIMIT)),
         )
-        rpc.add_InferenceServicer_to_server(InferenceService(worker, registry, args.max_batch_size), server)
+        rpc.add_InferenceServicer_to_server(InferenceService(worker, registry, args.max_batch_size, contract), server)
         health_pb2_grpc.add_HealthServicer_to_server(health_service, server)
         server.add_insecure_port(f"{args.host}:{args.port}")
         metrics, _ = start_http_server(args.metrics_port, addr=args.host, registry=registry)
@@ -198,6 +213,8 @@ def main(model_factory=SentimentModel) -> None:
             loader.join()
             metrics.shutdown()
             metrics.server_close()
+    if load_failed.is_set():
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
