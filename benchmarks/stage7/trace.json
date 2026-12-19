@@ -1,0 +1,9 @@
+[
+  {"phase":"quiet","seconds":12,"rate":3},
+  {"phase":"brief","seconds":2,"rate":28},
+  {"phase":"gap","seconds":18,"rate":3},
+  {"phase":"threshold_low","seconds":8,"rate":5},
+  {"phase":"threshold_high","seconds":8,"rate":7},
+  {"phase":"peak","seconds":65,"rate":24},
+  {"phase":"lull","seconds":70,"rate":2}
+]

@@ -9,7 +9,8 @@ const checkGoldens = __ENV.RELAY_CHECK_GOLDENS === '1';
 const goldens = JSON.parse(open('../../fixtures/sentiment/contract-cases.json'))
   .filter((fixture) => fixture.expected_label);
 const profile = __ENV.RELAY_PROFILE || 'steady';
-const baseURL = (__ENV.RELAY_BASE_URL || 'http://127.0.0.1:8080').replace(/\/+$/, '');
+const baseURLs = (__ENV.RELAY_BASE_URLS || __ENV.RELAY_BASE_URL || 'http://127.0.0.1:8080')
+  .split(',').map((url) => url.replace(/\/+$/, ''));
 const rate = Number(__ENV.RELAY_STEADY_RPS || workload.generator.steady_rate_per_second);
 const { thresholds, generator } = workload;
 
@@ -97,7 +98,7 @@ export default function () {
   issued.add(1);
   const started = Date.now();
   const response = http.post(
-    baseURL + '/v1/models/' + workload.model + '/predict',
+    baseURLs[iteration % baseURLs.length] + '/v1/models/' + workload.model + '/predict',
     JSON.stringify({ text: sample.text }),
     {
       headers: {
