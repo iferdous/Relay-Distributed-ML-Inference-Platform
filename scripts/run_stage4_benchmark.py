@@ -142,7 +142,7 @@ def main():
         "run_id": args.id, "phase": args.phase, "source_commit": capture("git", "rev-parse", "HEAD"),
         "git_dirty": bool(capture("git", "status", "--porcelain")), "frozen_stage3_source": frozen["source_commit"],
         "images": images, "k6": capture("k6", "version"), "docker": capture("docker", "version", "--format", "{{.Server.Version}}"),
-        "profiles": {name: PROFILES[name] for name in profiles}, "offered_rates": rates,
+        "profiles": {name: list(PROFILES[name]) for name in profiles}, "offered_rates": rates,
         "steady_seconds": duration, "repeats": repeats, "queue_wait": "180ms", "worker_slots": 1,
         "selection_rule": SELECTION_RULE, "soft_latency_target_ms": 250, "estimated_ms_per_item": 60, "workload": workload, "artifact_sha256": fixture["artifacts"],
         "fixture_sha256": fixture["fixture_sha256"],
@@ -151,8 +151,9 @@ def main():
     if args.resume and manifest_path.exists():
         original = json.loads(manifest_path.read_text())
         keys = set(metadata) - {"source_commit", "git_dirty"}
-        if any(original[key] != metadata[key] for key in keys) or original["git_dirty"] or metadata["git_dirty"]:
-            raise RuntimeError("The existing run does not match a clean checkout and the current experiment.")
+        changed = sorted(key for key in keys if original[key] != metadata[key])
+        if changed or original["git_dirty"] or metadata["git_dirty"]:
+            raise RuntimeError(f"Cannot resume on a changed or dirty experiment: {', '.join(changed)}")
         original["resumed_at_source_commit"] = metadata["source_commit"]
         write_json(manifest_path, original)
     else:
