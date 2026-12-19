@@ -1,0 +1,35 @@
+{
+  "model": "embedding",
+  "version": "v1",
+  "source": {
+    "repository": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "Apache-2.0"
+  },
+  "artifacts": {
+    "onnx/model.onnx": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+    "config.json": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+    "tokenizer_config.json": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "artifact_bytes": {
+    "onnx/model.onnx": 90405214,
+    "config.json": 612,
+    "tokenizer_config.json": 350,
+    "vocab.txt": 231508
+  },
+  "runtime": {
+    "provider": "CPUExecutionProvider",
+    "precision": "fp32",
+    "max_sequence_tokens": 128,
+    "pad_to_max_length": true,
+    "truncation_side": "right",
+    "preprocessing_revision": "bert-wordpiece-v1",
+    "output": {
+      "name": "last_hidden_state",
+      "type": "tensor(float)",
+      "dimensions": 384
+    }
+  },
+  "provenance": "Pinned upstream MiniLM graph with masked mean pooling and L2 normalization in Relay."
+}
