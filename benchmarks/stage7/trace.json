@@ -5,5 +5,5 @@
   {"phase":"threshold_low","seconds":8,"rate":5},
   {"phase":"threshold_high","seconds":8,"rate":7},
   {"phase":"peak","seconds":65,"rate":24},
-  {"phase":"lull","seconds":70,"rate":2}
+  {"phase":"lull","seconds":95,"rate":2}
 ]
