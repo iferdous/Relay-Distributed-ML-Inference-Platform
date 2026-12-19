@@ -1,0 +1,185 @@
+{
+  "started_utc": "2026-12-19T19:09:05.125766+00:00",
+  "cluster": "v1.35.8",
+  "immutable_conflict": {
+    "message": "immutable model version already has different bytes"
+  },
+  "registered": {
+    "sentiment": {
+      "model": "sentiment",
+      "version": "v1",
+      "digest": "e5ad57f1f715545591adeb37a16d0eaeeed68cef2222c36e31e9d27d1366868b"
+    },
+    "embedding": {
+      "model": "embedding",
+      "version": "v1",
+      "digest": "0c316c4315c62afeaefe4dc1b85e1520ed66cc9df3c7f9e9e15f1640ca8bf232"
+    }
+  },
+  "first_status": [
+    {
+      "model": "sentiment",
+      "version": "v1",
+      "digest": "e5ad57f1f715545591adeb37a16d0eaeeed68cef2222c36e31e9d27d1366868b",
+      "generation": 1,
+      "replicas": 2,
+      "retired": false,
+      "retained": false,
+      "actor": "stage6-e2e",
+      "observed_generation": 1,
+      "ready": 2,
+      "pending": 0,
+      "condition": "ready",
+      "detail": "",
+      "observed_at": "2026-12-19T19:09:19.024021Z",
+      "stable": true,
+      "revision": 2
+    },
+    {
+      "model": "embedding",
+      "version": "v1",
+      "digest": "0c316c4315c62afeaefe4dc1b85e1520ed66cc9df3c7f9e9e15f1640ca8bf232",
+      "generation": 1,
+      "replicas": 1,
+      "retired": false,
+      "retained": false,
+      "actor": "stage6-e2e",
+      "observed_generation": 1,
+      "ready": 1,
+      "pending": 0,
+      "condition": "ready",
+      "detail": "",
+      "observed_at": "2026-12-19T19:09:19.009422Z",
+      "stable": true,
+      "revision": 1
+    }
+  ],
+  "stable_routes": [
+    {
+      "model": "embedding",
+      "version": "v1",
+      "schema": 1,
+      "width": 128,
+      "revision": 1
+    },
+    {
+      "model": "sentiment",
+      "version": "v1",
+      "schema": 1,
+      "width": 128,
+      "revision": 2
+    }
+  ],
+  "predictions": [
+    {
+      "sentiment_labels": [
+        "positive",
+        "negative"
+      ],
+      "dimensions": 384,
+      "norms": [
+        1.0000000011906163,
+        1.0000000027935998,
+        1.000000002105013
+      ],
+      "related_cosine": 0.876790866618376,
+      "unrelated_cosine": -0.039293114062571535
+    },
+    {
+      "sentiment_labels": [
+        "positive",
+        "negative"
+      ],
+      "dimensions": 384,
+      "norms": [
+        1.0000000011906163,
+        1.0000000027935998,
+        1.000000002105013
+      ],
+      "related_cosine": 0.876790866618376,
+      "unrelated_cosine": -0.039293114062571535
+    }
+  ],
+  "replayed_deployment": {
+    "model": "embedding",
+    "version": "v1",
+    "digest": "0c316c4315c62afeaefe4dc1b85e1520ed66cc9df3c7f9e9e15f1640ca8bf232",
+    "generation": 2,
+    "replicas": 2,
+    "retired": false,
+    "retained": false,
+    "actor": "stage6-restart",
+    "observed_generation": 2,
+    "ready": 2,
+    "pending": 0,
+    "condition": "ready",
+    "detail": "",
+    "observed_at": "2026-12-19T19:09:27.770086Z",
+    "stable": true,
+    "revision": 1
+  },
+  "rolling_pod_replacement": {
+    "prior": [
+      "relay-sentiment-v1-c94c77664-dgtbl",
+      "relay-sentiment-v1-c94c77664-jtlwp"
+    ],
+    "current": [
+      "relay-sentiment-v1-787886c7c-gcgbw",
+      "relay-sentiment-v1-787886c7c-rctws"
+    ],
+    "requests": 120,
+    "statuses": {
+      "200": 120
+    }
+  },
+  "failed_bundle": {
+    "model": "embedding",
+    "version": "v2",
+    "digest": "b30367af10438c230095d4e831e05f2f7e7017ae38b402e158b2b41fe3222b02",
+    "generation": 1,
+    "replicas": 1,
+    "retired": false,
+    "retained": false,
+    "actor": "operator",
+    "observed_generation": 1,
+    "ready": 0,
+    "pending": 1,
+    "condition": "failed",
+    "detail": "inference: exited with code 1",
+    "observed_at": "2026-12-19T19:10:02.327058Z",
+    "stable": false,
+    "revision": 0
+  },
+  "failed_activation": {
+    "message": "version has no recently observed ready workers"
+  },
+  "protected_retirement": {
+    "message": "stable and retained versions are protected"
+  },
+  "retired": {
+    "model": "embedding",
+    "version": "v2",
+    "digest": "b30367af10438c230095d4e831e05f2f7e7017ae38b402e158b2b41fe3222b02",
+    "generation": 2,
+    "replicas": 0,
+    "retired": true,
+    "retained": false,
+    "actor": "operator",
+    "observed_generation": 2,
+    "ready": 0,
+    "pending": 0,
+    "condition": "retired",
+    "detail": "",
+    "observed_at": "2026-12-19T19:10:04.367135Z",
+    "stable": false,
+    "revision": 0
+  },
+  "database_outage": {
+    "message": "registry database unavailable: context deadline exceeded",
+    "served_checks": 4
+  },
+  "discovery_outage": {
+    "both_expired_seconds": 20.11
+  },
+  "finished_utc": "2026-12-19T19:10:32.964353+00:00"
+}

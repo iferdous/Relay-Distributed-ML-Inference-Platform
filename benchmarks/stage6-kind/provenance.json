@@ -1,0 +1,15 @@
+{
+  "kind": "v0.33.0",
+  "kubernetes_node_image": "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0",
+  "host_architecture": "arm64",
+  "end_to_end_images": {
+    "worker": "sha256:da857ba034f912b9dfee94714cd8756287a608cf2c1223e7f318c58c672de03a",
+    "registry": "sha256:9377efbed5721a3af1c2af5275c6191015304a8a2762f74e8b3b2cf4b98b8492",
+    "gateway": "sha256:cb66020ab0dc96663511298adc4c2d0c0377e9b22238c1f4766e120fc89b7366"
+  },
+  "restore_registry_image": "sha256:a33bc8aac52f4d05e8c5c47d04f01abec7b53d50f1f592bdd232f8eb29caa8c1",
+  "bundle_digests": {
+    "sentiment": "e5ad57f1f715545591adeb37a16d0eaeeed68cef2222c36e31e9d27d1366868b",
+    "embedding": "0c316c4315c62afeaefe4dc1b85e1520ed66cc9df3c7f9e9e15f1640ca8bf232"
+  }
+}

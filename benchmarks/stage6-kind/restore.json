@@ -1,0 +1,42 @@
+{
+  "restored_database_isolated": true,
+  "backup_bytes": 11633,
+  "restored": {
+    "models": 2,
+    "versions": 3,
+    "intents": 3,
+    "routes": [
+      [
+        "embedding",
+        "v1",
+        1
+      ],
+      [
+        "sentiment",
+        "v1",
+        2
+      ]
+    ]
+  },
+  "verified_artifact_sha256": "0c316c4315c62afeaefe4dc1b85e1520ed66cc9df3c7f9e9e15f1640ca8bf232",
+  "reconciled": [
+    [
+      "embedding",
+      "v1",
+      "ready",
+      "2"
+    ],
+    [
+      "embedding",
+      "v2",
+      "retired",
+      "0"
+    ],
+    [
+      "sentiment",
+      "v1",
+      "ready",
+      "2"
+    ]
+  ]
+}
