@@ -6,6 +6,8 @@ import signal
 from concurrent import futures
 from pathlib import Path
 from threading import Event, Thread
+from time import sleep
+from uuid import uuid4
 
 import grpc
 from grpc_health.v1 import health, health_pb2, health_pb2_grpc
@@ -22,12 +24,14 @@ from .lifecycle import Worker, WorkerOverloaded, WorkerUnavailable
 SERVICE = pb.DESCRIPTOR.services_by_name["Inference"].full_name
 MODEL_VERSION = ("sentiment", "v1")
 REVISION = 1
+INPUT_WIDTH = 128
 MESSAGE_LIMIT = 576 * 1024
 LOGGER = logging.getLogger("relay.worker")
 
 
 class InferenceService(rpc.InferenceServicer):
     def __init__(self, worker: Worker, registry: CollectorRegistry, max_batch_size: int = 1):
+        self.instance_id = uuid4().hex
         self.worker = worker
         self.max_batch_size = max_batch_size
         self.batch_size = Histogram(
@@ -39,6 +43,20 @@ class InferenceService(rpc.InferenceServicer):
             "Duration of completed worker phases.",
             ["phase"],
             registry=registry,
+        )
+
+    def Describe(self, request, context):
+        state = self.worker.status()
+        readiness = {
+            "starting": pb.DescribeResponse.WARMING,
+            "ready": pb.DescribeResponse.READY,
+            "draining": pb.DescribeResponse.DRAINING,
+            "failed": pb.DescribeResponse.FAILED,
+        }
+        return pb.DescribeResponse(
+            instance_id=self.instance_id, readiness=readiness[state["state"]],
+            model=MODEL_VERSION[0], version=MODEL_VERSION[1], schema_revision=REVISION,
+            input_width=INPUT_WIDTH, slots=state["capacity"], max_batch_size=self.max_batch_size,
         )
 
     def PredictBatch(self, request, context):
@@ -103,7 +121,7 @@ class InferenceService(rpc.InferenceServicer):
         )
 
 
-def main() -> None:
+def main(model_factory=SentimentModel) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--manifest", type=Path, default=Path("fixtures/sentiment/manifest.json"))
@@ -113,7 +131,10 @@ def main() -> None:
     parser.add_argument("--threads", type=int, default=2)
     parser.add_argument("--concurrency", type=int, default=1)
     parser.add_argument("--max-batch-size", type=int, default=1)
+    parser.add_argument("--drain-notice-ms", type=int, default=0)
     args = parser.parse_args()
+    if not 0 <= args.drain_notice_ms <= 2_000:
+        parser.error("--drain-notice-ms must be between 0 and 2000.")
     if args.bundle is None or not 1 <= args.threads <= 32 or not 1 <= args.concurrency <= 32:
         parser.error("Provide --bundle and set --threads and --concurrency between 1 and 32.")
 
@@ -144,7 +165,9 @@ def main() -> None:
         manifest = load_manifest(args.manifest)
         if (manifest["model"], manifest["version"]) != MODEL_VERSION:
             raise ValueError("The baseline must load sentiment/v1.")
-        return SentimentModel(args.bundle, manifest, args.threads)
+        if manifest["runtime"]["max_sequence_tokens"] != INPUT_WIDTH:
+            raise ValueError("The baseline must load a fixed 128-token input shape.")
+        return model_factory(args.bundle, manifest, args.threads)
 
     def warm() -> None:
         worker.warm(load)
@@ -169,6 +192,8 @@ def main() -> None:
         finally:
             worker.drain()
             health_service.enter_graceful_shutdown()
+            LOGGER.info("draining active=%d", worker.status()["active"])
+            sleep(args.drain_notice_ms / 1000)
             server.stop(grace=5).wait()
             loader.join()
             metrics.shutdown()
