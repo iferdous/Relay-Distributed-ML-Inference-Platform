@@ -1,0 +1,33 @@
+{
+  "kubernetes": "v1.35.8",
+  "arch": "linux/arm64",
+  "kind_cluster": "relay-stage6",
+  "keda_version": "2.21.0",
+  "keda_manifest_sha256": "b43c89ffeef81722d7e2dd2c079d74789767a0f89cae1336cff784994814f6d7",
+  "images": {
+    "relay-worker:stage7": "sha256:d7e228341efeaa6a84d0ecafd3cc0bcf88354d4c9108325a9f12f74ed9eaa54b",
+    "relay-gateway:stage7": "sha256:2b2f12bc78412068966761130f2bc4d01e2ed62e7417db4ad412c9348cf4968f",
+    "relay-registry:stage7": "sha256:18276bb8278a140473f83851235d35d263f6f09eb6cf0e8c43f41c7749fe5820",
+    "relay-registry:stage7-final": "sha256:91c77b10fe4ee88d45ff95844a89ddd8b5198901340a7f0a2fea2530687d5b76"
+  },
+  "sentiment_bundle_sha256": "e5ad57f1f715545591adeb37a16d0eaeeed68cef2222c36e31e9d27d1366868b",
+  "gateway_replicas": 2,
+  "serving_worker_cpu_limit": 2,
+  "serving_worker_memory_mib": 1536,
+  "onnx_threads": 2,
+  "worker_execution_slots": 2,
+  "max_batch_size": 4,
+  "bootstrap_memory_mib_during_comparison": 256,
+  "bootstrap_memory_mib_after_linux_correction": 640,
+  "workload_sha256": {
+    "benchmarks/stage7/trace.json": "eebb1eeb1d0772a6bba0643b7c7c2288acc53407a9fac39749d91d5ea23086a5",
+    "benchmarks/workload.json": "a33952f1379c7a766d3cb708c49c59dd20f657da22e962c8f2b02f6496b54b3e",
+    "benchmarks/k6/sentiment.js": "7ccbd3daab13e922785b8a577dd9319412f6d7f89ce6aa3d22ec0b3071bcb4bc",
+    "fixtures/sentiment/replay.json": "6ca13e44fe0c4e5479445b00ea53274ec1c476969c6a66127b2c8be744535cae",
+    "deploy/stage7/scaledobject.yaml": "e472a063209fe9bd4a420c500214811dfa50b4ad69bb26a6b08453024a890257"
+  },
+  "comparison_arms": [
+    "fixed",
+    "dynamic"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "title": "Relay worker autoscaling",
+  "panel_count": 8,
+  "provisioned": true,
+  "prometheus_proxy_verified": true
+}
