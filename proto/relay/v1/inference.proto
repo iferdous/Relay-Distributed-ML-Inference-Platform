@@ -37,6 +37,7 @@ message PredictItem {
   string request_id = 1;
   oneof input {
     SentimentInput sentiment = 2;
+    SentimentInput embedding = 3;
   }
 }
 
@@ -53,6 +54,11 @@ message SentimentPrediction {
   bool truncated = 3;
 }
 
+message EmbeddingPrediction {
+  repeated float values = 1;
+  bool truncated = 2;
+}
+
 message ItemFailure {
   enum Code {
     CODE_UNSPECIFIED = 0;
@@ -66,6 +72,7 @@ message PredictItemResult {
   oneof outcome {
     SentimentPrediction sentiment = 2;
     ItemFailure failure = 3;
+    EmbeddingPrediction embedding = 4;
   }
 }
 
