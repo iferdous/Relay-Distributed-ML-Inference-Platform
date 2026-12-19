@@ -82,7 +82,7 @@ def audit(run, out):
         checksums.append(f"{hashlib.sha256(raw.read_bytes()).hexdigest()}  {raw.relative_to(run)}")
     out.mkdir(parents=True, exist_ok=True)
     with (out / "trials.csv").open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     (out / "raw-sha256.txt").write_text("\n".join(checksums) + "\n")
