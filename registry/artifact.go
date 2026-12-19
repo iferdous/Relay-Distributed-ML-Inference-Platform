@@ -307,13 +307,62 @@ func Materialize(ctx context.Context, store ArtifactStore, digest, destination s
 	if _, _, err = inspect(file, staging); err != nil {
 		return err
 	}
-	// Kubelet may retry an init process after the atomic publish completed.
-	if _, err := os.Stat(destination); err == nil {
-		if err := os.RemoveAll(destination); err != nil {
-			return err
+	// A retried init container may already have published this bundle.
+	if info, err := os.Lstat(destination); err == nil {
+		if !info.IsDir() {
+			return errors.New("bundle destination is not a directory")
 		}
+		for _, name := range append([]string{"manifest.json"}, bundleFiles...) {
+			safe, err := filepath.EvalSymlinks(filepath.Join(destination, name))
+			if err != nil {
+				return err
+			}
+			root, err := filepath.EvalSymlinks(destination)
+			if err != nil {
+				return err
+			}
+			if safe != filepath.Join(root, name) {
+				return errors.New("existing bundle contains an unexpected symlink")
+			}
+			equal, err := sameFileDigest(safe, filepath.Join(staging, name))
+			if err != nil {
+				return err
+			}
+			if !equal {
+				return errors.New("bundle destination already contains different data")
+			}
+		}
+		return nil
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return os.Rename(staging, destination)
+}
+
+func sameFileDigest(a, b string) (bool, error) {
+	hash := func(path string) (string, error) {
+		info, err := os.Stat(path)
+		if err != nil {
+			return "", err
+		}
+		if !info.Mode().IsRegular() || info.Size() > MaxBundleBytes {
+			return "", errors.New("existing bundle contains an invalid file")
+		}
+		file, err := os.Open(path)
+		if err != nil {
+			return "", err
+		}
+		defer file.Close()
+		h := sha256.New()
+		if _, err := io.Copy(h, io.LimitReader(file, MaxBundleBytes+1)); err != nil {
+			return "", err
+		}
+		return hex.EncodeToString(h.Sum(nil)), nil
+	}
+	first, err := hash(a)
+	if err != nil {
+		return false, err
+	}
+	second, err := hash(b)
+	return first == second, err
 }
