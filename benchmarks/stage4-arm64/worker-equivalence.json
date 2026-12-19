@@ -1,0 +1,31 @@
+{
+  "batch_equivalence": [
+    {
+      "items": 1,
+      "rpc_ms": 59.629,
+      "max_confidence_delta": 0
+    },
+    {
+      "items": 4,
+      "rpc_ms": 225.935,
+      "max_confidence_delta": 0
+    },
+    {
+      "items": 8,
+      "rpc_ms": 458.927,
+      "max_confidence_delta": 0
+    },
+    {
+      "items": 16,
+      "rpc_ms": 1293.654,
+      "max_confidence_delta": 0
+    },
+    {
+      "items": 32,
+      "rpc_ms": 2255.844,
+      "max_confidence_delta": 0
+    }
+  ],
+  "worker_peak_bytes": 690761728,
+  "worker_limit_bytes": 1610612736
+}
