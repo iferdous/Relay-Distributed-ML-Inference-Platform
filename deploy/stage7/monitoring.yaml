@@ -1,0 +1,174 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: relay-metrics, namespace: relay-stage6}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: relay-metrics, namespace: relay-stage6}
+rules:
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [list, watch]
+  - apiGroups: [apps]
+    resources: [deployments]
+    verbs: [list, watch]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: relay-metrics, namespace: relay-stage6}
+subjects:
+  - {kind: ServiceAccount, name: relay-metrics, namespace: relay-stage6}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: relay-metrics}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: allow-worker-scrapes, namespace: relay-stage6}
+spec:
+  podSelector:
+    matchLabels: {relay.dev/role: worker}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {relay.dev/role: prometheus}
+      ports: [{protocol: TCP, port: 9091}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: relay-prometheus, namespace: relay-stage6}
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 2s
+      scrape_timeout: 1s
+      evaluation_interval: 2s
+    rule_files: [/etc/relay/rules.yml]
+    scrape_configs:
+      - job_name: relay-gateways
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces: {names: [relay-stage6]}
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_relay_dev_role, __meta_kubernetes_pod_container_port_name, __meta_kubernetes_pod_phase]
+            action: keep
+            regex: gateway;metrics;Running
+          - source_labels: [__meta_kubernetes_pod_label_relay_dev_telemetry]
+            action: drop
+            regex: off
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: instance
+      - job_name: relay-workers
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces: {names: [relay-stage6]}
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_relay_dev_role, __meta_kubernetes_pod_container_port_name, __meta_kubernetes_pod_phase]
+            action: keep
+            regex: worker;metrics;Running
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: instance
+          - source_labels: [__meta_kubernetes_pod_label_relay_dev_model]
+            target_label: model
+          - source_labels: [__meta_kubernetes_pod_label_relay_dev_version]
+            target_label: version
+      - job_name: relay-kubernetes-state
+        static_configs:
+          - targets: [relay-kube-state-metrics:8080]
+  rules.yml: |
+    groups:
+      - name: relay-sentiment-v1
+        rules:
+          - record: relay_stage7:covered_gateways
+            expr: |
+              (up{job="relay-gateways"} == 1)
+              and on(instance) (relay_discovery_snapshot_fresh{job="relay-gateways"} == 1)
+              and on(instance) relay_model_queue_items{job="relay-gateways",model="sentiment",version="v1"}
+              and on(instance) relay_model_inflight_items{job="relay-gateways",model="sentiment",version="v1"}
+              and on(instance) (time() - timestamp(up{job="relay-gateways"}) < 6)
+          - record: relay_stage7:scrape_complete
+            expr: count(relay_stage7:covered_gateways) == 2
+          - record: relay_stage7:demand_rps
+            expr: |
+              sum(rate(relay_valid_prediction_requests_total{job="relay-gateways",model="sentiment",version="v1"}[16s])
+                and on(instance) relay_stage7:covered_gateways)
+              and on() relay_stage7:scrape_complete
+              and on() (count(rate(relay_valid_prediction_requests_total{job="relay-gateways",model="sentiment",version="v1"}[16s])
+                and on(instance) relay_stage7:covered_gateways) == 2)
+          - record: relay_stage7:pressure_items
+            expr: |
+              (sum(avg_over_time(relay_model_queue_items{job="relay-gateways",model="sentiment",version="v1"}[10s])
+                and on(instance) relay_stage7:covered_gateways)
+              + sum(avg_over_time(relay_model_inflight_items{job="relay-gateways",model="sentiment",version="v1"}[10s])
+                and on(instance) relay_stage7:covered_gateways))
+              and on() relay_stage7:scrape_complete
+---
+apiVersion: v1
+kind: Service
+metadata: {name: relay-prometheus, namespace: relay-stage6}
+spec:
+  selector: {relay.dev/role: prometheus}
+  ports: [{name: http, port: 9090}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: relay-prometheus, namespace: relay-stage6}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {relay.dev/role: prometheus}
+  template:
+    metadata:
+      labels: {relay.dev/role: prometheus}
+    spec:
+      serviceAccountName: relay-metrics
+      securityContext: {fsGroup: 65534, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+          args: ["--config.file=/etc/relay/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=1d"]
+          ports: [{name: http, containerPort: 9090}]
+          readinessProbe: {httpGet: {path: /-/ready, port: http}, periodSeconds: 2}
+          resources:
+            requests: {cpu: 75m, memory: 100Mi}
+            limits: {cpu: "1", memory: 384Mi}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          volumeMounts:
+            - {name: config, mountPath: /etc/relay, readOnly: true}
+            - {name: storage, mountPath: /prometheus}
+      volumes:
+        - {name: config, configMap: {name: relay-prometheus}}
+        - {name: storage, emptyDir: {sizeLimit: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: relay-kube-state-metrics, namespace: relay-stage6}
+spec:
+  selector: {relay.dev/role: kube-state-metrics}
+  ports: [{name: http, port: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: relay-kube-state-metrics, namespace: relay-stage6}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {relay.dev/role: kube-state-metrics}
+  template:
+    metadata:
+      labels: {relay.dev/role: kube-state-metrics}
+    spec:
+      serviceAccountName: relay-metrics
+      securityContext: {seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: metrics
+          image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.19.1@sha256:85108987d044b18a098126732f98602df408888c0f7d456241f5abefb9744bc1
+          args: ["--namespaces=relay-stage6", "--resources=deployments,pods,horizontalpodautoscalers", "--metric-labels-allowlist=pods=[relay.dev/model,relay.dev/version]"]
+          ports: [{name: http, containerPort: 8080}]
+          readinessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 2}
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 25m, memory: 40Mi}
+            limits: {cpu: 200m, memory: 128Mi}
