@@ -1,0 +1,41 @@
+{
+  "git_head_at_measurement": "5ee84686d6483ef3226a8ed29f8b4dbfdd3704b8",
+  "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, darwin/arm64)",
+  "docker": "29.5.2",
+  "docker_vm": "aarch64 8 CPUs 8321994752 bytes",
+  "images": {
+    "worker": "sha256:7759a49d9602c90c27487bb05a9e36746bd2e4f8e8f95da33685e545fdfdcf20",
+    "gateway": "sha256:4d0766edc37eb841696e29d23bab41c775667d700c312c3f7692f507d7bbf44c"
+  },
+  "rates": [
+    8,
+    36
+  ],
+  "duration_s": 15,
+  "repeats": 2,
+  "delay_ms": 100,
+  "batch_cap": 4,
+  "gateway_batch_slots": 4,
+  "worker_slots_each": 2,
+  "onnx_threads_each": 2,
+  "worker_cpu_each": 2,
+  "worker_memory_mib_each": 1536,
+  "gateway_cpu": 0.5,
+  "gateway_memory_mib": 128,
+  "gate": {
+    "status": "frozen_stage3_baseline",
+    "success_rate": 0.99,
+    "p95_ms": 250,
+    "request_deadline_ms": 400,
+    "client_timeout_ms": 1000
+  },
+  "inputs_sha256": {
+    "benchmarks/workload.json": "a33952f1379c7a766d3cb708c49c59dd20f657da22e962c8f2b02f6496b54b3e",
+    "benchmarks/k6/sentiment.js": "a4c48cf6458c30967bdd6d3aad882419e93ca47380e13a865a5fdae1b2873d0e",
+    "fixtures/sentiment/replay.json": "6ca13e44fe0c4e5479445b00ea53274ec1c476969c6a66127b2c8be744535cae",
+    "fixtures/sentiment/manifest.json": "6928ba3eb266a77dd1b5ec9fa307fb0fefb6e21d26646114faacb86056db0bdc",
+    "fixtures/sentiment/contract-cases.json": "24cc99c5316a826f948cac36c7bf5d93c793599b1476fafbcf85318f5ee92b2c",
+    "compose.stage5.yaml": "f2caa5aa230176435bd8ffb6d685ae2027eb029f238f90e60b0091c5dd7aa890",
+    "scripts/stage5_slow_worker.py": "740fffb6a80df3889c5c4e2917e868954d41249772a3ec0d2e7ae4f7a3b71372"
+  }
+}
