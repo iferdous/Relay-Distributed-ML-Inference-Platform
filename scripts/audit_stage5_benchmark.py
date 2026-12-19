@@ -9,6 +9,7 @@ from pathlib import Path
 
 from audit_stage3_baseline import prometheus_counts, prometheus_delta
 from run_stage3_baseline import summarize, write_json
+from stage5_faults import analyze, parse
 
 
 def series_delta(after, before, prefix, *labels):
@@ -88,9 +89,30 @@ def audit(run, out):
     write_json(out / "manifest.json", manifest)
 
 
+def audit_drills(run):
+    published = json.loads((run / "drills.json").read_text())
+    for report in published:
+        def timestamp(field):
+            return parse(report[field]) if report[field] else None
+
+        name = report["drill"]
+        out = run / name
+        check = analyze(
+            out, name, timestamp("started_utc"), timestamp("trigger_utc"), timestamp("restart_utc"),
+            timestamp("readyz_503_utc"), report["victim_active_at_trigger"],
+            json.loads((out / "queue-samples.json").read_text()), report["worker_memory_peak_bytes"],
+        )
+        if check != report:
+            raise ValueError(f"Published incident summary does not reproduce from raw evidence: {name}")
+    print(f"Reproduced {len(published)} incident summaries from raw evidence.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--drills", type=Path, help="Also reproduce incident summaries from raw gateway and k6 logs.")
     args = parser.parse_args()
     audit(args.input, args.output)
+    if args.drills:
+        audit_drills(args.drills)

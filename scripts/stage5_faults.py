@@ -144,7 +144,11 @@ def exercise(out, name, env, api, metrics):
         peaks[worker] = int(subprocess.check_output(
             [*COMPOSE, "exec", "-T", worker, "cat", "/sys/fs/cgroup/memory.peak"], cwd=ROOT, env=env, text=True))
     out.joinpath("container-state.txt").write_text(inspect)
-    return analyze(out, name, start, trigger, restart, confirmed, trigger_active, sample_trace, peaks)
+    report = analyze(out, name, start, trigger, restart, confirmed, trigger_active, sample_trace, peaks)
+    write_json(out / "summary.json", report)
+    print(f"{name}: {report['client']['status_counts']}, retry items={report['retry_items']}, "
+          f"recovered after {report['recovery_window_confirmed_ms_from_anchor']} ms", flush=True)
+    return report
 
 
 def points(path):
@@ -254,8 +258,6 @@ def analyze(out, name, start, trigger, restart, confirmed, trigger_active, sampl
         "observed_peak_queue_bytes":max((entry[2] for entry in samples), default=None),
         "worker_memory_peak_bytes":peaks,
     }
-    write_json(out / "summary.json", report)
-    print(f"{name}: {client['status_counts']}, retry items={retries}, recovered after {ms(anchor,verified)} ms", flush=True)
     return report
 
 
