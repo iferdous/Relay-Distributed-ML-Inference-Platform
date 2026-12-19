@@ -1,0 +1,80 @@
+name: Stage 6 Kubernetes lifecycle
+
+on:
+  push:
+    paths: &stage6
+      - .github/workflows/stage6.yml
+      - .dockerignore
+      - batcher/**
+      - cluster/**
+      - cmd/**
+      - deploy/stage6/**
+      - fixtures/embedding/**
+      - gateway/**
+      - gen/**
+      - go.*
+      - registry/**
+      - relay/**
+      - routing/**
+      - scripts/stage6*
+      - worker/**
+  pull_request:
+    paths: *stage6
+
+permissions:
+  contents: read
+
+jobs:
+  control-and-serving:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.12"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify discovery, artifact checks and compatibility
+        run: |
+          go test -race ./...
+          go vet ./...
+      - name: Install pinned kind
+        run: |
+          mkdir -p "$RUNNER_TEMP/relay-bin"
+          curl --fail --silent --show-error --location --retry 3 https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o "$RUNNER_TEMP/relay-bin/kind"
+          chmod +x "$RUNNER_TEMP/relay-bin/kind"
+          echo "$RUNNER_TEMP/relay-bin" >> "$GITHUB_PATH"
+      - name: Build the kind serving and registry planes
+        run: bash scripts/stage6_up.sh
+      - name: Deploy both models and exercise discovery, rollout and registry faults
+        run: |
+          bash scripts/stage6_models.sh
+          python3 scripts/stage6_e2e.py .relay/stage6/ci-e2e
+          python3 scripts/stage6_restore.py .relay/stage6/ci-restore
+      - name: Preserve test evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: stage6-kind-evidence
+          include-hidden-files: true
+          if-no-files-found: ignore
+          path: |
+            .relay/stage6/ci-e2e/
+            .relay/stage6/ci-restore/summary.json
+            .relay/stage6/ci-restore/restore-controller.log
+      - name: Show bounded cluster diagnostics
+        if: failure()
+        run: |
+          if test -s .relay/stage6/kubeconfig; then
+            export KUBECONFIG="$PWD/.relay/stage6/kubeconfig"
+            kubectl -n relay-stage6 get pods,endpointslices -o wide
+            kubectl -n relay-stage6 logs deploy/relay-registry --tail=40 || true
+            kubectl -n relay-stage6 logs -l relay.dev/role=worker --all-containers --tail=10 || true
+          fi
+      - name: Remove the disposable CI cluster
+        if: always()
+        run: kind delete cluster --name relay-stage6
