@@ -42,7 +42,7 @@ func setup(t *testing.T, cfg Config, run RunBatch, observer func(Dispatch)) *Sch
 
 func send(s *Scheduler, ctx context.Context, key Key, id string) <-chan Result {
 	result := make(chan Result, 1)
-	go func() { result <- s.Submit(ctx, key, Item{id, id}, nil) }()
+	go func() { result <- s.Submit(ctx, key, Item{ID: id, Text: id}, nil) }()
 	synctest.Wait()
 	return result
 }
@@ -181,7 +181,7 @@ func TestFairKeysBoundsAndQueuedCancellation(t *testing.T) {
 		canceled, cancelQueued := context.WithCancel(ctx)
 		b := send(s, canceled, first, "b")
 		c := send(s, ctx, second, "c")
-		if got := s.Submit(ctx, first, Item{"refused", "full"}, nil); !errors.Is(got.Err, ErrQueueFull) {
+		if got := s.Submit(ctx, first, Item{ID: "refused", Text: "full"}, nil); !errors.Is(got.Err, ErrQueueFull) {
 			t.Fatalf("unbounded item count: %+v", got)
 		}
 		cancelQueued()
@@ -189,7 +189,7 @@ func TestFairKeysBoundsAndQueuedCancellation(t *testing.T) {
 		if got := get(t, b); !errors.Is(got.Err, context.Canceled) {
 			t.Fatalf("queued cancellation: %+v", got)
 		}
-		if got := s.Submit(ctx, wider, Item{"wide", strings.Repeat("x", 65)}, nil); !errors.Is(got.Err, ErrQueueFull) {
+		if got := s.Submit(ctx, wider, Item{ID: "wide", Text: strings.Repeat("x", 65)}, nil); !errors.Is(got.Err, ErrQueueFull) {
 			t.Fatalf("unbounded per-key bytes: %+v", got)
 		}
 		d := send(s, ctx, wider, "d")

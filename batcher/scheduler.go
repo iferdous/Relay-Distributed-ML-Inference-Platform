@@ -26,7 +26,9 @@ type Key struct {
 }
 
 type Item struct {
-	ID, Text string
+	ID, Text   string
+	Context    context.Context
+	QueueUntil time.Time
 }
 
 type Result struct {
@@ -299,7 +301,10 @@ func (s *Scheduler) execute(batch *group) {
 			continue
 		}
 		live = append(live, request)
-		items = append(items, request.item)
+		item := request.item
+		item.Context = request.context
+		item.QueueUntil = request.queuedAt.Add(s.cfg.QueueWait)
+		items = append(items, item)
 		timings.FormationWait = append(timings.FormationWait, batch.dispatch.FormationWait[i])
 		timings.CapacityWait = append(timings.CapacityWait, batch.dispatch.CapacityWait[i])
 		if request.deadline.After(latest) {
