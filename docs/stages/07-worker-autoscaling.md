@@ -47,11 +47,17 @@ Run a fixed configuration sized for the sustained peak and a bounded dynamic con
 
 Track ready and provisioned worker replica-hours, CPU-seconds, memory usage, p95/p99, success rate and goodput. Fewer worker replica-hours can free capacity on a fixed Kubernetes cluster while the nodes continue to incur charges. Stage 10 will report allocated or modeled cost separately from billed spend. [OpenCost specification](https://opencost.io/docs/specification/)
 
-## Verify before advancing
+## Implementation and verification
 
-- [ ] The rate feeding HPA measures valid pre-admission demand for exactly one model version and excludes internal retries.
-- [ ] The HPA target comes from a measured per-worker curve. Floors, ceilings and fallback work on the actual cluster.
-- [ ] A burst and lull show expected changes in warm capacity, latency, errors and resource use. Short spikes and stale telemetry are tested separately.
-- [ ] The Grafana view shows offered demand, successful throughput, tail latency, queue age, overload, and desired versus ready replicas on one timeline.
+The [autoscaling runbook](../../deploy/stage7/README.md) describes the live metrics and the handoff that makes HPA the only steady-state replica writer. The calibrated sentiment policy uses two external metrics: valid demand before admission and the mean of the combined queue and in-flight item counts. Queue age remains diagnostic. Prometheus calculates demand and pressure only when both gateway scrapes are fresh. KEDA supplies a two-replica fallback while telemetry is unavailable and holds any larger current count.
+
+The [measured comparison](../../benchmarks/stage7/README.md) used a 6 requests/sec per-replica demand target based on a one-worker pass at 8 requests/sec in both repetitions. The dynamic arm reached four warm replicas under 24 offered requests/sec and returned to one during the 2 requests/sec lull. It used 45.5% fewer ready-replica seconds than the fixed arm. Both arms missed the peak service targets. The Grafana dashboard was loaded in the live lab and verified through its Prometheus data source.
+
+## Verified before advancing
+
+- [x] The rate feeding HPA measures valid pre-admission demand for exactly one model version and excludes internal retries.
+- [x] The HPA target comes from a measured per-worker curve. Floors, ceilings and fallback work on the actual cluster.
+- [x] A burst and lull show expected changes in warm capacity, latency, errors and resource use. Short spikes and stale telemetry are tested separately.
+- [x] The Grafana view shows offered demand, successful throughput, tail latency, queue age, overload, and desired versus ready replicas on one timeline.
 
 **Keep.** Capacity calibration runs, KEDA/HPA configuration, dashboard panels and paired fixed/dynamic raw output. Stage 8 uses warm capacity and per-version telemetry to protect releases.

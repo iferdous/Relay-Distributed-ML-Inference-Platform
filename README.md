@@ -17,8 +17,10 @@ Relay is a Go and Python model serving project for deploying versioned ONNX mode
 - [Measured Stage 5 routing and recovery](benchmarks/stage5-arm64/README.md)
 - [Model registry and Kubernetes serving](deploy/stage6/README.md)
 - [Verified Stage 6 lifecycle and restore results](benchmarks/stage6-kind/README.md)
+- [Kubernetes worker autoscaling](deploy/stage7/README.md)
+- [Measured Stage 7 scaling comparison](benchmarks/stage7/README.md)
 
-Stages 1–6 are complete. Relay serves pinned sentiment and MiniLM embedding models over gRPC with deadline-aware batching, replica-aware routing, and bounded failover. On Kubernetes, a PostgreSQL registry and S3 artifact store drive versioned deployments, and the gateway discovers ready workers through EndpointSlices. The reports track throughput, overload, and serving behavior during rollouts and outages.
+Stages 1–7 are complete. Relay serves pinned sentiment and MiniLM embedding models over gRPC with deadline-aware batching, replica-aware routing, and bounded failover. On Kubernetes, a PostgreSQL registry and S3 artifact store drive versioned deployments, and the gateway discovers ready workers through EndpointSlices. KEDA exposes version-scoped demand and queue pressure to Kubernetes HPA. The reports track throughput, overload, and serving behavior during rollouts and outages.
 
 ## Validate Stage 1
 

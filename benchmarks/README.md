@@ -83,3 +83,7 @@ The [routing guide](../routing/README.md) gives the Compose, k6 and failure dril
 ## Stage 6 Kubernetes verification
 
 The [kind evidence](stage6-kind/README.md) records the real dual-model deployment, EndpointSlice rollout, persistence, and outage drills.
+
+## Stage 7 worker autoscaling
+
+The [fixed/dynamic comparison](stage7/README.md) includes per-worker calibration, an identical open-arrival trace, desired and ready capacity, and deadline/overload outcomes.

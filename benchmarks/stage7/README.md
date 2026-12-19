@@ -4,7 +4,7 @@ Under a single matched 208-second trace, KEDA and the Kubernetes HPA scaled the 
 
 ## One-worker calibration
 
-Eight paired steady trials ran two orders over 4, 8, 12 and 16 requests/sec, each for 15 measured seconds on a warm worker. The highest rate that passed the frozen gate in both repetitions was **8 requests/sec**. The policy uses **6 valid requests/sec per replica**, or 75% of that observed rate. The second HPA signal averages queued and in-flight items over 10 seconds, with a target of 1.5 items per worker. The two metrics can independently recommend more warm capacity.
+Eight steady trials ran in two rate orders over 4, 8, 12 and 16 requests/sec, each for 15 measured seconds on a warm worker. The highest rate that passed the frozen gate in both repetitions was **8 requests/sec**. The policy uses **6 valid requests/sec per replica**, or 75% of that observed rate. The second HPA signal averages queued and in-flight items over 10 seconds, with a target of 1.5 items per worker. The two metrics can independently recommend more warm capacity.
 
 | Offered requests/sec | Valid responses across repeats | Client p95 range | Frozen gate passes |
 | ---: | ---: | ---: | ---: |
@@ -34,7 +34,7 @@ HPA first requested more capacity **13.4 seconds** into sustained demand. The fi
 
 The two-second burst produced 28 overload responses with the warm floor of one. The already warm fixed pool served all 56 requests in that burst. The dynamic run stayed at its floor through the short burst and the 5–7 requests/sec threshold steps. The later sustained phase drove the scale-up. The fixed run recorded 35 client transport timeouts in its peak, all preserved in the results. Both runs matched gateway validated demand to all issued k6 requests and recorded zero generator drops and golden-label mismatches.
 
-The arms ran sequentially on the same one-node ARM64 kind cluster with two gateways, the same sentiment bundle and batching settings, and 2 vCPU and 1,536 MiB limits per serving worker. The fixed arm ran first. These are measured lab outcomes from one paired trace. Replica-seconds and CPU-seconds approximate capacity exposure, and the fixed local node count stayed constant. Client p95 includes quick overload replies and client transport errors, so read it with the valid and timely counts.
+The arms ran sequentially on the same one-node ARM64 kind cluster with two gateways, the same sentiment bundle and four-item batching settings, and 2 vCPU and 1,536 MiB limits per serving worker. The fixed arm ran first. These are measured lab outcomes from one paired trace. Replica-seconds and CPU-seconds approximate capacity exposure, and the fixed local node count stayed constant. Client p95 includes quick overload replies and client transport errors, so read it with the valid and timely counts.
 
 The original collector sampled scheduled status for completed pods as well as live ones. The corrected Prometheus range replay selects only Running or Pending pods for that scheduled-count series. Desired and ready counts in the table come directly from Deployment metrics.
 
