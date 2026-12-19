@@ -24,3 +24,5 @@
 !batcher/*.go
 !routing/
 !routing/*.go
+!cluster/
+!cluster/*.go

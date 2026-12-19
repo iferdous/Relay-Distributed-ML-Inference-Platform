@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/batcher"
+	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/cluster"
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gateway"
 	relayv1 "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1"
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/routing"
@@ -38,6 +39,7 @@ func run() error {
 	listen := flag.String("listen", "127.0.0.1:8080", "HTTP API listen address")
 	metrics := flag.String("metrics-listen", "127.0.0.1:9090", "Prometheus listen address")
 	worker := flag.String("worker", "127.0.0.1:50051", "private gRPC worker target")
+	namespace := flag.String("kubernetes-namespace", "", "use in-cluster EndpointSlice discovery in this namespace")
 	workers := flag.String("workers", "", "comma-separated name=host:port replicas")
 	policy := flag.String("routing-policy", routing.LeastOutstanding, "round-robin or least-outstanding")
 	logAttempts := flag.Bool("routing-log-attempts", false, "log each replica attempt for controlled drills")
@@ -90,7 +92,37 @@ func run() error {
 		connections = append(connections, connection)
 		return connection, nil
 	}
-	if *workers == "" {
+	var discovery *cluster.Discovery
+	routingConfig := routing.Config{
+		Policy: *policy, Interval: 150 * time.Millisecond, Timeout: 100 * time.Millisecond,
+		StaleAfter: 600 * time.Millisecond, Cooldown: *cooldown, FailureThreshold: *quarantineFailures,
+	}
+	if *namespace != "" {
+		if *workers != "" {
+			return errors.New("choose Kubernetes discovery or static worker targets")
+		}
+		kube, err := cluster.Client()
+		if err != nil {
+			return err
+		}
+		cfg.Replicas, err = routing.New(routingConfig, nil, logger)
+		if err != nil {
+			return err
+		}
+		defer cfg.Replicas.Close()
+		discovery = cluster.NewDiscovery(kube, *namespace, cfg.Replicas, func(target routing.Target) (routing.Endpoint, func() error, error) {
+			conn, err := workerConnection(target.Address)
+			if err != nil {
+				return routing.Endpoint{}, nil, err
+			}
+			return routing.Endpoint{Name: target.Name, Client: relayv1.NewInferenceClient(conn)}, conn.Close, nil
+		}, logger)
+		cfg.Catalog = discovery
+		discoveryCtx, cancel := context.WithCancel(context.Background())
+		done := make(chan struct{})
+		go func() { defer close(done); discovery.Run(discoveryCtx) }()
+		defer func() { cancel(); <-done }()
+	} else if *workers == "" {
 		conn, err := dial(*worker)
 		if err != nil {
 			return err
@@ -101,10 +133,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		cfg.Replicas, err = routing.New(routing.Config{
-			Policy: *policy, Interval: 150 * time.Millisecond, Timeout: 100 * time.Millisecond,
-			StaleAfter: 600 * time.Millisecond, Cooldown: *cooldown, FailureThreshold: *quarantineFailures,
-		}, endpoints, logger)
+		cfg.Replicas, err = routing.New(routingConfig, endpoints, logger)
 		if err != nil {
 			return err
 		}
@@ -126,6 +155,11 @@ func run() error {
 		return err
 	}
 	defer relay.Close()
+	if discovery != nil {
+		for _, collector := range discovery.Collectors() {
+			relay.RegisterCollector(collector)
+		}
+	}
 
 	apiListener, err := net.Listen("tcp", *listen)
 	if err != nil {
