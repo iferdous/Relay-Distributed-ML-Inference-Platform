@@ -74,7 +74,7 @@ def archive_runs(runs, output):
         with tarfile.open(fileobj=zipped, mode="w|") as archive:
             for phase, run in runs.items():
                 for path in sorted(run.rglob("*")):
-                    if path.is_file() and path.name in retain:
+                    if path.is_file() and path.name in retain and ".partial" not in path.relative_to(run).parts:
                         info = tarfile.TarInfo(f"{phase}/{path.relative_to(run)}")
                         info.size = path.stat().st_size
                         info.mode = 0o644

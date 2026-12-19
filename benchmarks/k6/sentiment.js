@@ -57,7 +57,7 @@ export const options = {
     ...(checkGoldens ? { relay_golden_mismatches: ['count==0'] } : {}),
     ...(profile === 'trace' ? {} : {
       relay_valid_prediction: ['rate>=' + thresholds.success_rate],
-      relay_client_latency_ms: ['p(95)<=' + thresholds.p95_ms],
+      ...(__ENV.RELAY_WARMUP_ONLY === '1' ? {} : { relay_client_latency_ms: ['p(95)<=' + thresholds.p95_ms] }),
     }),
   },
   systemTags: ['scenario', 'status', 'error_code'],

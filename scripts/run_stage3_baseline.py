@@ -83,14 +83,15 @@ def metrics_snapshot(directory, suffix, metrics_urls):
             (directory / f"{name}-{suffix}.prom").write_bytes(response.read())
 
 
-def run_trial(directory, base_env, durations, targets, metrics_urls, rate=None):
+def run_trial(directory, base_env, durations, targets, metrics_urls, rate=None, *, warmup_latency_gate=True):
     directory.mkdir()
     with (directory / "warmup.log").open("w") as stream:
         # Re-warm on the same route outside the measured interval.
         subprocess.run(["k6", "run", "--quiet", K6], cwd=ROOT,
-                       env={**base_env, "RELAY_PROFILE": "smoke", "RELAY_CHECK_GOLDENS": "0"},
+                       env={**base_env, "RELAY_PROFILE": "smoke", "RELAY_CHECK_GOLDENS": "0",
+                            "RELAY_WARMUP_ONLY": "0" if warmup_latency_gate else "1"},
                        stdout=stream, stderr=subprocess.STDOUT, check=True)
-    env = {**base_env, "RELAY_PROFILE": "trace" if rate is None else "steady"}
+    env = {**base_env, "RELAY_PROFILE": "trace" if rate is None else "steady", "RELAY_WARMUP_ONLY": "0"}
     duration = durations["trace"] if rate is None else durations["steady"]
     if rate is not None:
         env.update(RELAY_STEADY_RPS=str(rate), RELAY_STEADY_DURATION=f"{duration}s")

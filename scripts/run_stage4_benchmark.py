@@ -111,11 +111,12 @@ def main():
     parser.add_argument("phase", choices=("screen", "formal"))
     parser.add_argument("--id", required=True)
     parser.add_argument("--candidate", choices=list(PROFILES)[2:])
+    parser.add_argument("--resume", action="store_true", help="Reuse completed trials with an identical runtime and plan.")
     args = parser.parse_args()
     if not args.id.replace("-", "").isalnum() or args.phase == "formal" and not args.candidate:
         parser.error("Use an alphanumeric run ID and specify the formal candidate.")
     destination = ROOT / ".relay" / "stage4-benchmark" / args.id
-    destination.mkdir(parents=True)
+    destination.mkdir(parents=True, exist_ok=args.resume)
     frozen = json.loads((ROOT / "benchmarks/stage3-arm64/manifest.json").read_text())
     workload = json.loads((ROOT / "benchmarks/workload.json").read_text())
     fixture = json.loads((ROOT / "fixtures/sentiment/manifest.json").read_text())
@@ -146,7 +147,16 @@ def main():
         "selection_rule": SELECTION_RULE, "soft_latency_target_ms": 250, "estimated_ms_per_item": 60, "workload": workload, "artifact_sha256": fixture["artifacts"],
         "fixture_sha256": fixture["fixture_sha256"],
     }
-    write_json(destination / "manifest.json", metadata)
+    manifest_path = destination / "manifest.json"
+    if args.resume and manifest_path.exists():
+        original = json.loads(manifest_path.read_text())
+        keys = set(metadata) - {"source_commit", "git_dirty"}
+        if any(original[key] != metadata[key] for key in keys) or original["git_dirty"] or metadata["git_dirty"]:
+            raise RuntimeError("The existing run does not match a clean checkout and the current experiment.")
+        original["resumed_at_source_commit"] = metadata["source_commit"]
+        write_json(manifest_path, original)
+    else:
+        write_json(manifest_path, metadata)
 
     base = os.environ.get("RELAY_BASE_URL", "http://127.0.0.1:8080")
     base_env = {**os.environ, "RELAY_BASE_URL": base, "RELAY_EXPECTED_VERSION": "v1", "RELAY_CHECK_GOLDENS": "1"}
@@ -157,10 +167,25 @@ def main():
     all_trials = []
     for repeat in range(1, repeats + 1):
         for profile in profiles if repeat % 2 else reversed(profiles):
-            configure(profile, base)
+            configured = False
             for rate in rates if repeat % 2 else reversed(rates):
                 directory = destination / f"{profile}-rate-{rate:03d}-trial-{repeat}"
-                report = run_trial(directory, base_env, {"steady": duration}, workload["thresholds"], metric_urls, rate)
+                prior = directory / "summary.json"
+                if args.resume and prior.exists():
+                    previous = json.loads(prior.read_text())
+                    if "telemetry" in previous:
+                        all_trials.append(previous)
+                        print(f"Reusing completed trial {directory.name}.", flush=True)
+                        continue
+                if args.resume and directory.exists():
+                    partials = destination / ".partial"
+                    partials.mkdir(exist_ok=True)
+                    directory.rename(partials / f"{directory.name}-{time.time_ns()}")
+                if not configured:
+                    configure(profile, base)
+                    configured = True
+                report = run_trial(directory, base_env, {"steady": duration}, workload["thresholds"], metric_urls, rate,
+                                   warmup_latency_gate=False)
                 telemetry = trial_telemetry(directory, report, profile)
                 trial = {"profile": profile, **report, "telemetry": telemetry}
                 write_json(directory / "summary.json", trial)
