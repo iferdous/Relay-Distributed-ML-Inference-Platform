@@ -17,6 +17,7 @@ import (
 
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/batcher"
 	relayv1 "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1"
+	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/routing"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"google.golang.org/grpc/codes"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
@@ -35,6 +36,8 @@ type Config struct {
 	MaxInFlight int
 	APIToken    string
 	Batch       *batcher.Config
+	Replicas    *routing.Pool
+	LogAttempts bool
 }
 
 type Gateway struct {
@@ -46,6 +49,8 @@ type Gateway struct {
 	logger    *slog.Logger
 	events    atomic.Uint64
 	scheduler *batcher.Scheduler
+	routing   *replicaMetrics
+	retry     retryBudget
 }
 
 func New(cfg Config, client relayv1.InferenceClient, health healthpb.HealthClient, logger *slog.Logger) (*Gateway, error) {
@@ -54,6 +59,10 @@ func New(cfg Config, client relayv1.InferenceClient, health healthpb.HealthClien
 	}
 	g := &Gateway{cfg: cfg, client: client, health: health, slots: make(chan struct{}, cfg.MaxInFlight),
 		metrics: newMetrics(), logger: logger}
+	if cfg.Replicas != nil {
+		g.routing = newReplicaMetrics(g.metrics.registry, cfg.Replicas)
+		g.retry.credits = 20
+	}
 	if cfg.Batch != nil {
 		settings := *cfg.Batch
 		settings.Keys = []batcher.Key{sentimentKey}
@@ -94,6 +103,14 @@ func (g *Gateway) MetricsHandler() http.Handler {
 }
 
 func (g *Gateway) ready(w http.ResponseWriter, r *http.Request) {
+	if g.cfg.Replicas != nil {
+		if g.cfg.Replicas.Ready(sentimentKey) {
+			writeJSON(w, http.StatusOK, map[string]string{"status": "ready"})
+		} else {
+			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "unavailable"})
+		}
+		return
+	}
 	ctx, cancel := context.WithTimeout(r.Context(), 200*time.Millisecond)
 	defer cancel()
 	reply, err := g.health.Check(ctx, &healthpb.HealthCheckRequest{Service: relayv1.Inference_ServiceDesc.ServiceName})

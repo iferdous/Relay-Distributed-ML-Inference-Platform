@@ -8,6 +8,8 @@ import (
 
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/batcher"
 	relayv1 "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 var (
@@ -21,6 +23,11 @@ func (g *Gateway) recordAdmission() {
 }
 
 func (g *Gateway) infer(ctx context.Context, item batcher.Item) batcher.Result {
+	if g.cfg.Replicas != nil && !g.cfg.Replicas.Ready(sentimentKey) {
+		g.routing.refusals.WithLabelValues("no_ready_replica").Inc()
+		return batcher.Result{Err: status.Error(codes.Unavailable, "no ready compatible replica")}
+	}
+	item.Context = ctx
 	if g.scheduler != nil {
 		admitted := false
 		result := g.scheduler.Submit(ctx, sentimentKey, item, func() {
@@ -53,7 +60,7 @@ func (g *Gateway) infer(ctx context.Context, item batcher.Item) batcher.Result {
 	return results[0]
 }
 
-func (g *Gateway) dispatch(ctx context.Context, key batcher.Key, items []batcher.Item) ([]batcher.Result, error) {
+func (g *Gateway) issue(ctx context.Context, key batcher.Key, items []batcher.Item, client relayv1.InferenceClient) ([]batcher.Result, error) {
 	message := &relayv1.PredictBatchRequest{
 		Model: key.Model, Version: key.Version, SchemaRevision: key.Schema,
 		Items: make([]*relayv1.PredictItem, 0, len(items)),
@@ -64,7 +71,7 @@ func (g *Gateway) dispatch(ctx context.Context, key batcher.Key, items []batcher
 		})
 	}
 	start := time.Now()
-	reply, err := g.client.PredictBatch(ctx, message)
+	reply, err := client.PredictBatch(ctx, message)
 	g.metrics.rpcTime.Observe(time.Since(start).Seconds())
 	if err != nil {
 		return nil, err
