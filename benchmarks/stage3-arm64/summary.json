@@ -1,0 +1,450 @@
+{
+  "run_id": "stage3-arm64-full",
+  "source_commit": "b9c8caf4573bc6d91a6439402090df6bcbe0fb0a",
+  "trials": [
+    {
+      "trial": "rate-002-trial-1",
+      "offered_rps": 2,
+      "started_utc": "2026-12-19T00:34:11+00:00",
+      "ended_utc": "2026-12-19T00:35:11+00:00",
+      "wall_elapsed_s": 60.192,
+      "k6_exit_code": 0,
+      "duration_s": 60,
+      "scheduled_iterations": 120,
+      "issued": 120,
+      "valid": 120,
+      "timely": 120,
+      "valid_rate": 1.0,
+      "goodput_per_s": 2.0,
+      "dropped_iterations": 0,
+      "golden_checks": 10,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 120
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 92,
+      "p95_ms": 136,
+      "p99_ms": 171
+    },
+    {
+      "trial": "rate-006-trial-1",
+      "offered_rps": 6,
+      "started_utc": "2026-12-19T00:35:14+00:00",
+      "ended_utc": "2026-12-19T00:36:14+00:00",
+      "wall_elapsed_s": 60.129,
+      "k6_exit_code": 99,
+      "duration_s": 60,
+      "scheduled_iterations": 360,
+      "issued": 360,
+      "valid": 350,
+      "timely": 350,
+      "valid_rate": 0.9722222222222222,
+      "goodput_per_s": 5.833333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 30,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 350,
+        "429": 10
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 70,
+      "p95_ms": 132,
+      "p99_ms": 181
+    },
+    {
+      "trial": "rate-008-trial-1",
+      "offered_rps": 8,
+      "started_utc": "2026-12-19T00:36:17+00:00",
+      "ended_utc": "2026-12-19T00:37:18+00:00",
+      "wall_elapsed_s": 60.203,
+      "k6_exit_code": 99,
+      "duration_s": 60,
+      "scheduled_iterations": 481,
+      "issued": 481,
+      "valid": 456,
+      "timely": 456,
+      "valid_rate": 0.9480249480249481,
+      "goodput_per_s": 7.6,
+      "dropped_iterations": 0,
+      "golden_checks": 41,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 456,
+        "429": 25
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 64,
+      "p95_ms": 135,
+      "p99_ms": 171
+    },
+    {
+      "trial": "rate-015-trial-1",
+      "offered_rps": 15,
+      "started_utc": "2026-12-19T00:37:21+00:00",
+      "ended_utc": "2026-12-19T00:38:21+00:00",
+      "wall_elapsed_s": 60.132,
+      "k6_exit_code": 99,
+      "duration_s": 60,
+      "scheduled_iterations": 900,
+      "issued": 900,
+      "valid": 764,
+      "timely": 763,
+      "valid_rate": 0.8488888888888889,
+      "goodput_per_s": 12.716666666666667,
+      "dropped_iterations": 0,
+      "golden_checks": 75,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 764,
+        "429": 136
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 62,
+      "p95_ms": 93,
+      "p99_ms": 165
+    },
+    {
+      "trial": "rate-030-trial-1",
+      "offered_rps": 30,
+      "started_utc": "2026-12-19T00:38:24+00:00",
+      "ended_utc": "2026-12-19T00:39:24+00:00",
+      "wall_elapsed_s": 60.137,
+      "k6_exit_code": 99,
+      "duration_s": 60,
+      "scheduled_iterations": 1800,
+      "issued": 1800,
+      "valid": 773,
+      "timely": 773,
+      "valid_rate": 0.42944444444444446,
+      "goodput_per_s": 12.883333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 150,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 773,
+        "429": 1027
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 4,
+      "p95_ms": 75,
+      "p99_ms": 155
+    },
+    {
+      "trial": "rate-030-trial-2",
+      "offered_rps": 30,
+      "started_utc": "2026-12-19T00:39:28+00:00",
+      "ended_utc": "2026-12-19T00:40:28+00:00",
+      "wall_elapsed_s": 60.172,
+      "k6_exit_code": 99,
+      "duration_s": 60,
+      "scheduled_iterations": 1801,
+      "issued": 1801,
+      "valid": 752,
+      "timely": 752,
+      "valid_rate": 0.4175458078845086,
+      "goodput_per_s": 12.533333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 151,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 752,
+        "429": 1049
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 4,
+      "p95_ms": 75,
+      "p99_ms": 159
+    },
+    {
+      "trial": "rate-015-trial-2",
+      "offered_rps": 15,
+      "started_utc": "2026-12-19T00:40:31+00:00",
+      "ended_utc": "2026-12-19T00:41:31+00:00",
+      "wall_elapsed_s": 60.268,
+      "k6_exit_code": 99,
+      "duration_s": 60,
+      "scheduled_iterations": 901,
+      "issued": 901,
+      "valid": 698,
+      "timely": 698,
+      "valid_rate": 0.7746947835738068,
+      "goodput_per_s": 11.633333333333333,
+      "dropped_iterations": 0,
+      "golden_checks": 76,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 698,
+        "429": 203
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 65,
+      "p95_ms": 90,
+      "p99_ms": 183
+    },
+    {
+      "trial": "rate-008-trial-2",
+      "offered_rps": 8,
+      "started_utc": "2026-12-19T00:41:35+00:00",
+      "ended_utc": "2026-12-19T00:42:35+00:00",
+      "wall_elapsed_s": 60.19,
+      "k6_exit_code": 99,
+      "duration_s": 60,
+      "scheduled_iterations": 481,
+      "issued": 481,
+      "valid": 465,
+      "timely": 465,
+      "valid_rate": 0.9667359667359667,
+      "goodput_per_s": 7.75,
+      "dropped_iterations": 0,
+      "golden_checks": 41,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 465,
+        "429": 16
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 64,
+      "p95_ms": 106,
+      "p99_ms": 172
+    },
+    {
+      "trial": "rate-006-trial-2",
+      "offered_rps": 6,
+      "started_utc": "2026-12-19T00:42:38+00:00",
+      "ended_utc": "2026-12-19T00:43:38+00:00",
+      "wall_elapsed_s": 60.23,
+      "k6_exit_code": 0,
+      "duration_s": 60,
+      "scheduled_iterations": 361,
+      "issued": 361,
+      "valid": 358,
+      "timely": 358,
+      "valid_rate": 0.9916897506925207,
+      "goodput_per_s": 5.966666666666667,
+      "dropped_iterations": 0,
+      "golden_checks": 31,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 358,
+        "429": 3
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 70,
+      "p95_ms": 130,
+      "p99_ms": 177
+    },
+    {
+      "trial": "rate-002-trial-2",
+      "offered_rps": 2,
+      "started_utc": "2026-12-19T00:43:42+00:00",
+      "ended_utc": "2026-12-19T00:44:42+00:00",
+      "wall_elapsed_s": 60.239,
+      "k6_exit_code": 0,
+      "duration_s": 60,
+      "scheduled_iterations": 121,
+      "issued": 121,
+      "valid": 121,
+      "timely": 121,
+      "valid_rate": 1.0,
+      "goodput_per_s": 2.0166666666666666,
+      "dropped_iterations": 0,
+      "golden_checks": 11,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 121
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 91,
+      "p95_ms": 133,
+      "p99_ms": 185
+    }
+  ],
+  "trace": {
+    "trial": "trace",
+    "offered_rps": null,
+    "started_utc": "2026-12-19T00:44:45+00:00",
+    "ended_utc": "2026-12-19T00:47:21+00:00",
+    "wall_elapsed_s": 156.149,
+    "k6_exit_code": 0,
+    "duration_s": 156,
+    "scheduled_iterations": 3469,
+    "issued": 3469,
+    "valid": 1460,
+    "timely": 1458,
+    "valid_rate": 0.4208705678869991,
+    "goodput_per_s": 9.346153846153847,
+    "dropped_iterations": 0,
+    "golden_checks": 290,
+    "golden_mismatches": 0,
+    "status_counts": {
+      "200": 1460,
+      "429": 2009
+    },
+    "passes_aggregate_gate": false,
+    "p50_ms": 3,
+    "p95_ms": 79,
+    "p99_ms": 159
+  },
+  "highest_passing_offered_rps": 2,
+  "first_missed_offered_rps": 6,
+  "server_reconciliation": {
+    "rate-002-trial-1": {
+      "terminal": 120,
+      "validated": 120,
+      "admitted": 120,
+      "overloaded": 0
+    },
+    "rate-006-trial-1": {
+      "terminal": 360,
+      "validated": 360,
+      "admitted": 360,
+      "overloaded": 10
+    },
+    "rate-008-trial-1": {
+      "terminal": 481,
+      "validated": 481,
+      "admitted": 481,
+      "overloaded": 25
+    },
+    "rate-015-trial-1": {
+      "terminal": 900,
+      "validated": 900,
+      "admitted": 900,
+      "overloaded": 136
+    },
+    "rate-030-trial-1": {
+      "terminal": 1800,
+      "validated": 1800,
+      "admitted": 1800,
+      "overloaded": 1027
+    },
+    "rate-030-trial-2": {
+      "terminal": 1801,
+      "validated": 1801,
+      "admitted": 1801,
+      "overloaded": 1049
+    },
+    "rate-015-trial-2": {
+      "terminal": 901,
+      "validated": 901,
+      "admitted": 901,
+      "overloaded": 203
+    },
+    "rate-008-trial-2": {
+      "terminal": 481,
+      "validated": 481,
+      "admitted": 481,
+      "overloaded": 16
+    },
+    "rate-006-trial-2": {
+      "terminal": 361,
+      "validated": 361,
+      "admitted": 361,
+      "overloaded": 3
+    },
+    "rate-002-trial-2": {
+      "terminal": 121,
+      "validated": 121,
+      "admitted": 121,
+      "overloaded": 0
+    },
+    "trace": {
+      "terminal": 3469,
+      "validated": 3469,
+      "admitted": 3468,
+      "overloaded": 2009
+    }
+  },
+  "trace_phases": [
+    {
+      "start_s": 0,
+      "end_s": 10,
+      "phase": "quiet",
+      "duration": "10s",
+      "target": 1,
+      "relay_issued": 11,
+      "relay_valid_prediction": 11,
+      "relay_timely_predictions": 11
+    },
+    {
+      "start_s": 10,
+      "end_s": 30,
+      "phase": "ramp",
+      "duration": "20s",
+      "target": 10,
+      "relay_issued": 118,
+      "relay_valid_prediction": 113,
+      "relay_timely_predictions": 112,
+      "http_429": 4
+    },
+    {
+      "start_s": 30,
+      "end_s": 70,
+      "phase": "steady",
+      "duration": "40s",
+      "target": 10,
+      "relay_issued": 415,
+      "http_429": 35,
+      "relay_valid_prediction": 381,
+      "relay_timely_predictions": 381
+    },
+    {
+      "start_s": 70,
+      "end_s": 71,
+      "phase": "spike_entry",
+      "duration": "1s",
+      "target": 40,
+      "relay_issued": 40,
+      "http_429": 27,
+      "relay_valid_prediction": 13,
+      "relay_timely_predictions": 13
+    },
+    {
+      "start_s": 71,
+      "end_s": 101,
+      "phase": "burst",
+      "duration": "30s",
+      "target": 40,
+      "relay_issued": 1202,
+      "http_429": 832,
+      "relay_valid_prediction": 369,
+      "relay_timely_predictions": 368
+    },
+    {
+      "start_s": 101,
+      "end_s": 121,
+      "phase": "saturation_probe",
+      "duration": "20s",
+      "target": 80,
+      "relay_issued": 1231,
+      "http_429": 982,
+      "relay_valid_prediction": 250,
+      "relay_timely_predictions": 250
+    },
+    {
+      "start_s": 121,
+      "end_s": 126,
+      "phase": "recovery_entry",
+      "duration": "5s",
+      "target": 10,
+      "relay_issued": 163,
+      "http_429": 105,
+      "relay_valid_prediction": 57,
+      "relay_timely_predictions": 57
+    },
+    {
+      "start_s": 126,
+      "end_s": 156,
+      "phase": "recovery",
+      "duration": "30s",
+      "target": 10,
+      "relay_valid_prediction": 266,
+      "relay_timely_predictions": 266,
+      "relay_issued": 289,
+      "http_429": 24
+    }
+  ],
+  "trace_phase_method": "Offsets use the first issued request as time zero. Outcomes are assigned by emission time, so a request issued near a boundary can complete in the next phase."
+}

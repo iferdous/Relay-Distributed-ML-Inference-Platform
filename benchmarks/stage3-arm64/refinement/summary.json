@@ -1,0 +1,75 @@
+{
+  "run_id": "stage3-arm64-refinement",
+  "source_commit": "52b979219f62a7b38f9c8928467824ace64fb7c3",
+  "trials": [
+    {
+      "trial": "rate-004-trial-1",
+      "offered_rps": 4,
+      "started_utc": "2026-12-19T00:47:42+00:00",
+      "ended_utc": "2026-12-19T00:48:42+00:00",
+      "wall_elapsed_s": 60.142,
+      "k6_exit_code": 0,
+      "duration_s": 60,
+      "scheduled_iterations": 240,
+      "issued": 240,
+      "valid": 240,
+      "timely": 240,
+      "valid_rate": 1.0,
+      "goodput_per_s": 4.0,
+      "dropped_iterations": 0,
+      "golden_checks": 20,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 240
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 87,
+      "p95_ms": 150,
+      "p99_ms": 177
+    },
+    {
+      "trial": "rate-004-trial-2",
+      "offered_rps": 4,
+      "started_utc": "2026-12-19T00:48:46+00:00",
+      "ended_utc": "2026-12-19T00:49:46+00:00",
+      "wall_elapsed_s": 60.302,
+      "k6_exit_code": 0,
+      "duration_s": 60,
+      "scheduled_iterations": 241,
+      "issued": 241,
+      "valid": 241,
+      "timely": 241,
+      "valid_rate": 1.0,
+      "goodput_per_s": 4.016666666666667,
+      "dropped_iterations": 0,
+      "golden_checks": 21,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 241
+      },
+      "passes_aggregate_gate": true,
+      "p50_ms": 86,
+      "p95_ms": 156,
+      "p99_ms": 174
+    }
+  ],
+  "trace": null,
+  "highest_passing_offered_rps": 4,
+  "first_missed_offered_rps": null,
+  "server_reconciliation": {
+    "rate-004-trial-1": {
+      "terminal": 240,
+      "validated": 240,
+      "admitted": 240,
+      "overloaded": 0
+    },
+    "rate-004-trial-2": {
+      "terminal": 241,
+      "validated": 241,
+      "admitted": 241,
+      "overloaded": 0
+    }
+  },
+  "trace_phases": [],
+  "trace_phase_method": "Offsets use the first issued request as time zero. Outcomes are assigned by emission time, so a request issued near a boundary can complete in the next phase."
+}
