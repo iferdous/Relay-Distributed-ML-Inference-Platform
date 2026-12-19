@@ -1,0 +1,277 @@
+{
+  "uid": "relay-autoscaling",
+  "title": "Relay worker autoscaling",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "timezone": "UTC",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Sentiment demand and successful throughput",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "relay-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "relay_stage7:demand_rps",
+          "legendFormat": "Validated demand",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(relay_gateway_model_requests_total{model=\"sentiment\",version=\"v1\",status=\"200\"}[16s]))",
+          "legendFormat": "Successful HTTP responses",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Desired, scheduled, warm and pending replicas",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "relay-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "kube_deployment_spec_replicas{namespace=\"relay-stage6\",deployment=\"relay-sentiment-v1\"}",
+          "legendFormat": "Desired",
+          "refId": "A"
+        },
+        {
+          "expr": "kube_deployment_status_replicas_ready{namespace=\"relay-stage6\",deployment=\"relay-sentiment-v1\"}",
+          "legendFormat": "Warm ready",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(kube_pod_status_scheduled{namespace=\"relay-stage6\",condition=\"true\"} * on(pod,namespace) group_left() kube_pod_labels{namespace=\"relay-stage6\",label_relay_dev_model=\"sentiment\",label_relay_dev_version=\"v1\"})",
+          "legendFormat": "Scheduled",
+          "refId": "C"
+        },
+        {
+          "expr": "sum(kube_pod_status_phase{namespace=\"relay-stage6\",phase=\"Pending\"} * on(pod,namespace) group_left() kube_pod_labels{namespace=\"relay-stage6\",label_relay_dev_model=\"sentiment\",label_relay_dev_version=\"v1\"})",
+          "legendFormat": "Pending",
+          "refId": "D"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "HTTP latency",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "relay-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(relay_gateway_model_duration_seconds_bucket{model=\"sentiment\",version=\"v1\"}[16s])))",
+          "legendFormat": "p95",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(relay_gateway_model_duration_seconds_bucket{model=\"sentiment\",version=\"v1\"}[16s])))",
+          "legendFormat": "p99",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Overload and unavailable predictions",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "relay-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 7
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum by (status) (rate(relay_gateway_model_requests_total{model=\"sentiment\",version=\"v1\",status=~\"429|503|504\"}[16s]))",
+          "legendFormat": "HTTP {{status}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Queue and in-flight pressure",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "relay-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum(relay_model_queue_items{model=\"sentiment\",version=\"v1\"})",
+          "legendFormat": "Queued items",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(relay_model_inflight_items{model=\"sentiment\",version=\"v1\"})",
+          "legendFormat": "In-flight items",
+          "refId": "B"
+        },
+        {
+          "expr": "relay_stage7:pressure_items",
+          "legendFormat": "HPA pressure (10s mean)",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Oldest queued request",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "relay-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "max(relay_model_oldest_queue_seconds{model=\"sentiment\",version=\"v1\"})",
+          "legendFormat": "Oldest item",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Worker CPU and scrape coverage",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "relay-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(process_cpu_seconds_total{job=\"relay-workers\",model=\"sentiment\",version=\"v1\"}[16s]))",
+          "legendFormat": "Worker cores used",
+          "refId": "A"
+        },
+        {
+          "expr": "count(relay_stage7:covered_gateways) or vector(0)",
+          "legendFormat": "Covered gateways",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Worker resident memory",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "relay-prometheus"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum(process_resident_memory_bytes{job=\"relay-workers\",model=\"sentiment\",version=\"v1\"})",
+          "legendFormat": "Combined worker RSS",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}
