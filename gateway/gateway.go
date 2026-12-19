@@ -42,7 +42,7 @@ type Config struct {
 
 type Gateway struct {
 	cfg       Config
-	client    relayv1.InferenceClient
+	client    predictionClient
 	health    healthpb.HealthClient
 	slots     chan struct{}
 	metrics   *metrics
@@ -53,7 +53,7 @@ type Gateway struct {
 	retry     retryBudget
 }
 
-func New(cfg Config, client relayv1.InferenceClient, health healthpb.HealthClient, logger *slog.Logger) (*Gateway, error) {
+func New(cfg Config, client predictionClient, health healthpb.HealthClient, logger *slog.Logger) (*Gateway, error) {
 	if cfg.Deadline <= 0 || cfg.MaxInFlight <= 0 {
 		return nil, errors.New("deadline and admission capacity must be positive")
 	}

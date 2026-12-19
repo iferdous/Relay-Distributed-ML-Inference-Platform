@@ -8,6 +8,7 @@ import (
 
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/batcher"
 	relayv1 "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -60,7 +61,11 @@ func (g *Gateway) infer(ctx context.Context, item batcher.Item) batcher.Result {
 	return results[0]
 }
 
-func (g *Gateway) issue(ctx context.Context, key batcher.Key, items []batcher.Item, client relayv1.InferenceClient) ([]batcher.Result, error) {
+type predictionClient interface {
+	PredictBatch(context.Context, *relayv1.PredictBatchRequest, ...grpc.CallOption) (*relayv1.PredictBatchResponse, error)
+}
+
+func (g *Gateway) issue(ctx context.Context, key batcher.Key, items []batcher.Item, client predictionClient) ([]batcher.Result, error) {
 	message := &relayv1.PredictBatchRequest{
 		Model: key.Model, Version: key.Version, SchemaRevision: key.Schema,
 		Items: make([]*relayv1.PredictItem, 0, len(items)),
