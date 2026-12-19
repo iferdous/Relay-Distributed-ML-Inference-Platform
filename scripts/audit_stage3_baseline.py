@@ -108,8 +108,9 @@ def main():
         phases = trace_phases(args.run / summary["trace"]["trial"] / "metrics.json.gz", manifest["workload"]["trace"])
         assert sum(p.get("relay_issued", 0) for p in phases) == summary["trace"]["issued"]
     args.output.mkdir(parents=True, exist_ok=True)
-    for name in ("manifest.json", "steady.csv"):
-        shutil.copyfile(args.run / name, args.output / name)
+    shutil.copyfile(args.run / "manifest.json", args.output / "manifest.json")
+    # Publish canonical LF; the retained raw run may use the CSV dialect's CRLF.
+    (args.output / "steady.csv").write_text((args.run / "steady.csv").read_text())
     summary["server_reconciliation"] = reconciliation
     summary["trace_phases"] = phases
     summary["trace_phase_method"] = (

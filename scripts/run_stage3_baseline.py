@@ -186,7 +186,7 @@ def main():
     fields = ("trial", "offered_rps", "issued", "valid_rate", "goodput_per_s", "p50_ms", "p95_ms",
               "p99_ms", "dropped_iterations", "golden_mismatches", "passes_aggregate_gate")
     with (run / "steady.csv").open("w") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(results)
     print(run)
