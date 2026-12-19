@@ -12,7 +12,7 @@ from tokenizers.processors import BertProcessing
 
 MAX_BODY_BYTES = 16_384
 MAX_TEXT_CHARACTERS = 4_096
-MAX_BATCH_ITEMS = 4
+MAX_BATCH_ITEMS = 32
 
 
 class InvalidInput(ValueError):
