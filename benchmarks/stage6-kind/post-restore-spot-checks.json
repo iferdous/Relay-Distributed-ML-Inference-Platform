@@ -1,0 +1,105 @@
+{
+  "earlier_spot_check": {
+    "model": "sentiment",
+    "status": 504,
+    "gateway_duration_ms": 401.5
+  },
+  "repeat": [
+    {
+      "gateway": "http://127.0.0.1:18160",
+      "model": "sentiment",
+      "status": 504,
+      "latency_ms": 405.8
+    },
+    {
+      "gateway": "http://127.0.0.1:18160",
+      "model": "embedding",
+      "status": 200,
+      "latency_ms": 136.97
+    },
+    {
+      "gateway": "http://127.0.0.1:18161",
+      "model": "sentiment",
+      "status": 200,
+      "latency_ms": 123.61
+    },
+    {
+      "gateway": "http://127.0.0.1:18161",
+      "model": "embedding",
+      "status": 200,
+      "latency_ms": 51.75
+    },
+    {
+      "gateway": "http://127.0.0.1:18160",
+      "model": "sentiment",
+      "status": 200,
+      "latency_ms": 100.93
+    },
+    {
+      "gateway": "http://127.0.0.1:18160",
+      "model": "embedding",
+      "status": 200,
+      "latency_ms": 47.3
+    },
+    {
+      "gateway": "http://127.0.0.1:18161",
+      "model": "sentiment",
+      "status": 200,
+      "latency_ms": 92.56
+    },
+    {
+      "gateway": "http://127.0.0.1:18161",
+      "model": "embedding",
+      "status": 200,
+      "latency_ms": 56.49
+    },
+    {
+      "gateway": "http://127.0.0.1:18160",
+      "model": "sentiment",
+      "status": 200,
+      "latency_ms": 80.55
+    },
+    {
+      "gateway": "http://127.0.0.1:18160",
+      "model": "embedding",
+      "status": 200,
+      "latency_ms": 55.21
+    },
+    {
+      "gateway": "http://127.0.0.1:18161",
+      "model": "sentiment",
+      "status": 200,
+      "latency_ms": 93.76
+    },
+    {
+      "gateway": "http://127.0.0.1:18161",
+      "model": "embedding",
+      "status": 200,
+      "latency_ms": 49.8
+    },
+    {
+      "gateway": "http://127.0.0.1:18160",
+      "model": "sentiment",
+      "status": 200,
+      "latency_ms": 100.0
+    },
+    {
+      "gateway": "http://127.0.0.1:18160",
+      "model": "embedding",
+      "status": 200,
+      "latency_ms": 36.24
+    },
+    {
+      "gateway": "http://127.0.0.1:18161",
+      "model": "sentiment",
+      "status": 200,
+      "latency_ms": 94.38
+    },
+    {
+      "gateway": "http://127.0.0.1:18161",
+      "model": "embedding",
+      "status": 200,
+      "latency_ms": 45.82
+    }
+  ]
+}

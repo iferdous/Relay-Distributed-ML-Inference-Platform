@@ -12,6 +12,8 @@ The fresh ARM64 kind cluster ran two gateway replicas, one PostgreSQL instance, 
 | Discovery authorization outage | Both gateways initially served from cached routes. They returned unready while remaining live after 20.11 seconds from removing access. Both resumed serving after the binding was restored. |
 | Restore to a disposable database | The backup restored two models, three versions, and the two stable revisions. The restore verified the stored embedding digest and reconciled both active versions to two ready workers and the retired version to zero. |
 
+Two follow-up sentiment calls reached the 400 ms prediction deadline after the restore test. One ended an initial spot check. The subsequent 16-call spot check served 15 requests successfully across both models and gateways. The timed-out follow-up call recorded HTTP 504 at 406 ms client-side. The [follow-up measurements](post-restore-spot-checks.json) are independent of the 120-request rollout sample.
+
 This is a functional and recovery sample on Kubernetes v1.35.8 with loopback clients. The 120-request rollout probe counts HTTP outcomes, and its offered load was chosen to test membership changes. It is separate from the Stage 5 throughput matrix and from Stage 7 autoscaling measurements.
 
 [End-to-end results](lifecycle.json) · [Restore results](restore.json) · [Image and bundle provenance](provenance.json) · [Archived cluster and gateway evidence](raw-evidence.tar.gz) · [Archive checksum](raw-evidence.tar.gz.sha256)
