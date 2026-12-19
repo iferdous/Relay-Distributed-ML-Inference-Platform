@@ -25,8 +25,10 @@ SIGNALS = {
     "desired": "kube_deployment_spec_replicas" + SELECTOR,
     "ready": "kube_deployment_status_replicas_ready" + SELECTOR,
     "created": "kube_deployment_status_replicas" + SELECTOR,
-    "scheduled": 'sum(kube_pod_status_scheduled{namespace="relay-stage6",condition="true"} * on(pod,namespace) '
-                 'group_left() kube_pod_labels{namespace="relay-stage6",label_relay_dev_model="sentiment",label_relay_dev_version="v1"})',
+    "scheduled": 'sum((kube_pod_status_scheduled{namespace="relay-stage6",condition="true"} '
+                 'and on(pod,namespace) (kube_pod_status_phase{namespace="relay-stage6",phase=~"Pending|Running"} == 1)) '
+                 '* on(pod,namespace) group_left() '
+                 'kube_pod_labels{namespace="relay-stage6",label_relay_dev_model="sentiment",label_relay_dev_version="v1"})',
     "pending": 'sum(kube_pod_status_phase{namespace="relay-stage6",phase="Pending"} * on(pod,namespace) '
                'group_left() kube_pod_labels{namespace="relay-stage6",label_relay_dev_model="sentiment",label_relay_dev_version="v1"})',
     "demand": "relay_stage7:demand_rps",
