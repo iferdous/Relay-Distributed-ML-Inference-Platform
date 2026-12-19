@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package relay.v1;
+
+option go_package = "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1;relayv1";
+
+service Inference {
+  rpc PredictBatch(PredictBatchRequest) returns (PredictBatchResponse);
+}
+
+message SentimentInput {
+  string text = 1;
+}
+
+message PredictItem {
+  string request_id = 1;
+  oneof input {
+    SentimentInput sentiment = 2;
+  }
+}
+
+message PredictBatchRequest {
+  string model = 1;
+  string version = 2;
+  uint32 schema_revision = 3;
+  repeated PredictItem items = 4;
+}
+
+message SentimentPrediction {
+  string label = 1;
+  double confidence = 2;
+  bool truncated = 3;
+}
+
+message ItemFailure {
+  enum Code {
+    CODE_UNSPECIFIED = 0;
+    INVALID_INPUT = 1;
+  }
+  Code code = 1;
+}
+
+message PredictItemResult {
+  string request_id = 1;
+  oneof outcome {
+    SentimentPrediction sentiment = 2;
+    ItemFailure failure = 3;
+  }
+}
+
+message Timings {
+  double preprocess_ms = 1;
+  double inference_ms = 2;
+  double postprocess_ms = 3;
+}
+
+message PredictBatchResponse {
+  string model = 1;
+  string version = 2;
+  uint32 schema_revision = 3;
+  repeated PredictItemResult results = 4;
+  Timings timing = 5;
+}
