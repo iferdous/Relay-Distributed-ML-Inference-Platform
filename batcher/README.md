@@ -21,6 +21,6 @@ Canceled callers leave the pending queue promptly or stop waiting for the shared
 
 ## Compare the defaults
 
-`RELAY_BATCH_SIZE=1` runs the same scheduler with one item per RPC. A size of `0` selects direct dispatch. Set `RELAY_BATCH_FORMATION` to change the formation window. The Stage 4 default is intentionally selected from the measured comparison. The benchmark scripts freeze the soft target and service estimate across every profile.
+`RELAY_BATCH_SIZE=1` runs the same scheduler with one item per RPC. A size of `0` selects direct dispatch. Set `RELAY_BATCH_FORMATION` to change the formation window. The opt-in overlay defaults to a four-item cap and 8 ms formation window. Four matches the largest prefix the default 250 ms target and 60 ms/item estimate can admit. Set the cap to sixteen to reproduce the primary measured candidate. The benchmark scripts freeze the soft target and service estimate across every profile.
 
-See the [benchmark guide](../benchmarks/README.md) for the frozen controls, raw runs, and threshold definitions.
+See the [measured comparison](../benchmarks/stage4-arm64/README.md) and the [benchmark guide](../benchmarks/README.md) for the frozen controls, raw runs, and threshold definitions.

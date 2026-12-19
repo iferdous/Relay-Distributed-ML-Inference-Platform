@@ -25,6 +25,8 @@ If using non-default ports, set `RELAY_HTTP_PORT`, `RELAY_GATEWAY_METRICS_PORT`,
 
 ## Reproduce the Stage 4 batching comparison
 
+The [published comparison](stage4-arm64/README.md) includes all trial data, a chart, and the native worker equivalence probe.
+
 Start from the frozen Stage 3 model, workload, and resource limits. The overlay enables one batching worker slot and publishes only on loopback.
 
 ```sh
@@ -35,14 +37,14 @@ python3 scripts/run_stage4_benchmark.py screen --id my-screen
 The screen uses open arrivals at 15 and 30 requests per second for ten seconds each. It includes direct dispatch, the same scheduler at batch size one, caps of 4, 8, 16 and 32 at 8 ms, and a cap of 4 at 20 ms. Read the selected profile from the screen's `summary.json`. The primary comparison runs that profile and the same-image size-one control twice at 2, 8, 15, and 30 requests per second for 30 seconds each. It retains the Stage 3 success and latency targets.
 
 ```sh
-python3 scripts/run_stage4_benchmark.py formal --candidate four --id my-formal
+python3 scripts/run_stage4_benchmark.py formal --candidate sixteen --id my-formal
 python3 scripts/audit_stage4_benchmark.py .relay/stage4-benchmark/my-screen \
   .relay/stage4-benchmark/my-formal benchmarks/stage4-arm64
 MPLCONFIGDIR=.relay/cache/matplotlib python3 scripts/plot_stage4_benchmark.py \
   benchmarks/stage3-arm64/summary.json benchmarks/stage4-arm64 benchmarks/stage4-arm64/comparison.png
 ```
 
-Replace `four` with the profile selected in the screen. The runner starts only the gateway when switching profiles, keeping the model worker, CPU allotment, and caller workload fixed. The frozen Stage 3 results remain available as the historical direct-dispatch control. Formation and worker-slot waits come from separate gateway histograms, and the reported p95 bounds for these metrics are histogram bucket bounds.
+The published screen selected `sixteen`. Use the profile selected by your own screen for a new comparison. The runner starts only the gateway when switching profiles, keeping the model worker, CPU allotment, and caller workload fixed. The frozen Stage 3 results remain available as the historical direct-dispatch control. Formation and worker-slot waits come from separate gateway histograms, and the reported p95 bounds for these metrics are histogram bucket bounds.
 
 ## Inspect or run one workload
 
