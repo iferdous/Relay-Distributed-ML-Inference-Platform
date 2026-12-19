@@ -26,7 +26,7 @@ class FakeWorker:
 
     def infer(self, items):
         return self, BatchResult(
-            [Prediction(items[0].request_id, "positive", 0.9, False)], Timings(0.1, 3.0, 0.04)
+            [Prediction(item.request_id, "positive", 0.9, False) for item in items], Timings(0.1, 3.0, 0.04)
         )
 
 
@@ -61,3 +61,23 @@ class GRPCServiceTests(unittest.TestCase):
             with self.subTest(update=update), self.assertRaises(Abort) as status:
                 self.service.PredictBatch(request, Context())
             self.assertEqual(status.exception.args[0], grpc.StatusCode.INVALID_ARGUMENT)
+
+    def test_mixed_valid_and_invalid_items_keep_their_ids(self):
+        service = InferenceService(FakeWorker(), CollectorRegistry(), max_batch_size=4)
+        self.request.items.append(pb.PredictItem(
+            request_id="bad-input", sentiment=pb.SentimentInput(text=" "),
+        ))
+        self.request.items.append(pb.PredictItem(
+            request_id="second-valid", sentiment=pb.SentimentInput(text="Good."),
+        ))
+        result = service.PredictBatch(self.request, Context())
+        self.assertEqual([item.request_id for item in result.results], ["request-1", "bad-input", "second-valid"])
+        self.assertEqual([item.WhichOneof("outcome") for item in result.results], ["sentiment", "failure", "sentiment"])
+        self.assertEqual(result.results[1].failure.code, pb.ItemFailure.INVALID_INPUT)
+
+    def test_batched_duplicate_ids_are_refused(self):
+        service = InferenceService(FakeWorker(), CollectorRegistry(), max_batch_size=4)
+        self.request.items.append(self.request.items[0])
+        with self.assertRaises(Abort) as status:
+            service.PredictBatch(self.request, Context())
+        self.assertEqual(status.exception.args[0], grpc.StatusCode.INVALID_ARGUMENT)
