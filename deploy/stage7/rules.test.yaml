@@ -1,0 +1,66 @@
+rule_files: [/etc/relay/rules.yml]
+evaluation_interval: 2s
+tests:
+  - interval: 2s
+    input_series:
+      - series: 'up{job="relay-gateways",instance="a"}'
+        values: '1+0x25'
+      - series: 'up{job="relay-gateways",instance="b"}'
+        values: '1+0x25'
+      - series: 'relay_discovery_snapshot_fresh{job="relay-gateways",instance="a"}'
+        values: '1+0x25'
+      - series: 'relay_discovery_snapshot_fresh{job="relay-gateways",instance="b"}'
+        values: '1+0x25'
+      - series: 'relay_model_queue_items{job="relay-gateways",instance="a",model="sentiment",version="v1"}'
+        values: '2+0x25'
+      - series: 'relay_model_queue_items{job="relay-gateways",instance="b",model="sentiment",version="v1"}'
+        values: '1+0x25'
+      - series: 'relay_model_inflight_items{job="relay-gateways",instance="a",model="sentiment",version="v1"}'
+        values: '1+0x25'
+      - series: 'relay_model_inflight_items{job="relay-gateways",instance="b",model="sentiment",version="v1"}'
+        values: '1+0x25'
+      - series: 'relay_valid_prediction_requests_total{job="relay-gateways",instance="a",model="sentiment",version="v1"}'
+        values: '0+0x10 2+2x5 0+2x8'
+      - series: 'relay_valid_prediction_requests_total{job="relay-gateways",instance="b",model="sentiment",version="v1"}'
+        values: '0+0x10 2+2x14'
+      - series: 'relay_valid_prediction_requests_total{job="relay-gateways",instance="a",model="embedding",version="v1"}'
+        values: '100+100x25'
+    promql_expr_test:
+      - expr: relay_stage7:demand_rps
+        eval_time: 20s
+        exp_samples: [{labels: 'relay_stage7:demand_rps', value: 0}]
+      - expr: relay_stage7:pressure_items
+        eval_time: 20s
+        exp_samples: [{labels: 'relay_stage7:pressure_items', value: 5}]
+      - expr: (relay_stage7:demand_rps > bool 0) * (relay_stage7:demand_rps < bool 4)
+        eval_time: 40s
+        exp_samples: [{labels: '{}', value: 1}]
+  - interval: 2s
+    input_series:
+      - series: 'up{job="relay-gateways",instance="a"}'
+        values: '1+0x15'
+      - series: 'up{job="relay-gateways",instance="b"}'
+        values: '1+0x5 0+0x9'
+      - series: 'relay_discovery_snapshot_fresh{job="relay-gateways",instance="a"}'
+        values: '1+0x15'
+      - series: 'relay_discovery_snapshot_fresh{job="relay-gateways",instance="b"}'
+        values: '1+0x15'
+      - series: 'relay_model_queue_items{job="relay-gateways",instance="a",model="sentiment",version="v1"}'
+        values: '1+0x15'
+      - series: 'relay_model_queue_items{job="relay-gateways",instance="b",model="sentiment",version="v1"}'
+        values: '1+0x15'
+      - series: 'relay_model_inflight_items{job="relay-gateways",instance="a",model="sentiment",version="v1"}'
+        values: '1+0x15'
+      - series: 'relay_model_inflight_items{job="relay-gateways",instance="b",model="sentiment",version="v1"}'
+        values: '1+0x15'
+      - series: 'relay_valid_prediction_requests_total{job="relay-gateways",instance="a",model="sentiment",version="v1"}'
+        values: '0+10x15'
+      - series: 'relay_valid_prediction_requests_total{job="relay-gateways",instance="b",model="sentiment",version="v1"}'
+        values: '0+10x15'
+    promql_expr_test:
+      - expr: relay_stage7:demand_rps
+        eval_time: 20s
+        exp_samples: []
+      - expr: relay_stage7:pressure_items
+        eval_time: 20s
+        exp_samples: []

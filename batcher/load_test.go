@@ -12,8 +12,12 @@ func TestLoadSeparatesPendingAndActiveAcrossVersions(t *testing.T) {
 		cfg := settings()
 		cfg.DynamicKeys, cfg.Keys, cfg.MaxItems = true, nil, 1
 		release := make(chan struct{})
-		s := setup(t, cfg, func(_ context.Context, _ Key, items []Item) ([]Result, error) {
-			<-release
+		s := setup(t, cfg, func(ctx context.Context, _ Key, items []Item) ([]Result, error) {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-release:
+			}
 			return replies(items), nil
 		}, nil)
 		defer s.Close()
