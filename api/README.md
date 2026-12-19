@@ -9,3 +9,7 @@ The gateway checks body bytes before parsing. The public schema counts Unicode c
 `429` means admission or an applicable quota refused work. `503` means serving capacity cannot accept or finish the request. `504` means Relay's effective deadline expired. A worker connection failure can lead to either `503` or `504`, depending on whether the deadline has expired. The response contains a safe message and request ID for correlation.
 
 The reference deployment binds to loopback. Set the gateway's `--api-token-file` to require a bearer token for predictions. Missing or invalid credentials then return `401` with a Bearer challenge.
+
+## Kubernetes embeddings
+
+`POST /v1/models/embedding/predict` takes the same JSON text input as sentiment. The response identifies the stable embedding release and returns `prediction.dimensions` and `prediction.embedding`. The vector has 384 components and unit L2 norm, so dot products between the returned vectors give cosine similarity. The embedding MiniLM adapter uses masked mean pooling and the worker's existing fixed 128-token input policy. See the [Kubernetes serving guide](../deploy/stage6/README.md).

@@ -3,7 +3,7 @@
   "info": {
     "title": "Relay prediction API",
     "version": "0.1.0",
-    "description": "Stage 1 contract. The first supported model is sentiment."
+    "description": "The private Relay prediction API supports sentiment and, in Kubernetes mode, text embeddings."
   },
   "paths": {
     "/v1/models/{model}/predict": {
@@ -278,6 +278,57 @@
           }
         ]
       }
+    },
+    "/v1/models/embedding/predict": {
+      "post": {
+        "operationId": "embedText",
+        "description": "Returns a 384-dimensional unit-normalized MiniLM embedding from the stable version selected by the registry.",
+        "parameters": [
+          {
+            "name": "X-Relay-Timeout-Ms",
+            "in": "header",
+            "required": false,
+            "description": "Positive caller budget in milliseconds. Relay uses the lesser of this value and its configured server deadline.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentimentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A valid embedding from the resolved model version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbeddingResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error using the shared Relay response envelope.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -374,6 +425,53 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 512
+          }
+        }
+      },
+      "EmbeddingResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "request_id",
+          "model",
+          "version",
+          "prediction"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "model": {
+            "const": "embedding"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^v[1-9][0-9]{0,8}$"
+          },
+          "prediction": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "embedding",
+              "dimensions"
+            ],
+            "properties": {
+              "dimensions": {
+                "const": 384
+              },
+              "embedding": {
+                "type": "array",
+                "minItems": 384,
+                "maxItems": 384,
+                "items": {
+                  "type": "number",
+                  "minimum": -1,
+                  "maximum": 1
+                }
+              }
+            }
           }
         }
       }
