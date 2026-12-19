@@ -5,7 +5,28 @@ package relay.v1;
 option go_package = "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1;relayv1";
 
 service Inference {
+  rpc Describe(DescribeRequest) returns (DescribeResponse);
   rpc PredictBatch(PredictBatchRequest) returns (PredictBatchResponse);
+}
+
+message DescribeRequest {}
+
+message DescribeResponse {
+  enum Readiness {
+    READINESS_UNSPECIFIED = 0;
+    WARMING = 1;
+    READY = 2;
+    DRAINING = 3;
+    FAILED = 4;
+  }
+  string instance_id = 1;
+  Readiness readiness = 2;
+  string model = 3;
+  string version = 4;
+  uint32 schema_revision = 5;
+  uint32 input_width = 6;
+  uint32 slots = 7;
+  uint32 max_batch_size = 8;
 }
 
 message SentimentInput {

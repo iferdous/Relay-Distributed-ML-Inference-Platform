@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18relay/v1/inference.proto\x12\x08relay.v1\"\x1e\n\x0eSentimentInput\x12\x0c\n\x04text\x18\x01 \x01(\t\"Y\n\x0bPredictItem\x12\x12\n\nrequest_id\x18\x01 \x01(\t\x12-\n\tsentiment\x18\x02 \x01(\x0b\x32\x18.relay.v1.SentimentInputH\x00\x42\x07\n\x05input\"t\n\x13PredictBatchRequest\x12\r\n\x05model\x18\x01 \x01(\t\x12\x0f\n\x07version\x18\x02 \x01(\t\x12\x17\n\x0fschema_revision\x18\x03 \x01(\r\x12$\n\x05items\x18\x04 \x03(\x0b\x32\x15.relay.v1.PredictItem\"K\n\x13SentimentPrediction\x12\r\n\x05label\x18\x01 \x01(\t\x12\x12\n\nconfidence\x18\x02 \x01(\x01\x12\x11\n\ttruncated\x18\x03 \x01(\x08\"h\n\x0bItemFailure\x12(\n\x04\x63ode\x18\x01 \x01(\x0e\x32\x1a.relay.v1.ItemFailure.Code\"/\n\x04\x43ode\x12\x14\n\x10\x43ODE_UNSPECIFIED\x10\x00\x12\x11\n\rINVALID_INPUT\x10\x01\"\x90\x01\n\x11PredictItemResult\x12\x12\n\nrequest_id\x18\x01 \x01(\t\x12\x32\n\tsentiment\x18\x02 \x01(\x0b\x32\x1d.relay.v1.SentimentPredictionH\x00\x12(\n\x07\x66\x61ilure\x18\x03 \x01(\x0b\x32\x15.relay.v1.ItemFailureH\x00\x42\t\n\x07outcome\"N\n\x07Timings\x12\x15\n\rpreprocess_ms\x18\x01 \x01(\x01\x12\x14\n\x0cinference_ms\x18\x02 \x01(\x01\x12\x16\n\x0epostprocess_ms\x18\x03 \x01(\x01\"\xa0\x01\n\x14PredictBatchResponse\x12\r\n\x05model\x18\x01 \x01(\t\x12\x0f\n\x07version\x18\x02 \x01(\t\x12\x17\n\x0fschema_revision\x18\x03 \x01(\r\x12,\n\x07results\x18\x04 \x03(\x0b\x32\x1b.relay.v1.PredictItemResult\x12!\n\x06timing\x18\x05 \x01(\x0b\x32\x11.relay.v1.Timings2Z\n\tInference\x12M\n\x0cPredictBatch\x12\x1d.relay.v1.PredictBatchRequest\x1a\x1e.relay.v1.PredictBatchResponseBRZPgithub.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1;relayv1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18relay/v1/inference.proto\x12\x08relay.v1\"\x11\n\x0f\x44\x65scribeRequest\"\xaf\x02\n\x10\x44\x65scribeResponse\x12\x13\n\x0binstance_id\x18\x01 \x01(\t\x12\x37\n\treadiness\x18\x02 \x01(\x0e\x32$.relay.v1.DescribeResponse.Readiness\x12\r\n\x05model\x18\x03 \x01(\t\x12\x0f\n\x07version\x18\x04 \x01(\t\x12\x17\n\x0fschema_revision\x18\x05 \x01(\r\x12\x13\n\x0binput_width\x18\x06 \x01(\r\x12\r\n\x05slots\x18\x07 \x01(\r\x12\x16\n\x0emax_batch_size\x18\x08 \x01(\r\"X\n\tReadiness\x12\x19\n\x15READINESS_UNSPECIFIED\x10\x00\x12\x0b\n\x07WARMING\x10\x01\x12\t\n\x05READY\x10\x02\x12\x0c\n\x08\x44RAINING\x10\x03\x12\n\n\x06\x46\x41ILED\x10\x04\"\x1e\n\x0eSentimentInput\x12\x0c\n\x04text\x18\x01 \x01(\t\"Y\n\x0bPredictItem\x12\x12\n\nrequest_id\x18\x01 \x01(\t\x12-\n\tsentiment\x18\x02 \x01(\x0b\x32\x18.relay.v1.SentimentInputH\x00\x42\x07\n\x05input\"t\n\x13PredictBatchRequest\x12\r\n\x05model\x18\x01 \x01(\t\x12\x0f\n\x07version\x18\x02 \x01(\t\x12\x17\n\x0fschema_revision\x18\x03 \x01(\r\x12$\n\x05items\x18\x04 \x03(\x0b\x32\x15.relay.v1.PredictItem\"K\n\x13SentimentPrediction\x12\r\n\x05label\x18\x01 \x01(\t\x12\x12\n\nconfidence\x18\x02 \x01(\x01\x12\x11\n\ttruncated\x18\x03 \x01(\x08\"h\n\x0bItemFailure\x12(\n\x04\x63ode\x18\x01 \x01(\x0e\x32\x1a.relay.v1.ItemFailure.Code\"/\n\x04\x43ode\x12\x14\n\x10\x43ODE_UNSPECIFIED\x10\x00\x12\x11\n\rINVALID_INPUT\x10\x01\"\x90\x01\n\x11PredictItemResult\x12\x12\n\nrequest_id\x18\x01 \x01(\t\x12\x32\n\tsentiment\x18\x02 \x01(\x0b\x32\x1d.relay.v1.SentimentPredictionH\x00\x12(\n\x07\x66\x61ilure\x18\x03 \x01(\x0b\x32\x15.relay.v1.ItemFailureH\x00\x42\t\n\x07outcome\"N\n\x07Timings\x12\x15\n\rpreprocess_ms\x18\x01 \x01(\x01\x12\x14\n\x0cinference_ms\x18\x02 \x01(\x01\x12\x16\n\x0epostprocess_ms\x18\x03 \x01(\x01\"\xa0\x01\n\x14PredictBatchResponse\x12\r\n\x05model\x18\x01 \x01(\t\x12\x0f\n\x07version\x18\x02 \x01(\t\x12\x17\n\x0fschema_revision\x18\x03 \x01(\r\x12,\n\x07results\x18\x04 \x03(\x0b\x32\x1b.relay.v1.PredictItemResult\x12!\n\x06timing\x18\x05 \x01(\x0b\x32\x11.relay.v1.Timings2\x9d\x01\n\tInference\x12\x41\n\x08\x44\x65scribe\x12\x19.relay.v1.DescribeRequest\x1a\x1a.relay.v1.DescribeResponse\x12M\n\x0cPredictBatch\x12\x1d.relay.v1.PredictBatchRequest\x1a\x1e.relay.v1.PredictBatchResponseBRZPgithub.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1;relayv1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,24 +32,30 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'relay.v1.inference_pb2', _g
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'ZPgithub.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1;relayv1'
-  _globals['_SENTIMENTINPUT']._serialized_start=38
-  _globals['_SENTIMENTINPUT']._serialized_end=68
-  _globals['_PREDICTITEM']._serialized_start=70
-  _globals['_PREDICTITEM']._serialized_end=159
-  _globals['_PREDICTBATCHREQUEST']._serialized_start=161
-  _globals['_PREDICTBATCHREQUEST']._serialized_end=277
-  _globals['_SENTIMENTPREDICTION']._serialized_start=279
-  _globals['_SENTIMENTPREDICTION']._serialized_end=354
-  _globals['_ITEMFAILURE']._serialized_start=356
-  _globals['_ITEMFAILURE']._serialized_end=460
-  _globals['_ITEMFAILURE_CODE']._serialized_start=413
-  _globals['_ITEMFAILURE_CODE']._serialized_end=460
-  _globals['_PREDICTITEMRESULT']._serialized_start=463
-  _globals['_PREDICTITEMRESULT']._serialized_end=607
-  _globals['_TIMINGS']._serialized_start=609
-  _globals['_TIMINGS']._serialized_end=687
-  _globals['_PREDICTBATCHRESPONSE']._serialized_start=690
-  _globals['_PREDICTBATCHRESPONSE']._serialized_end=850
-  _globals['_INFERENCE']._serialized_start=852
-  _globals['_INFERENCE']._serialized_end=942
+  _globals['_DESCRIBEREQUEST']._serialized_start=38
+  _globals['_DESCRIBEREQUEST']._serialized_end=55
+  _globals['_DESCRIBERESPONSE']._serialized_start=58
+  _globals['_DESCRIBERESPONSE']._serialized_end=361
+  _globals['_DESCRIBERESPONSE_READINESS']._serialized_start=273
+  _globals['_DESCRIBERESPONSE_READINESS']._serialized_end=361
+  _globals['_SENTIMENTINPUT']._serialized_start=363
+  _globals['_SENTIMENTINPUT']._serialized_end=393
+  _globals['_PREDICTITEM']._serialized_start=395
+  _globals['_PREDICTITEM']._serialized_end=484
+  _globals['_PREDICTBATCHREQUEST']._serialized_start=486
+  _globals['_PREDICTBATCHREQUEST']._serialized_end=602
+  _globals['_SENTIMENTPREDICTION']._serialized_start=604
+  _globals['_SENTIMENTPREDICTION']._serialized_end=679
+  _globals['_ITEMFAILURE']._serialized_start=681
+  _globals['_ITEMFAILURE']._serialized_end=785
+  _globals['_ITEMFAILURE_CODE']._serialized_start=738
+  _globals['_ITEMFAILURE_CODE']._serialized_end=785
+  _globals['_PREDICTITEMRESULT']._serialized_start=788
+  _globals['_PREDICTITEMRESULT']._serialized_end=932
+  _globals['_TIMINGS']._serialized_start=934
+  _globals['_TIMINGS']._serialized_end=1012
+  _globals['_PREDICTBATCHRESPONSE']._serialized_start=1015
+  _globals['_PREDICTBATCHRESPONSE']._serialized_end=1175
+  _globals['_INFERENCE']._serialized_start=1178
+  _globals['_INFERENCE']._serialized_end=1335
 # @@protoc_insertion_point(module_scope)

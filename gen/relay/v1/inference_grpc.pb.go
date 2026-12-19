@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	Inference_Describe_FullMethodName     = "/relay.v1.Inference/Describe"
 	Inference_PredictBatch_FullMethodName = "/relay.v1.Inference/PredictBatch"
 )
 
@@ -26,6 +27,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type InferenceClient interface {
+	Describe(ctx context.Context, in *DescribeRequest, opts ...grpc.CallOption) (*DescribeResponse, error)
 	PredictBatch(ctx context.Context, in *PredictBatchRequest, opts ...grpc.CallOption) (*PredictBatchResponse, error)
 }
 
@@ -35,6 +37,16 @@ type inferenceClient struct {
 
 func NewInferenceClient(cc grpc.ClientConnInterface) InferenceClient {
 	return &inferenceClient{cc}
+}
+
+func (c *inferenceClient) Describe(ctx context.Context, in *DescribeRequest, opts ...grpc.CallOption) (*DescribeResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DescribeResponse)
+	err := c.cc.Invoke(ctx, Inference_Describe_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *inferenceClient) PredictBatch(ctx context.Context, in *PredictBatchRequest, opts ...grpc.CallOption) (*PredictBatchResponse, error) {
@@ -51,6 +63,7 @@ func (c *inferenceClient) PredictBatch(ctx context.Context, in *PredictBatchRequ
 // All implementations must embed UnimplementedInferenceServer
 // for forward compatibility.
 type InferenceServer interface {
+	Describe(context.Context, *DescribeRequest) (*DescribeResponse, error)
 	PredictBatch(context.Context, *PredictBatchRequest) (*PredictBatchResponse, error)
 	mustEmbedUnimplementedInferenceServer()
 }
@@ -62,6 +75,9 @@ type InferenceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedInferenceServer struct{}
 
+func (UnimplementedInferenceServer) Describe(context.Context, *DescribeRequest) (*DescribeResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Describe not implemented")
+}
 func (UnimplementedInferenceServer) PredictBatch(context.Context, *PredictBatchRequest) (*PredictBatchResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PredictBatch not implemented")
 }
@@ -84,6 +100,24 @@ func RegisterInferenceServer(s grpc.ServiceRegistrar, srv InferenceServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&Inference_ServiceDesc, srv)
+}
+
+func _Inference_Describe_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DescribeRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(InferenceServer).Describe(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Inference_Describe_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(InferenceServer).Describe(ctx, req.(*DescribeRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Inference_PredictBatch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -111,6 +145,10 @@ var Inference_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "relay.v1.Inference",
 	HandlerType: (*InferenceServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "Describe",
+			Handler:    _Inference_Describe_Handler,
+		},
 		{
 			MethodName: "PredictBatch",
 			Handler:    _Inference_PredictBatch_Handler,

@@ -21,6 +21,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type DescribeResponse_Readiness int32
+
+const (
+	DescribeResponse_READINESS_UNSPECIFIED DescribeResponse_Readiness = 0
+	DescribeResponse_WARMING               DescribeResponse_Readiness = 1
+	DescribeResponse_READY                 DescribeResponse_Readiness = 2
+	DescribeResponse_DRAINING              DescribeResponse_Readiness = 3
+	DescribeResponse_FAILED                DescribeResponse_Readiness = 4
+)
+
+// Enum value maps for DescribeResponse_Readiness.
+var (
+	DescribeResponse_Readiness_name = map[int32]string{
+		0: "READINESS_UNSPECIFIED",
+		1: "WARMING",
+		2: "READY",
+		3: "DRAINING",
+		4: "FAILED",
+	}
+	DescribeResponse_Readiness_value = map[string]int32{
+		"READINESS_UNSPECIFIED": 0,
+		"WARMING":               1,
+		"READY":                 2,
+		"DRAINING":              3,
+		"FAILED":                4,
+	}
+)
+
+func (x DescribeResponse_Readiness) Enum() *DescribeResponse_Readiness {
+	p := new(DescribeResponse_Readiness)
+	*p = x
+	return p
+}
+
+func (x DescribeResponse_Readiness) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DescribeResponse_Readiness) Descriptor() protoreflect.EnumDescriptor {
+	return file_relay_v1_inference_proto_enumTypes[0].Descriptor()
+}
+
+func (DescribeResponse_Readiness) Type() protoreflect.EnumType {
+	return &file_relay_v1_inference_proto_enumTypes[0]
+}
+
+func (x DescribeResponse_Readiness) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DescribeResponse_Readiness.Descriptor instead.
+func (DescribeResponse_Readiness) EnumDescriptor() ([]byte, []int) {
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{1, 0}
+}
+
 type ItemFailure_Code int32
 
 const (
@@ -51,11 +106,11 @@ func (x ItemFailure_Code) String() string {
 }
 
 func (ItemFailure_Code) Descriptor() protoreflect.EnumDescriptor {
-	return file_relay_v1_inference_proto_enumTypes[0].Descriptor()
+	return file_relay_v1_inference_proto_enumTypes[1].Descriptor()
 }
 
 func (ItemFailure_Code) Type() protoreflect.EnumType {
-	return &file_relay_v1_inference_proto_enumTypes[0]
+	return &file_relay_v1_inference_proto_enumTypes[1]
 }
 
 func (x ItemFailure_Code) Number() protoreflect.EnumNumber {
@@ -64,7 +119,143 @@ func (x ItemFailure_Code) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ItemFailure_Code.Descriptor instead.
 func (ItemFailure_Code) EnumDescriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{4, 0}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{6, 0}
+}
+
+type DescribeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DescribeRequest) Reset() {
+	*x = DescribeRequest{}
+	mi := &file_relay_v1_inference_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DescribeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DescribeRequest) ProtoMessage() {}
+
+func (x *DescribeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_relay_v1_inference_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DescribeRequest.ProtoReflect.Descriptor instead.
+func (*DescribeRequest) Descriptor() ([]byte, []int) {
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{0}
+}
+
+type DescribeResponse struct {
+	state          protoimpl.MessageState     `protogen:"open.v1"`
+	InstanceId     string                     `protobuf:"bytes,1,opt,name=instance_id,json=instanceId,proto3" json:"instance_id,omitempty"`
+	Readiness      DescribeResponse_Readiness `protobuf:"varint,2,opt,name=readiness,proto3,enum=relay.v1.DescribeResponse_Readiness" json:"readiness,omitempty"`
+	Model          string                     `protobuf:"bytes,3,opt,name=model,proto3" json:"model,omitempty"`
+	Version        string                     `protobuf:"bytes,4,opt,name=version,proto3" json:"version,omitempty"`
+	SchemaRevision uint32                     `protobuf:"varint,5,opt,name=schema_revision,json=schemaRevision,proto3" json:"schema_revision,omitempty"`
+	InputWidth     uint32                     `protobuf:"varint,6,opt,name=input_width,json=inputWidth,proto3" json:"input_width,omitempty"`
+	Slots          uint32                     `protobuf:"varint,7,opt,name=slots,proto3" json:"slots,omitempty"`
+	MaxBatchSize   uint32                     `protobuf:"varint,8,opt,name=max_batch_size,json=maxBatchSize,proto3" json:"max_batch_size,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *DescribeResponse) Reset() {
+	*x = DescribeResponse{}
+	mi := &file_relay_v1_inference_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DescribeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DescribeResponse) ProtoMessage() {}
+
+func (x *DescribeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_relay_v1_inference_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DescribeResponse.ProtoReflect.Descriptor instead.
+func (*DescribeResponse) Descriptor() ([]byte, []int) {
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *DescribeResponse) GetInstanceId() string {
+	if x != nil {
+		return x.InstanceId
+	}
+	return ""
+}
+
+func (x *DescribeResponse) GetReadiness() DescribeResponse_Readiness {
+	if x != nil {
+		return x.Readiness
+	}
+	return DescribeResponse_READINESS_UNSPECIFIED
+}
+
+func (x *DescribeResponse) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *DescribeResponse) GetVersion() string {
+	if x != nil {
+		return x.Version
+	}
+	return ""
+}
+
+func (x *DescribeResponse) GetSchemaRevision() uint32 {
+	if x != nil {
+		return x.SchemaRevision
+	}
+	return 0
+}
+
+func (x *DescribeResponse) GetInputWidth() uint32 {
+	if x != nil {
+		return x.InputWidth
+	}
+	return 0
+}
+
+func (x *DescribeResponse) GetSlots() uint32 {
+	if x != nil {
+		return x.Slots
+	}
+	return 0
+}
+
+func (x *DescribeResponse) GetMaxBatchSize() uint32 {
+	if x != nil {
+		return x.MaxBatchSize
+	}
+	return 0
 }
 
 type SentimentInput struct {
@@ -76,7 +267,7 @@ type SentimentInput struct {
 
 func (x *SentimentInput) Reset() {
 	*x = SentimentInput{}
-	mi := &file_relay_v1_inference_proto_msgTypes[0]
+	mi := &file_relay_v1_inference_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -88,7 +279,7 @@ func (x *SentimentInput) String() string {
 func (*SentimentInput) ProtoMessage() {}
 
 func (x *SentimentInput) ProtoReflect() protoreflect.Message {
-	mi := &file_relay_v1_inference_proto_msgTypes[0]
+	mi := &file_relay_v1_inference_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -101,7 +292,7 @@ func (x *SentimentInput) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SentimentInput.ProtoReflect.Descriptor instead.
 func (*SentimentInput) Descriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{0}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *SentimentInput) GetText() string {
@@ -124,7 +315,7 @@ type PredictItem struct {
 
 func (x *PredictItem) Reset() {
 	*x = PredictItem{}
-	mi := &file_relay_v1_inference_proto_msgTypes[1]
+	mi := &file_relay_v1_inference_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -136,7 +327,7 @@ func (x *PredictItem) String() string {
 func (*PredictItem) ProtoMessage() {}
 
 func (x *PredictItem) ProtoReflect() protoreflect.Message {
-	mi := &file_relay_v1_inference_proto_msgTypes[1]
+	mi := &file_relay_v1_inference_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -149,7 +340,7 @@ func (x *PredictItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PredictItem.ProtoReflect.Descriptor instead.
 func (*PredictItem) Descriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{1}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PredictItem) GetRequestId() string {
@@ -197,7 +388,7 @@ type PredictBatchRequest struct {
 
 func (x *PredictBatchRequest) Reset() {
 	*x = PredictBatchRequest{}
-	mi := &file_relay_v1_inference_proto_msgTypes[2]
+	mi := &file_relay_v1_inference_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -209,7 +400,7 @@ func (x *PredictBatchRequest) String() string {
 func (*PredictBatchRequest) ProtoMessage() {}
 
 func (x *PredictBatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_relay_v1_inference_proto_msgTypes[2]
+	mi := &file_relay_v1_inference_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -222,7 +413,7 @@ func (x *PredictBatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PredictBatchRequest.ProtoReflect.Descriptor instead.
 func (*PredictBatchRequest) Descriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{2}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *PredictBatchRequest) GetModel() string {
@@ -264,7 +455,7 @@ type SentimentPrediction struct {
 
 func (x *SentimentPrediction) Reset() {
 	*x = SentimentPrediction{}
-	mi := &file_relay_v1_inference_proto_msgTypes[3]
+	mi := &file_relay_v1_inference_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -276,7 +467,7 @@ func (x *SentimentPrediction) String() string {
 func (*SentimentPrediction) ProtoMessage() {}
 
 func (x *SentimentPrediction) ProtoReflect() protoreflect.Message {
-	mi := &file_relay_v1_inference_proto_msgTypes[3]
+	mi := &file_relay_v1_inference_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -289,7 +480,7 @@ func (x *SentimentPrediction) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SentimentPrediction.ProtoReflect.Descriptor instead.
 func (*SentimentPrediction) Descriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{3}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SentimentPrediction) GetLabel() string {
@@ -322,7 +513,7 @@ type ItemFailure struct {
 
 func (x *ItemFailure) Reset() {
 	*x = ItemFailure{}
-	mi := &file_relay_v1_inference_proto_msgTypes[4]
+	mi := &file_relay_v1_inference_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -334,7 +525,7 @@ func (x *ItemFailure) String() string {
 func (*ItemFailure) ProtoMessage() {}
 
 func (x *ItemFailure) ProtoReflect() protoreflect.Message {
-	mi := &file_relay_v1_inference_proto_msgTypes[4]
+	mi := &file_relay_v1_inference_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -347,7 +538,7 @@ func (x *ItemFailure) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ItemFailure.ProtoReflect.Descriptor instead.
 func (*ItemFailure) Descriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{4}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ItemFailure) GetCode() ItemFailure_Code {
@@ -371,7 +562,7 @@ type PredictItemResult struct {
 
 func (x *PredictItemResult) Reset() {
 	*x = PredictItemResult{}
-	mi := &file_relay_v1_inference_proto_msgTypes[5]
+	mi := &file_relay_v1_inference_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -383,7 +574,7 @@ func (x *PredictItemResult) String() string {
 func (*PredictItemResult) ProtoMessage() {}
 
 func (x *PredictItemResult) ProtoReflect() protoreflect.Message {
-	mi := &file_relay_v1_inference_proto_msgTypes[5]
+	mi := &file_relay_v1_inference_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -396,7 +587,7 @@ func (x *PredictItemResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PredictItemResult.ProtoReflect.Descriptor instead.
 func (*PredictItemResult) Descriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{5}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *PredictItemResult) GetRequestId() string {
@@ -458,7 +649,7 @@ type Timings struct {
 
 func (x *Timings) Reset() {
 	*x = Timings{}
-	mi := &file_relay_v1_inference_proto_msgTypes[6]
+	mi := &file_relay_v1_inference_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -470,7 +661,7 @@ func (x *Timings) String() string {
 func (*Timings) ProtoMessage() {}
 
 func (x *Timings) ProtoReflect() protoreflect.Message {
-	mi := &file_relay_v1_inference_proto_msgTypes[6]
+	mi := &file_relay_v1_inference_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -483,7 +674,7 @@ func (x *Timings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Timings.ProtoReflect.Descriptor instead.
 func (*Timings) Descriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{6}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Timings) GetPreprocessMs() float64 {
@@ -520,7 +711,7 @@ type PredictBatchResponse struct {
 
 func (x *PredictBatchResponse) Reset() {
 	*x = PredictBatchResponse{}
-	mi := &file_relay_v1_inference_proto_msgTypes[7]
+	mi := &file_relay_v1_inference_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -532,7 +723,7 @@ func (x *PredictBatchResponse) String() string {
 func (*PredictBatchResponse) ProtoMessage() {}
 
 func (x *PredictBatchResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_relay_v1_inference_proto_msgTypes[7]
+	mi := &file_relay_v1_inference_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -545,7 +736,7 @@ func (x *PredictBatchResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PredictBatchResponse.ProtoReflect.Descriptor instead.
 func (*PredictBatchResponse) Descriptor() ([]byte, []int) {
-	return file_relay_v1_inference_proto_rawDescGZIP(), []int{7}
+	return file_relay_v1_inference_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PredictBatchResponse) GetModel() string {
@@ -587,7 +778,26 @@ var File_relay_v1_inference_proto protoreflect.FileDescriptor
 
 const file_relay_v1_inference_proto_rawDesc = "" +
 	"\n" +
-	"\x18relay/v1/inference.proto\x12\brelay.v1\"$\n" +
+	"\x18relay/v1/inference.proto\x12\brelay.v1\"\x11\n" +
+	"\x0fDescribeRequest\"\x87\x03\n" +
+	"\x10DescribeResponse\x12\x1f\n" +
+	"\vinstance_id\x18\x01 \x01(\tR\n" +
+	"instanceId\x12B\n" +
+	"\treadiness\x18\x02 \x01(\x0e2$.relay.v1.DescribeResponse.ReadinessR\treadiness\x12\x14\n" +
+	"\x05model\x18\x03 \x01(\tR\x05model\x12\x18\n" +
+	"\aversion\x18\x04 \x01(\tR\aversion\x12'\n" +
+	"\x0fschema_revision\x18\x05 \x01(\rR\x0eschemaRevision\x12\x1f\n" +
+	"\vinput_width\x18\x06 \x01(\rR\n" +
+	"inputWidth\x12\x14\n" +
+	"\x05slots\x18\a \x01(\rR\x05slots\x12$\n" +
+	"\x0emax_batch_size\x18\b \x01(\rR\fmaxBatchSize\"X\n" +
+	"\tReadiness\x12\x19\n" +
+	"\x15READINESS_UNSPECIFIED\x10\x00\x12\v\n" +
+	"\aWARMING\x10\x01\x12\t\n" +
+	"\x05READY\x10\x02\x12\f\n" +
+	"\bDRAINING\x10\x03\x12\n" +
+	"\n" +
+	"\x06FAILED\x10\x04\"$\n" +
 	"\x0eSentimentInput\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\"o\n" +
 	"\vPredictItem\x12\x1d\n" +
@@ -626,8 +836,9 @@ const file_relay_v1_inference_proto_rawDesc = "" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12'\n" +
 	"\x0fschema_revision\x18\x03 \x01(\rR\x0eschemaRevision\x125\n" +
 	"\aresults\x18\x04 \x03(\v2\x1b.relay.v1.PredictItemResultR\aresults\x12)\n" +
-	"\x06timing\x18\x05 \x01(\v2\x11.relay.v1.TimingsR\x06timing2Z\n" +
-	"\tInference\x12M\n" +
+	"\x06timing\x18\x05 \x01(\v2\x11.relay.v1.TimingsR\x06timing2\x9d\x01\n" +
+	"\tInference\x12A\n" +
+	"\bDescribe\x12\x19.relay.v1.DescribeRequest\x1a\x1a.relay.v1.DescribeResponse\x12M\n" +
 	"\fPredictBatch\x12\x1d.relay.v1.PredictBatchRequest\x1a\x1e.relay.v1.PredictBatchResponseBRZPgithub.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1;relayv1b\x06proto3"
 
 var (
@@ -642,34 +853,40 @@ func file_relay_v1_inference_proto_rawDescGZIP() []byte {
 	return file_relay_v1_inference_proto_rawDescData
 }
 
-var file_relay_v1_inference_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_relay_v1_inference_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_relay_v1_inference_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_relay_v1_inference_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_relay_v1_inference_proto_goTypes = []any{
-	(ItemFailure_Code)(0),        // 0: relay.v1.ItemFailure.Code
-	(*SentimentInput)(nil),       // 1: relay.v1.SentimentInput
-	(*PredictItem)(nil),          // 2: relay.v1.PredictItem
-	(*PredictBatchRequest)(nil),  // 3: relay.v1.PredictBatchRequest
-	(*SentimentPrediction)(nil),  // 4: relay.v1.SentimentPrediction
-	(*ItemFailure)(nil),          // 5: relay.v1.ItemFailure
-	(*PredictItemResult)(nil),    // 6: relay.v1.PredictItemResult
-	(*Timings)(nil),              // 7: relay.v1.Timings
-	(*PredictBatchResponse)(nil), // 8: relay.v1.PredictBatchResponse
+	(DescribeResponse_Readiness)(0), // 0: relay.v1.DescribeResponse.Readiness
+	(ItemFailure_Code)(0),           // 1: relay.v1.ItemFailure.Code
+	(*DescribeRequest)(nil),         // 2: relay.v1.DescribeRequest
+	(*DescribeResponse)(nil),        // 3: relay.v1.DescribeResponse
+	(*SentimentInput)(nil),          // 4: relay.v1.SentimentInput
+	(*PredictItem)(nil),             // 5: relay.v1.PredictItem
+	(*PredictBatchRequest)(nil),     // 6: relay.v1.PredictBatchRequest
+	(*SentimentPrediction)(nil),     // 7: relay.v1.SentimentPrediction
+	(*ItemFailure)(nil),             // 8: relay.v1.ItemFailure
+	(*PredictItemResult)(nil),       // 9: relay.v1.PredictItemResult
+	(*Timings)(nil),                 // 10: relay.v1.Timings
+	(*PredictBatchResponse)(nil),    // 11: relay.v1.PredictBatchResponse
 }
 var file_relay_v1_inference_proto_depIdxs = []int32{
-	1, // 0: relay.v1.PredictItem.sentiment:type_name -> relay.v1.SentimentInput
-	2, // 1: relay.v1.PredictBatchRequest.items:type_name -> relay.v1.PredictItem
-	0, // 2: relay.v1.ItemFailure.code:type_name -> relay.v1.ItemFailure.Code
-	4, // 3: relay.v1.PredictItemResult.sentiment:type_name -> relay.v1.SentimentPrediction
-	5, // 4: relay.v1.PredictItemResult.failure:type_name -> relay.v1.ItemFailure
-	6, // 5: relay.v1.PredictBatchResponse.results:type_name -> relay.v1.PredictItemResult
-	7, // 6: relay.v1.PredictBatchResponse.timing:type_name -> relay.v1.Timings
-	3, // 7: relay.v1.Inference.PredictBatch:input_type -> relay.v1.PredictBatchRequest
-	8, // 8: relay.v1.Inference.PredictBatch:output_type -> relay.v1.PredictBatchResponse
-	8, // [8:9] is the sub-list for method output_type
-	7, // [7:8] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	0,  // 0: relay.v1.DescribeResponse.readiness:type_name -> relay.v1.DescribeResponse.Readiness
+	4,  // 1: relay.v1.PredictItem.sentiment:type_name -> relay.v1.SentimentInput
+	5,  // 2: relay.v1.PredictBatchRequest.items:type_name -> relay.v1.PredictItem
+	1,  // 3: relay.v1.ItemFailure.code:type_name -> relay.v1.ItemFailure.Code
+	7,  // 4: relay.v1.PredictItemResult.sentiment:type_name -> relay.v1.SentimentPrediction
+	8,  // 5: relay.v1.PredictItemResult.failure:type_name -> relay.v1.ItemFailure
+	9,  // 6: relay.v1.PredictBatchResponse.results:type_name -> relay.v1.PredictItemResult
+	10, // 7: relay.v1.PredictBatchResponse.timing:type_name -> relay.v1.Timings
+	2,  // 8: relay.v1.Inference.Describe:input_type -> relay.v1.DescribeRequest
+	6,  // 9: relay.v1.Inference.PredictBatch:input_type -> relay.v1.PredictBatchRequest
+	3,  // 10: relay.v1.Inference.Describe:output_type -> relay.v1.DescribeResponse
+	11, // 11: relay.v1.Inference.PredictBatch:output_type -> relay.v1.PredictBatchResponse
+	10, // [10:12] is the sub-list for method output_type
+	8,  // [8:10] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_relay_v1_inference_proto_init() }
@@ -677,10 +894,10 @@ func file_relay_v1_inference_proto_init() {
 	if File_relay_v1_inference_proto != nil {
 		return
 	}
-	file_relay_v1_inference_proto_msgTypes[1].OneofWrappers = []any{
+	file_relay_v1_inference_proto_msgTypes[3].OneofWrappers = []any{
 		(*PredictItem_Sentiment)(nil),
 	}
-	file_relay_v1_inference_proto_msgTypes[5].OneofWrappers = []any{
+	file_relay_v1_inference_proto_msgTypes[7].OneofWrappers = []any{
 		(*PredictItemResult_Sentiment)(nil),
 		(*PredictItemResult_Failure)(nil),
 	}
@@ -689,8 +906,8 @@ func file_relay_v1_inference_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_relay_v1_inference_proto_rawDesc), len(file_relay_v1_inference_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   8,
+			NumEnums:      2,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
