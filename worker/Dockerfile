@@ -10,6 +10,7 @@ WORKDIR /app
 COPY worker/requirements.txt worker/requirements.txt
 RUN python -m pip install --only-binary=:all: --no-cache-dir -r worker/requirements.txt
 COPY worker/ worker/
+COPY relay/ relay/
 COPY fixtures/sentiment/manifest.json fixtures/sentiment/manifest.json
 
 USER 10001:10001
