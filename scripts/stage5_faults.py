@@ -272,10 +272,15 @@ def main():
     api, metrics = endpoints(os.environ)
     env = {**os.environ, "RELAY_BASE_URL":api, "RELAY_CHECK_GOLDENS":"1", "RELAY_EXPECTED_VERSION":"v1",
            "RELAY_PROFILE":"steady", "RELAY_STEADY_RPS":str(STEADY_RATE), "RELAY_STEADY_DURATION":f"{DURATION}s",
-           "RELAY_BATCH_SIZE":"4", "RELAY_ROUTING_POLICY":"least-outstanding", "RELAY_SLOW_MS":"150",
+           "RELAY_BATCH_SIZE":"4", "RELAY_ROUTING_POLICY":"least-outstanding",
            "RELAY_ROUTING_LOG_ATTEMPTS":"true"}
-    compose(env, "up", "-d", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "60")
-    report = [exercise(output / name, name, env, api, metrics) for name in args.select]
+    report = []
+    for name in args.select:
+        # Delay the victim only where we need to hit in-flight inference.
+        # A load burst and a cold restart use the healthy, uniform control.
+        profile = {**env, "RELAY_SLOW_MS":"150" if name in ("drain", "abrupt") else "0"}
+        compose(profile, "up", "-d", "--no-build", "--pull", "never", "--wait", "--wait-timeout", "60")
+        report.append(exercise(output / name, name, profile, api, metrics))
     write_json(output / "drills.json", report)
 
 
