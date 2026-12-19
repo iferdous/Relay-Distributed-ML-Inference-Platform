@@ -20,3 +20,5 @@ python3 scripts/stage3_smoke.py http://127.0.0.1:8080
 ## Measure the comparison control
 
 With k6 2.4.0 on PATH, run `python3 scripts/run_stage3_baseline.py`. The reference sits at distinct loopback ports that can be overridden with the `RELAY_*_PORT` Compose variables. If you override a port, also set the corresponding benchmark URL environment variable as documented in [the benchmark guide](../benchmarks/README.md). Raw k6 metrics and Prometheus snapshots are saved under `.relay/stage3-baseline/`.
+
+Replica mode accepts a static set through `--workers`. See the [Stage 5 routing guide](../routing/README.md) for readiness, overload and retry behavior.

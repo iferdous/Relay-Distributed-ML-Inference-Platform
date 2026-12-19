@@ -75,3 +75,7 @@ Record the Git revision, model and fixture digests, warmup, time window, per-wor
 | Drift | Stable synthetic input stream | Longer inputs or an undersampled window |
 
 See the [final benchmark stage](../docs/stages/10-benchmarks-cost-and-showcase.md) for availability and cost accounting.
+
+## Stage 5 replica routing
+
+The [routing guide](../routing/README.md) gives the Compose, k6 and failure drill commands. Keep the host and container limits fixed across both routing policies. The two-replica results and the earlier single-worker results are separate measurements.
