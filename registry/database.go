@@ -17,6 +17,9 @@ import (
 //go:embed migrations/001_registry.sql
 var migration string
 
+//go:embed migrations/002_observed_scale.sql
+var observedScaleMigration string
+
 type Registry struct{ DB *pgxpool.Pool }
 
 type RegisteredVersion struct {
@@ -37,6 +40,8 @@ type Intent struct {
 type Status struct {
 	Intent
 	ObservedGeneration int64      `json:"observed_generation"`
+	DesiredReplicas    int        `json:"desired_replicas"`
+	ReplicaOwner       string     `json:"replica_owner"`
 	Ready              int        `json:"ready"`
 	Pending            int        `json:"pending"`
 	Condition          string     `json:"condition"`
@@ -66,8 +71,12 @@ func (r *Registry) Migrate(ctx context.Context) error {
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(6062026)"); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, migration)
-		return err
+		for _, script := range []string{migration, observedScaleMigration} {
+			if _, err := tx.Exec(ctx, script); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }
 
@@ -217,11 +226,12 @@ func (r *Registry) Status(ctx context.Context, model, version string) (Status, e
 	err := r.DB.QueryRow(ctx, `SELECT v.model,v.version,v.digest,coalesce(i.generation,0),coalesce(i.replicas,0),coalesce(i.retired,false),
 		coalesce(i.retained,false),coalesce(i.actor,''),coalesce(o.generation,0),coalesce(o.ready,0),coalesce(o.pending,i.replicas,0),
 		CASE WHEN o.generation=i.generation THEN o.condition WHEN i.generation IS NOT NULL THEN 'pending' ELSE 'registered' END,
-		coalesce(o.detail,''),o.observed_at,rt.version IS NOT NULL,coalesce(rt.revision,0)
+		coalesce(o.detail,''),o.observed_at,rt.version IS NOT NULL,coalesce(rt.revision,0),
+		coalesce(o.desired,i.replicas,0),coalesce(o.replica_owner,'registry')
 		FROM model_versions v LEFT JOIN deployment_intents i USING(model,version) LEFT JOIN observed_deployments o USING(model,version)
 		LEFT JOIN stable_routes rt ON rt.model=v.model AND rt.version=v.version WHERE v.model=$1 AND v.version=$2`, model, version).
 		Scan(&s.Model, &s.Version, &s.Digest, &s.Generation, &s.Replicas, &s.Retired, &s.Retained, &s.Actor, &s.ObservedGeneration,
-			&s.Ready, &s.Pending, &s.Condition, &s.Detail, &s.ObservedAt, &s.Stable, &s.Revision)
+			&s.Ready, &s.Pending, &s.Condition, &s.Detail, &s.ObservedAt, &s.Stable, &s.Revision, &s.DesiredReplicas, &s.ReplicaOwner)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return s, fmt.Errorf("unknown version %s/%s", model, version)
 	}

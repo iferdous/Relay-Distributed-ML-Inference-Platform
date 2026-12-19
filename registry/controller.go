@@ -23,6 +23,8 @@ import (
 
 const managedBy = "relay-registry"
 const generationAnnotation = "relay.dev/intent-generation"
+const replicaOwnerAnnotation = "relay.dev/replica-owner"
+const autoscalerOwner = "hpa"
 
 type Controller struct {
 	Registry                           *Registry
@@ -81,7 +83,14 @@ func (c *Controller) reconcile(ctx context.Context, intent Intent) error {
 			return nil
 		}
 		dep, applyErr := c.ensure(ctx, intent)
-		ready, pending, condition, detail := 0, intent.Replicas, "warming", ""
+		desired, owner := intent.Replicas, "registry"
+		if dep != nil && dep.Spec.Replicas != nil {
+			desired = int(*dep.Spec.Replicas)
+			if dep.Annotations[replicaOwnerAnnotation] == autoscalerOwner {
+				owner = autoscalerOwner
+			}
+		}
+		ready, pending, condition, detail := 0, desired, "warming", ""
 		switch {
 		case applyErr != nil:
 			condition, detail = "failed", "Kubernetes resource reconciliation failed"
@@ -95,18 +104,18 @@ func (c *Controller) reconcile(ctx context.Context, intent Intent) error {
 			}
 		default:
 			ready = int(dep.Status.ReadyReplicas)
-			pending = max(0, intent.Replicas-ready)
-			if ready >= intent.Replicas && dep.Status.UpdatedReplicas >= int32(intent.Replicas) {
+			pending = max(0, desired-ready)
+			if ready >= desired && dep.Status.UpdatedReplicas >= int32(desired) {
 				condition = "ready"
 			} else if failure := c.podFailure(ctx, dep.Spec.Selector.MatchLabels); failure != "" {
 				condition, detail = "failed", failure
 			}
 		}
-		tag, err := tx.Exec(ctx, `INSERT INTO observed_deployments(model,version,generation,ready,pending,condition,detail)
-			VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(model,version) DO UPDATE
-			SET generation=$3,ready=$4,pending=$5,condition=$6,detail=$7,observed_at=now()
+		tag, err := tx.Exec(ctx, `INSERT INTO observed_deployments(model,version,generation,ready,pending,condition,detail,desired,replica_owner)
+			VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT(model,version) DO UPDATE
+			SET generation=$3,ready=$4,pending=$5,condition=$6,detail=$7,desired=$8,replica_owner=$9,observed_at=now()
 			WHERE observed_deployments.generation<=$3`,
-			intent.Model, intent.Version, intent.Generation, ready, pending, condition, detail)
+			intent.Model, intent.Version, intent.Generation, ready, pending, condition, detail, desired, owner)
 		if err != nil {
 			return err
 		}
@@ -187,7 +196,10 @@ func (c *Controller) ensure(ctx context.Context, intent Intent) (*appsv1.Deploym
 	if err != nil || oldGen > intent.Generation {
 		return nil, errors.New("deployment has an invalid or newer intent generation")
 	}
-	if oldGen == intent.Generation && current.Spec.Replicas != nil && *current.Spec.Replicas == int32(intent.Replicas) &&
+	if err := preserveScale(current, next, intent.Retired); err != nil {
+		return nil, err
+	}
+	if oldGen == intent.Generation && current.Spec.Replicas != nil && *current.Spec.Replicas == *next.Spec.Replicas &&
 		len(current.Spec.Template.Spec.Containers) == 1 && current.Spec.Template.Spec.Containers[0].Image == c.WorkerImage &&
 		len(current.Spec.Template.Spec.InitContainers) == 1 && current.Spec.Template.Spec.InitContainers[0].Image == c.ToolsImage &&
 		current.Spec.Template.Annotations["relay.dev/bundle-digest"] == intent.Digest {
@@ -195,6 +207,27 @@ func (c *Controller) ensure(ctx context.Context, intent Intent) (*appsv1.Deploym
 	}
 	next.ResourceVersion = current.ResourceVersion
 	return deployments.Update(ctx, next, metav1.UpdateOptions{})
+}
+
+// Preserve the HPA's scale subresource value during template or generation
+// changes. The Update resourceVersion rejects any concurrent change in scale.
+func preserveScale(current, next *appsv1.Deployment, retiring bool) error {
+	switch current.Annotations[replicaOwnerAnnotation] {
+	case "":
+		return nil
+	case autoscalerOwner:
+		if retiring {
+			return errors.New("disable autoscaling before retiring the release")
+		}
+		if current.Spec.Replicas == nil {
+			return errors.New("autoscaled deployment has no observed replica count")
+		}
+		next.Annotations[replicaOwnerAnnotation] = autoscalerOwner
+		next.Spec.Replicas = ptr(*current.Spec.Replicas)
+		return nil
+	default:
+		return errors.New("deployment has an unknown replica owner")
+	}
 }
 
 func (c *Controller) deployment(name string, labels map[string]string, intent Intent) *appsv1.Deployment {
