@@ -1,0 +1,238 @@
+[
+  {
+    "drill": "drain",
+    "client": {
+      "duration_s": 20,
+      "scheduled_iterations": 121,
+      "issued": 121,
+      "valid": 121,
+      "timely": 87,
+      "valid_rate": 1.0,
+      "goodput_per_s": 4.35,
+      "dropped_iterations": 0,
+      "golden_checks": 11,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 121
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 95,
+      "p95_ms": 273,
+      "p99_ms": 291
+    },
+    "client_status_by_scenario": {
+      "sentiment": {
+        "200": 121
+      }
+    },
+    "started_utc": "2026-12-19T18:41:05.619531+00:00",
+    "trigger_utc": "2026-12-19T18:41:09.636064+00:00",
+    "victim_active_at_trigger": 1,
+    "detected_utc": "2026-12-19T18:41:09.805134+00:00",
+    "last_victim_dispatch_utc": "2026-12-19T18:41:09.489588+00:00",
+    "first_survivor_success_assigned_utc": "2026-12-19T18:41:09.655566+00:00",
+    "restart_utc": "2026-12-19T18:41:13.407033+00:00",
+    "warm_replacement_utc": "2026-12-19T18:41:14.612406+00:00",
+    "readyz_503_utc": null,
+    "recovery_anchor_utc": "2026-12-19T18:41:09.636064+00:00",
+    "recovery_started_utc": "2026-12-19T18:41:09.636064+00:00",
+    "recovery_verified_utc": "2026-12-19T18:41:12.636064+00:00",
+    "detect_ms_from_trigger": 169.1,
+    "survivor_success_assignment_ms_from_trigger": 19.5,
+    "replacement_warm_ms_from_restart": 1205.4,
+    "recovery_window_start_ms_from_anchor": 0.0,
+    "recovery_window_confirmed_ms_from_anchor": 3000.0,
+    "client_status_during_incident": {
+      "200": 31
+    },
+    "drain_completions_after_observation": 0,
+    "retry_items": 0,
+    "worker_attempt_items_per_issued_request": 1.0,
+    "observed_peak_queue_items": 1,
+    "observed_peak_queue_bytes": 651,
+    "worker_memory_peak_bytes": {
+      "worker-a": 619982848,
+      "worker-b": 704823296
+    }
+  },
+  {
+    "drill": "abrupt",
+    "client": {
+      "duration_s": 20,
+      "scheduled_iterations": 121,
+      "issued": 121,
+      "valid": 121,
+      "timely": 87,
+      "valid_rate": 1.0,
+      "goodput_per_s": 4.35,
+      "dropped_iterations": 0,
+      "golden_checks": 11,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 121
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 97,
+      "p95_ms": 269,
+      "p99_ms": 336
+    },
+    "client_status_by_scenario": {
+      "sentiment": {
+        "200": 121
+      }
+    },
+    "started_utc": "2026-12-19T18:41:26.726574+00:00",
+    "trigger_utc": "2026-12-19T18:41:30.735775+00:00",
+    "victim_active_at_trigger": 1,
+    "detected_utc": "2026-12-19T18:41:30.922814+00:00",
+    "last_victim_dispatch_utc": "2026-12-19T18:41:30.922576+00:00",
+    "first_survivor_success_assigned_utc": "2026-12-19T18:41:30.756406+00:00",
+    "restart_utc": "2026-12-19T18:41:34.023775+00:00",
+    "warm_replacement_utc": "2026-12-19T18:41:35.308814+00:00",
+    "readyz_503_utc": null,
+    "recovery_anchor_utc": "2026-12-19T18:41:30.735775+00:00",
+    "recovery_started_utc": "2026-12-19T18:41:30.735775+00:00",
+    "recovery_verified_utc": "2026-12-19T18:41:33.735775+00:00",
+    "detect_ms_from_trigger": 187.0,
+    "survivor_success_assignment_ms_from_trigger": 20.6,
+    "replacement_warm_ms_from_restart": 1285.0,
+    "recovery_window_start_ms_from_anchor": 0.0,
+    "recovery_window_confirmed_ms_from_anchor": 3000.0,
+    "client_status_during_incident": {
+      "200": 28
+    },
+    "drain_completions_after_observation": null,
+    "retry_items": 2,
+    "worker_attempt_items_per_issued_request": 1.01653,
+    "observed_peak_queue_items": 1,
+    "observed_peak_queue_bytes": 96,
+    "worker_memory_peak_bytes": {
+      "worker-a": 619982848,
+      "worker-b": 704761856
+    }
+  },
+  {
+    "drill": "saturation",
+    "client": {
+      "duration_s": 21,
+      "scheduled_iterations": 786,
+      "issued": 786,
+      "valid": 207,
+      "timely": 101,
+      "valid_rate": 0.2633587786259542,
+      "goodput_per_s": 4.809523809523809,
+      "dropped_iterations": 0,
+      "golden_checks": 67,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 207,
+        "429": 541,
+        "504": 38
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 182,
+      "p95_ms": 395,
+      "p99_ms": 404
+    },
+    "client_status_by_scenario": {
+      "before": {
+        "200": 31
+      },
+      "burst": {
+        "200": 123,
+        "429": 540,
+        "504": 38
+      },
+      "recovered": {
+        "429": 1,
+        "200": 53
+      }
+    },
+    "started_utc": "2026-12-19T18:43:39.406445+00:00",
+    "trigger_utc": null,
+    "victim_active_at_trigger": 0,
+    "detected_utc": null,
+    "last_victim_dispatch_utc": null,
+    "first_survivor_success_assigned_utc": null,
+    "restart_utc": null,
+    "warm_replacement_utc": null,
+    "readyz_503_utc": null,
+    "recovery_anchor_utc": "2026-12-19T13:43:51.568141-05:00",
+    "recovery_started_utc": "2026-12-19T13:43:52.568141-05:00",
+    "recovery_verified_utc": "2026-12-19T13:43:55.568141-05:00",
+    "detect_ms_from_trigger": null,
+    "survivor_success_assignment_ms_from_trigger": null,
+    "replacement_warm_ms_from_restart": null,
+    "recovery_window_start_ms_from_anchor": 1000.0,
+    "recovery_window_confirmed_ms_from_anchor": 4000.0,
+    "client_status_during_incident": null,
+    "drain_completions_after_observation": null,
+    "retry_items": 0,
+    "worker_attempt_items_per_issued_request": 0.57761,
+    "observed_peak_queue_items": 19,
+    "observed_peak_queue_bytes": 3347,
+    "worker_memory_peak_bytes": {
+      "worker-a": 619982848,
+      "worker-b": 723722240
+    }
+  },
+  {
+    "drill": "no-ready",
+    "client": {
+      "duration_s": 20,
+      "scheduled_iterations": 121,
+      "issued": 121,
+      "valid": 90,
+      "timely": 90,
+      "valid_rate": 0.743801652892562,
+      "goodput_per_s": 4.5,
+      "dropped_iterations": 0,
+      "golden_checks": 11,
+      "golden_mismatches": 0,
+      "status_counts": {
+        "200": 90,
+        "503": 31
+      },
+      "passes_aggregate_gate": false,
+      "p50_ms": 75,
+      "p95_ms": 88,
+      "p99_ms": 102
+    },
+    "client_status_by_scenario": {
+      "sentiment": {
+        "200": 90,
+        "503": 31
+      }
+    },
+    "started_utc": "2026-12-19T18:44:01.929280+00:00",
+    "trigger_utc": "2026-12-19T18:44:05.942432+00:00",
+    "victim_active_at_trigger": 0,
+    "detected_utc": "2026-12-19T18:44:06.057354+00:00",
+    "last_victim_dispatch_utc": "2026-12-19T18:44:05.973317+00:00",
+    "first_survivor_success_assigned_utc": null,
+    "restart_utc": "2026-12-19T18:44:09.873474+00:00",
+    "warm_replacement_utc": "2026-12-19T18:44:11.156073+00:00",
+    "readyz_503_utc": "2026-12-19T18:44:06.853925+00:00",
+    "recovery_anchor_utc": "2026-12-19T18:44:09.873474+00:00",
+    "recovery_started_utc": "2026-12-19T18:44:11.873474+00:00",
+    "recovery_verified_utc": "2026-12-19T18:44:14.873474+00:00",
+    "detect_ms_from_trigger": 114.9,
+    "survivor_success_assignment_ms_from_trigger": null,
+    "replacement_warm_ms_from_restart": 1282.6,
+    "recovery_window_start_ms_from_anchor": 2000.0,
+    "recovery_window_confirmed_ms_from_anchor": 5000.0,
+    "client_status_during_incident": {
+      "200": 1,
+      "503": 31
+    },
+    "drain_completions_after_observation": null,
+    "retry_items": 0,
+    "worker_attempt_items_per_issued_request": 0.7438,
+    "observed_peak_queue_items": 1,
+    "observed_peak_queue_bytes": 651,
+    "worker_memory_peak_bytes": {
+      "worker-a": 558469120,
+      "worker-b": 583249920
+    }
+  }
+]
