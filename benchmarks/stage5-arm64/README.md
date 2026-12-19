@@ -28,3 +28,10 @@ The 16 trials used the frozen synthetic input rotation and the same pinned model
 The gateway was limited to 0.5 vCPU and 128 MiB. Each replica had a 2 vCPU, 1,536 MiB limit, two ONNX threads, and two execution slots. The topology therefore had aggregate limits of 4.5 vCPU and 3,200 MiB across three containers. The gateway used four dispatch slots and a four-item batch cap for both policies. The ARM64 Docker VM shared the host with the generator. Stages 3 and 4 used a one-worker topology, with their results recorded separately.
 
 [Per-trial results](trials.csv) · [Inputs and image metadata](manifest.json) · [Raw trial hashes](raw-sha256.txt)
+
+
+## Evidence and replay
+
+[Failure recovery results](recovery.md) · [Raw k6, Prometheus, and gateway evidence](raw-evidence.tar.gz) · [Archive checksum](raw-evidence.tar.gz.sha256)
+
+Extract the archive and run `python3 scripts/audit_stage5_benchmark.py <extracted>/matrix <audit-output> --drills <extracted>/drills` from the checkout. The audit reproduces the policy CSV and the four structured incident summaries. The original trials and checksummed image export are retained under `.relay/` on SSK.

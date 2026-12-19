@@ -40,12 +40,18 @@ Use the same model, resource allocation, workload and batching configuration in 
 
 Timestamp the trigger, the last dispatch to the failed worker, the first sustained recovered interval, and the time any replacement becomes warm. Count retries per issued request and report the client-visible loss even when the worker pool recovers quickly. Define recovery as a return to the objective for a fixed window chosen before the drill.
 
-## Verify before advancing
+## Implementation and results
 
-- [ ] A batch is routed only to workers serving its selected model version and shape.
-- [ ] Recovery preserves deadlines and produces one terminal outcome per client request. No retries occur after the budget is exhausted.
-- [ ] The slow-worker test explains when least outstanding work helps and how much policy change it adds at uniform load.
-- [ ] Draining, abrupt failure and overload each produce distinct metrics and a reproducible incident timeline.
+The [replica guide](../../routing/README.md) covers the Compose topology, policy flags, metrics and reproduction commands. The [benchmark matrix](../../benchmarks/stage5-arm64/README.md) reports two repetitions at 8 and 36 offered requests/sec for each policy and worker condition. The [incident timelines](../../benchmarks/stage5-arm64/recovery.md) record graceful drain, abrupt loss, saturation and complete worker unavailability.
+
+The two-replica lab met the low-load gate in seven of eight trials. Both policies missed the gate at 36 requests/sec. The single-replica loss drills completed every client request, with two additional worker-attempt items after the abrupt kill. The complete outage produced 31 HTTP 503s. Stage 6 will replace the static Compose addresses with a versioned discovery source.
+
+## Verified before advancing
+
+- [x] A batch is routed only to workers serving its selected model version and shape.
+- [x] Recovery preserves deadlines and produces one terminal outcome per client request. No retries occur after the budget is exhausted.
+- [x] The slow-worker test explains when least outstanding work helps and how much policy change it adds at uniform load.
+- [x] Draining, abrupt failure and overload each produce distinct metrics and a reproducible incident timeline.
 
 **Keep.** Routing policy configuration, fault drill scripts for your own test cluster, recorded recovery timelines, and a short account of the best configuration. Stages 1–5 form a usable mid-project demo before the full control plane exists.
 
