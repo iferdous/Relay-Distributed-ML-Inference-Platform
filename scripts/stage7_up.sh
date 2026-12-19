@@ -25,7 +25,7 @@ done
 if [ ! -f "$relay_lab/keda-2.21.0.yaml" ]; then
   curl -fLsS --retry 3 https://github.com/kedacore/keda/releases/download/v2.21.0/keda-2.21.0.yaml -o "$relay_lab/keda-2.21.0.yaml"
 fi
-printf '%s  %s\n' b43c89ffeef81722d7e2dd2c079d74789767a0f89cae1336cff784994814f6d7 "$relay_lab/keda-2.21.0.yaml" | sha256sum -c
+printf '%s  %s\n' b43c89ffeef81722d7e2dd2c079d74789767a0f89cae1336cff784994814f6d7 "$relay_lab/keda-2.21.0.yaml" | shasum -a 256 -c -
 kubectl --context kind-relay-stage6 apply --server-side -f "$relay_lab/keda-2.21.0.yaml"
 kubectl --context kind-relay-stage6 -n keda rollout status deploy --timeout=180s
 kubectl --context kind-relay-stage6 wait --for=condition=Available apiservice/v1beta1.external.metrics.k8s.io --timeout=90s
