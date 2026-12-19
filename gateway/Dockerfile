@@ -8,6 +8,7 @@ COPY batcher/ batcher/
 COPY cmd/ cmd/
 COPY gateway/ gateway/
 COPY gen/ gen/
+COPY routing/ routing/
 RUN go build -trimpath -ldflags="-s -w" -o /relay-gateway ./cmd/relay-gateway
 
 FROM scratch
