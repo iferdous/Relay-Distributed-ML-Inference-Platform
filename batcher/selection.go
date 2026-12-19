@@ -104,6 +104,7 @@ func (s *Scheduler) reserve(index int, q *queue, now time.Time) *group {
 	q.readyAt, q.reason = time.Time{}, ""
 	s.cursor = (index + 1) % len(s.cfg.Keys)
 	s.active++
+	s.activeItems[batch.key] += size
 	return batch
 }
 

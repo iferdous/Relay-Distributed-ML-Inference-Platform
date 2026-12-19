@@ -57,6 +57,12 @@ type Dispatch struct {
 	BudgetLimited               bool
 }
 
+// ModelLoad counts mutually exclusive queue and dispatch reservations.
+type ModelLoad struct {
+	Queued, Active int
+	Oldest         time.Duration
+}
+
 type Snapshot struct {
 	QueuedItems, QueuedBytes, ActiveBatches, ActiveKeys int
 }
@@ -98,12 +104,13 @@ type Scheduler struct {
 	done   chan struct{}
 	work   sync.WaitGroup
 
-	mu     sync.Mutex
-	queues map[int]*queue
-	cursor int
-	active int
-	items  int
-	bytes  int
+	mu          sync.Mutex
+	queues      map[int]*queue
+	cursor      int
+	active      int
+	activeItems map[Key]int
+	items       int
+	bytes       int
 }
 
 func New(cfg Config, run RunBatch, observe func(Dispatch)) (*Scheduler, error) {
@@ -131,7 +138,7 @@ func New(cfg Config, run RunBatch, observe func(Dispatch)) (*Scheduler, error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Scheduler{
 		cfg: cfg, run: run, observe: observe, indices: indices, ctx: ctx, cancel: cancel,
-		wake: make(chan struct{}, 1), done: make(chan struct{}), queues: make(map[int]*queue),
+		wake: make(chan struct{}, 1), done: make(chan struct{}), queues: make(map[int]*queue), activeItems: make(map[Key]int),
 	}
 	go s.loop()
 	return s, nil
@@ -148,6 +155,24 @@ func (s *Scheduler) Stats() Snapshot {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return Snapshot{s.items, s.bytes, s.active, len(s.queues)}
+}
+
+// Load takes an atomic snapshot of the queues and dispatches across models.
+func (s *Scheduler) Load(now time.Time) map[Key]ModelLoad {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	loads := make(map[Key]ModelLoad, len(s.queues)+len(s.activeItems))
+	for key, active := range s.activeItems {
+		loads[key] = ModelLoad{Active: active}
+	}
+	for index, queue := range s.queues {
+		key := s.cfg.Keys[index]
+		load := loads[key]
+		load.Queued = queue.items.Len()
+		load.Oldest = max(0, now.Sub(queue.items.Front().Value.(*pending).queuedAt))
+		loads[key] = load
+	}
+	return loads
 }
 
 // Submit admits one item and waits for its own outcome. onAdmit runs once,
@@ -313,6 +338,10 @@ func (s *Scheduler) execute(batch *group) {
 	defer func() {
 		s.mu.Lock()
 		s.active--
+		s.activeItems[batch.key] -= len(batch.requests)
+		if s.activeItems[batch.key] == 0 {
+			delete(s.activeItems, batch.key)
+		}
 		s.mu.Unlock()
 		s.signal()
 	}()
