@@ -1,6 +1,26 @@
 # Relay benchmark
 
-This benchmark becomes a performance baseline once the Go and Python prediction path exists. The Stage 1 profile, thresholds and fixture corpus define the pilot. Freeze them after the Stage 3 pilot before comparing optimizations.
+The Stage 3 control uses one Go gateway, one Python worker, a single worker slot, batch size one, and zero application retries. The frozen acceptance rule is at least 99% valid responses with client p95 at or below 250 ms, no dropped k6 iterations, and no observed golden-label mismatch. The gateway's server deadline is 400 ms.
+
+## Reproduce the full baseline
+
+Start the Compose stack and install k6 2.4.0. Run from the repository root:
+
+```sh
+python3 scripts/run_stage3_baseline.py
+```
+
+The runner executes two 60-second steady trials at 2, 6, 8, 15, and 30 requests per second. It traverses the rates in ascending then descending order. A separate three-second smoke warmup precedes each measured interval. The final 156-second trace includes a ramp, burst, saturation probe, and recovery. A golden fixture replaces one in every twelve requests and alternates between the pinned positive and negative labels.
+
+Raw k6 samples, gateway and worker Prometheus snapshots, per-trial logs, and the environment manifest are stored under `.relay/stage3-baseline/<run-id>/`. To regenerate the publishable CSV, JSON, and raw hashes:
+
+```sh
+python3 scripts/audit_stage3_baseline.py .relay/stage3-baseline/<run-id> benchmarks/stage3-arm64
+```
+
+If using non-default ports, set `RELAY_HTTP_PORT`, `RELAY_GATEWAY_METRICS_PORT`, and `RELAY_WORKER_METRICS_PORT` for Compose. Set `RELAY_BASE_URL`, `RELAY_GATEWAY_METRICS`, and `RELAY_WORKER_METRICS` to the corresponding URLs for the benchmark runner. The checked-in topology publishes only to loopback.
+
+## Inspect or run one workload
 
 ```sh
 # Inspect the workload without a live server.
@@ -13,7 +33,7 @@ RELAY_PROFILE=smoke RELAY_EXPECTED_VERSION=v1 k6 run benchmarks/k6/sentiment.js
 RELAY_STEADY_RPS=10 k6 run --out json=benchmarks/runs/baseline-10.json   benchmarks/k6/sentiment.js
 ```
 
-Create `benchmarks/runs/` before exporting raw results. Set `RELAY_PROFILE=trace` for the quiet, ramp, steady, burst, saturation probe and recovery phases in [workload.json](workload.json). A trace enforces zero dropped iterations and keeps failures visible for phase-by-phase analysis. Use separate steady runs to determine sustained SLO capacity. The initial gate is p95 round-trip latency of 250 ms and a 99% valid-response rate. The server deadline is 400 ms. The k6 transport timeout is longer so it can observe returned deadline errors.
+Create `benchmarks/runs/` before exporting raw results. Set `RELAY_PROFILE=trace` for the quiet, ramp, steady, burst, saturation probe and recovery phases in [workload.json](workload.json). A trace enforces zero dropped iterations and keeps failures visible for phase-by-phase analysis. Use separate steady runs to determine sustained SLO capacity. The frozen gate is p95 round-trip latency of 250 ms and a 99% valid-response rate. The server deadline is 400 ms. The k6 transport timeout is longer so it can observe returned deadline errors.
 
 `relay_issued` counts logical client calls. `relay_valid_prediction` checks response status and core fields. `relay_timely_predictions` counts valid responses within 250 ms. The client trend includes every issued outcome. An HTTP success enters the valid-response numerator only if its shape is consistent with the contract. The harness does not check statistical model accuracy. Report goodput as timely predictions divided by the measurement interval; retain generator drops, total valid outcomes and transport errors separately.
 
