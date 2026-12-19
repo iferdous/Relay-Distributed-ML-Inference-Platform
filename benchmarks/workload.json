@@ -1,7 +1,7 @@
 {
   "model": "sentiment",
   "thresholds": {
-    "status": "provisional_stage3_pilot",
+    "status": "frozen_stage3_baseline",
     "success_rate": 0.99,
     "p95_ms": 250,
     "request_deadline_ms": 400,
@@ -55,5 +55,16 @@
       "duration": "30s",
       "target": 10
     }
-  ]
+  ],
+  "baseline": {
+    "steady_rates_per_second": [
+      2,
+      6,
+      8,
+      15,
+      30
+    ],
+    "steady_trials_per_rate": 2,
+    "golden_every_n_requests": 12
+  }
 }
