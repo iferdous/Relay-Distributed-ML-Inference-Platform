@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/batcher"
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gateway"
 	relayv1 "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1"
 	"google.golang.org/grpc"
@@ -21,7 +22,7 @@ import (
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
 )
 
-const grpcMessageLimit = 32 * 1024
+const grpcMessageLimit = 576 * 1024
 
 func main() {
 	if err := run(); err != nil {
@@ -37,6 +38,11 @@ func run() error {
 	tokenPath := flag.String("api-token-file", "", "optional bearer token file for prediction requests")
 	deadline := flag.Duration("deadline", 400*time.Millisecond, "maximum prediction budget")
 	maxInFlight := flag.Int("max-in-flight", 8, "maximum admitted predictions without queueing")
+	batchSize := flag.Int("batch-size", 0, "maximum batch items, or zero for direct inference")
+	formation := flag.Duration("batch-formation", 8*time.Millisecond, "time to form a partial batch")
+	queueWait := flag.Duration("batch-queue-wait", 180*time.Millisecond, "maximum scheduler wait including capacity")
+	target := flag.Duration("batch-latency-target", 250*time.Millisecond, "soft per-item batching latency target")
+	estimate := flag.Duration("batch-item-estimate", 60*time.Millisecond, "estimated worker time per item")
 	checkURL := flag.String("check-url", "", "check an HTTP readiness URL and exit")
 	flag.Parse()
 	if *checkURL != "" {
@@ -68,11 +74,20 @@ func run() error {
 	defer connection.Close()
 
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
-	relay, err := gateway.New(gateway.Config{Deadline: *deadline, MaxInFlight: *maxInFlight, APIToken: token},
-		relayv1.NewInferenceClient(connection), healthpb.NewHealthClient(connection), logger)
+	cfg := gateway.Config{Deadline: *deadline, MaxInFlight: *maxInFlight, APIToken: token}
+	if *batchSize != 0 {
+		cfg.Batch = &batcher.Config{
+			MaxItems: *batchSize, Slots: 1, QueueItems: 64, PerKeyItems: 32,
+			QueueBytes: 512 * 1024, PerKeyBytes: 256 * 1024, Formation: *formation,
+			QueueWait: *queueWait, RPCLimit: *deadline, DeadlineReserve: 2 * time.Millisecond,
+			LatencyTarget: *target, ItemEstimate: *estimate,
+		}
+	}
+	relay, err := gateway.New(cfg, relayv1.NewInferenceClient(connection), healthpb.NewHealthClient(connection), logger)
 	if err != nil {
 		return err
 	}
+	defer relay.Close()
 
 	apiListener, err := net.Listen("tcp", *listen)
 	if err != nil {
