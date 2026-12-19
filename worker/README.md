@@ -41,3 +41,5 @@ The next stage puts the Go gateway and gRPC contract in front of the same infere
 The [ARM64 profile](../benchmarks/stage2-local-arm64.json) records a cold startup and 60 sequential predictions after five HTTP warmup requests. This run reached readiness **636 ms** after model loading started. Warm ONNX inference was **55.7 ms p50** and **93.2 ms p95**. Peak container memory increased from about **660 MiB** at readiness to **673 MiB** after the probes and measured traffic. With one request slot, an eight-request burst returned one prediction and seven explicit overload responses.
 
 These measurements cover the private worker endpoint on one machine. The Stage 3 benchmark will measure the full serving path.
+
+Stage 4 can enable up to 32 items per gRPC call with `--max-batch-size 32`. The direct HTTP smoke endpoint continues to accept one input. See the [Stage 4 scheduler guide](../batcher/README.md).
