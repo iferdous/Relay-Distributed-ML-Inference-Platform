@@ -78,9 +78,11 @@ def arm(path):
     raw = path / "metrics.json.gz"
     tested = summarize(raw, duration, THRESHOLDS)
     assert tested == {k: saved[k] for k in tested}
-    assert saved["validated_gateway_demand"] == tested["issued"]
+    missing = tested["issued"] - saved["validated_gateway_demand"]
+    assert 0 <= missing <= tested["status_counts"].get("0", 0) + tested["status_counts"].get("503", 0)
     times = [{**sample, "epoch": seconds(sample["time"])}
-             for sample in map(json.loads, (path / "timeline.jsonl").read_text().splitlines())]
+             for sample in map(json.loads, (path / "timeline.jsonl").read_text().splitlines())
+             if "desired" in sample and "ready" in sample]
     phases = records(raw)
     start = min(phases[saved["phases"][0]["phase"]]["issued"])
     offset = 0
@@ -112,7 +114,8 @@ def arm(path):
     end = start + duration
     lull = start + results["lull"]["start_s"]
     returned = next((row["epoch"] for row in times if row["epoch"] >= lull and row.get("ready")==row.get("desired")==1),None)
-    return {**tested,"phases":results,"maximum_desired":max(r.get("desired",0) for r in times),
+    return {**tested,"validated_gateway_demand":saved["validated_gateway_demand"],"unobserved_at_gateway":missing,
+            "max_sample_gap_s":round(max(b["epoch"]-a["epoch"] for a,b in zip(times,times[1:])),2),"phases":results,"maximum_desired":max(r.get("desired",0) for r in times),
             "maximum_ready":max(r.get("ready",0) for r in times),
             "first_desired_above_one_s":round(first_up-start,2) if first_up else None,
             "first_ready_above_one_s":round(first_ready-start,2) if first_ready else None,

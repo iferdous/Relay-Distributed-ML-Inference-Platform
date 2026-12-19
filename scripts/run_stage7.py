@@ -150,26 +150,40 @@ def demand_count(directory, suffix):
 def run_trace(directory, env, metrics, phases):
     directory.mkdir()
     raw = directory / "metrics.json.gz"
-    duration = sum(phase["seconds"] for phase in phases)
     with (directory / "timeline.jsonl").open("w") as stream, (directory / "k6.log").open("w") as log:
         metrics_snapshot(directory, "before", metrics)
-        baseline = demand_count(directory, "before")
         stream.write(json.dumps(sample()) + "\n")
-        started = datetime.now(UTC)
+        started = datetime.now(UTC).isoformat()
+        write_json(directory / "profile.json", {"phases": phases, "started_utc": started})
         with subprocess.Popen(["k6", "run", "--quiet", "--out", f"json={raw}", TRACE],
                               env={**env, "RELAY_STAGE7_PHASES": json.dumps(phases)}, stdout=log, stderr=subprocess.STDOUT) as load:
             while load.poll() is None:
                 time.sleep(1.8)
-                stream.write(json.dumps(sample()) + "\n")
+                try:
+                    observation = sample()
+                except OSError as error:
+                    observation = {"time": datetime.now(UTC).isoformat(), "sample_error": type(error).__name__}
+                stream.write(json.dumps(observation) + "\n")
+                stream.flush()
         if load.returncode not in (0, 99):
             raise RuntimeError(f"k6 failed; inspect {directory / 'k6.log'}")
     metrics_snapshot(directory, "after", metrics)
-    result = summarize(raw, duration, THRESHOLDS)
+    finalize_trace(directory, phases, started)
+
+
+def finalize_trace(directory, phases, started):
+    duration = sum(phase["seconds"] for phase in phases)
+    result = summarize(directory / "metrics.json.gz", duration, THRESHOLDS)
     assert result["dropped_iterations"] == result["golden_mismatches"] == 0, result
-    counted = demand_count(directory, "after") - baseline
-    assert counted == result["issued"], (counted, result)
-    write_json(directory / "summary.json", {**result,"started_utc":started.isoformat(),"phases":phases,
-                                              "validated_gateway_demand":counted})
+    counted = demand_count(directory, "after") - demand_count(directory, "before")
+    # A client transport failure has no HTTP response, so it can occur on
+    # either side of gateway validation. A pre-route 503 can also precede
+    # version-specific admission. Preserve both as client-visible failures.
+    uncertain = result["status_counts"].get("0", 0) + result["status_counts"].get("503", 0)
+    assert 0 <= result["issued"] - counted <= uncertain, (counted, result)
+    write_json(directory / "summary.json", {**result,"started_utc":started,"phases":phases,
+                                              "validated_gateway_demand":counted,
+                                              "unobserved_at_gateway":result["issued"]-counted})
     print(f"{directory.name}: {result['issued']} offered, {result['valid']} valid, p95 {result['p95_ms']}ms", flush=True)
 
 
@@ -190,7 +204,8 @@ def compare(out, env, metrics, manifest, phases, arms):
             write_json(out / arm / "registry-status.json", operator("status", "--model", "sentiment"))
             timeline = [json.loads(line) for line in (out / arm / "timeline.jsonl").read_text().splitlines()]
             assert max(s.get("ready", 0) for s in timeline) > 1, "scale-up must produce warm replicas"
-            assert timeline[-1].get("ready") == timeline[-1].get("desired") == 1, "lull must return to the warm floor"
+            last = next(s for s in reversed(timeline) if "ready" in s and "desired" in s)
+            assert last.get("ready") == last.get("desired") == 1, "lull must return to the warm floor"
 
 
 def main():
