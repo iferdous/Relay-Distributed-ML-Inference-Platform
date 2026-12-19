@@ -19,14 +19,14 @@ var migration string
 
 type Registry struct{ DB *pgxpool.Pool }
 
-type Version struct {
+type RegisteredVersion struct {
 	Model   string `json:"model"`
 	Version string `json:"version"`
 	Digest  string `json:"digest"`
 }
 
 type Intent struct {
-	Version
+	RegisteredVersion
 	Generation int64  `json:"generation"`
 	Replicas   int    `json:"replicas"`
 	Retired    bool   `json:"retired"`
@@ -71,23 +71,23 @@ func (r *Registry) Migrate(ctx context.Context) error {
 	})
 }
 
-func (r *Registry) Register(ctx context.Context, store ArtifactStore, model, version string, source io.Reader) (Version, error) {
+func (r *Registry) Register(ctx context.Context, store ArtifactStore, model, version string, source io.Reader) (RegisteredVersion, error) {
 	if !(cluster.Route{Model: model, Version: version, Schema: 1, Width: 128}).Valid() {
-		return Version{}, errors.New("unsupported model or release version")
+		return RegisteredVersion{}, errors.New("unsupported model or release version")
 	}
 	file, digest, size, err := spool(source, "")
 	if err != nil {
-		return Version{}, err
+		return RegisteredVersion{}, err
 	}
 	defer removeSpool(file)
 	manifest, raw, err := inspect(file, "")
 	if err != nil {
-		return Version{}, err
+		return RegisteredVersion{}, err
 	}
 	if manifest.Model != model {
-		return Version{}, errors.New("model and bundle adapter differ")
+		return RegisteredVersion{}, errors.New("model and bundle adapter differ")
 	}
-	out := Version{Model: model, Version: version, Digest: digest}
+	out := RegisteredVersion{Model: model, Version: version, Digest: digest}
 	// Return before uploading conflicting bytes for a known version. The
 	// transaction repeats the check to cover concurrent registrars.
 	var prior string
@@ -95,14 +95,14 @@ func (r *Registry) Register(ctx context.Context, store ArtifactStore, model, ver
 	switch {
 	case err == nil:
 		if prior != digest {
-			return Version{}, errors.New("immutable model version already has different bytes")
+			return RegisteredVersion{}, errors.New("immutable model version already has different bytes")
 		}
 		return out, nil
 	case !errors.Is(err, pgx.ErrNoRows):
-		return Version{}, err
+		return RegisteredVersion{}, err
 	}
 	if err = store.Put(ctx, digest, file, size); err != nil {
-		return Version{}, err
+		return RegisteredVersion{}, err
 	}
 	err = pgx.BeginFunc(ctx, r.DB, func(tx pgx.Tx) error {
 		if _, err := tx.Exec(ctx, "INSERT INTO models(name,adapter) VALUES($1,$1) ON CONFLICT DO NOTHING", model); err != nil {
