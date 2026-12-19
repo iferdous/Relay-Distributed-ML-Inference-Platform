@@ -42,11 +42,17 @@ Use separate service accounts for the gateway, controller and worker. Give the g
 | Safe retirement | A stable, canary or retained rollback version is protected. An idle retired version drains and its artifact remains until retention allows cleanup. |
 | Restore rehearsal | Recover metadata into a disposable database, reconnect verified artifacts, and reconcile to the expected version state. |
 
-## Verify before advancing
+## Implementation and verification
 
-- [ ] The sentiment endpoint and a second model with a distinct output schema run concurrently from the same registry.
-- [ ] Fresh-cluster deployment, idempotent replay, a failed artifact, and controller recovery are documented and tested.
-- [ ] Readiness matches actual warm serving capacity. The serving API remains available for reachable, already deployed models during the bounded control-plane test.
-- [ ] The operator can inspect current routing, failed conditions, and replica state from the CLI and telemetry.
+The [kind runbook](../../deploy/stage6/README.md) covers the actual relayctl commands, SeaweedFS storage, PostgreSQL migrations and Kubernetes identities. The [Stage 6 evidence](../../benchmarks/stage6-kind/README.md) records a clean kind install, the sentiment and 384-dimensional embedding contracts, idempotent replay, rejection of an invalid bundle, and a database restore that reconciled the two stable versions.
+
+Two gateways discovered both replacement sentiment pods without a static address list. All 120 sampled rollout predictions succeeded. PostgreSQL unavailability blocked deployment changes while both gateways served both deployed models. Loss of discovery access kept the cached routes briefly, then both gateways stopped serving after about 20 seconds and recovered after access returned.
+
+## Verified before advancing
+
+- [x] The sentiment endpoint and a second model with a distinct output schema run concurrently from the same registry.
+- [x] Fresh-cluster deployment, idempotent replay, a failed artifact, and controller recovery are documented and tested.
+- [x] Readiness matches actual warm serving capacity. The serving API remains available for reachable, already deployed models during the bounded control-plane test.
+- [x] The operator can inspect current routing, failed conditions, and replica state from the CLI and telemetry.
 
 **Keep.** Migrations, artifact manifest format, deployment and restore runbook, kind configuration, and demonstration output for two model families. Stage 7 changes the scaling policy within this topology.

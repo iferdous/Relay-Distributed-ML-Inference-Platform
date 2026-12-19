@@ -79,3 +79,7 @@ See the [final benchmark stage](../docs/stages/10-benchmarks-cost-and-showcase.m
 ## Stage 5 replica routing
 
 The [routing guide](../routing/README.md) gives the Compose, k6 and failure drill commands. Keep the host and container limits fixed across both routing policies. The two-replica results and the earlier single-worker results are separate measurements.
+
+## Stage 6 Kubernetes verification
+
+The [kind evidence](stage6-kind/README.md) records the real dual-model deployment, EndpointSlice rollout, persistence, and outage drills.
