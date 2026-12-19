@@ -20,6 +20,10 @@ spec:
           image: relay-registry:stage6
           imagePullPolicy: IfNotPresent
           args: [controller]
+          readinessProbe:
+            exec: {command: ["/relayctl", "routes", "--timeout=2s"]}
+            periodSeconds: 2
+            timeoutSeconds: 3
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001

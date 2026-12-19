@@ -114,6 +114,14 @@ def exercise(out, addresses):
     kube("rollout", "status", "deployment/relay-gateway", "--timeout=120s")
     report["stable_routes"] = operator("routes")
     assert {(r["model"], r["version"]) for r in report["stable_routes"]} == {("sentiment", "v1"), ("embedding", "v1")}
+    # Kubernetes Deployment readiness allows either model to keep serving.
+    # Verify both route revisions reached both gateways before the contract test.
+    for address in addresses:
+        for model in registrations:
+            eventually(
+                lambda: request(f"{address}/v1/models/{model}/predict", {"text":"Warm route verification."})[0] == 200,
+                f"{model} never became reachable at {address}",
+            )
     report["predictions"] = []
     for address in addresses:
         assert request(address + "/readyz")[0] == 200
