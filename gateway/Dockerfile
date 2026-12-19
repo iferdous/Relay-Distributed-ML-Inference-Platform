@@ -4,6 +4,7 @@ ENV CGO_ENABLED=0 GOTOOLCHAIN=local
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
+COPY batcher/ batcher/
 COPY cmd/ cmd/
 COPY gateway/ gateway/
 COPY gen/ gen/

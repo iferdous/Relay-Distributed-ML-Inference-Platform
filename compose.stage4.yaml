@@ -1,0 +1,30 @@
+name: relay-stage4
+
+services:
+  worker:
+    image: relay-worker:stage4
+    command: ["--bundle", "/model", "--host", "0.0.0.0", "--threads", "2", "--concurrency", "1", "--max-batch-size", "32"]
+
+  gateway:
+    image: relay-gateway:stage4
+    command:
+      - "--listen"
+      - "0.0.0.0:8080"
+      - "--metrics-listen"
+      - "0.0.0.0:9090"
+      - "--worker"
+      - "worker:50051"
+      - "--deadline"
+      - "400ms"
+      - "--max-in-flight"
+      - "8"
+      - "--batch-size"
+      - "${RELAY_BATCH_SIZE:-4}"
+      - "--batch-formation"
+      - "${RELAY_BATCH_FORMATION:-8ms}"
+      - "--batch-queue-wait"
+      - "${RELAY_BATCH_QUEUE_WAIT:-180ms}"
+      - "--batch-latency-target"
+      - "${RELAY_BATCH_LATENCY_TARGET:-250ms}"
+      - "--batch-item-estimate"
+      - "${RELAY_BATCH_ITEM_ESTIMATE:-60ms}"
