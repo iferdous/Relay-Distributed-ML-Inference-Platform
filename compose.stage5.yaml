@@ -1,0 +1,84 @@
+name: relay-stage5
+
+x-worker: &worker
+  build:
+    context: .
+    dockerfile: worker/Dockerfile
+  image: relay-worker:stage5
+  entrypoint: ["python", "-m", "worker.grpc_service"]
+  command: ["--bundle", "/model", "--host", "0.0.0.0", "--threads", "2", "--concurrency", "2", "--max-batch-size", "32", "--drain-notice-ms", "350"]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  cpus: 2.0
+  mem_limit: 1536m
+  pids_limit: 128
+  stop_grace_period: 10s
+  volumes:
+    - &model
+      type: bind
+      source: ${RELAY_MODEL_DIR:-./.relay/models/sentiment-v1}
+      target: /model
+      read_only: true
+      bind:
+        create_host_path: false
+  healthcheck:
+    test: ["CMD", "python", "-m", "worker.grpc_health", "127.0.0.1:50051"]
+    start_period: 20s
+    interval: 2s
+    timeout: 1s
+    retries: 5
+
+services:
+  worker-a:
+    <<: *worker
+    ports:
+      - "127.0.0.1:${RELAY_WORKER_A_METRICS_PORT:-19091}:9091"
+
+  worker-b:
+    <<: *worker
+    entrypoint: ["python", "/lab/stage5_slow_worker.py"]
+    environment:
+      PYTHONPATH: /app
+      RELAY_SLOW_MS: "${RELAY_SLOW_MS:-0}"
+    ports:
+      - "127.0.0.1:${RELAY_WORKER_B_METRICS_PORT:-19092}:9091"
+    volumes:
+      - *model
+      - type: bind
+        source: ./scripts/stage5_slow_worker.py
+        target: /lab/stage5_slow_worker.py
+        read_only: true
+        bind:
+          create_host_path: false
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    image: relay-gateway:stage5
+    command:
+      - "--listen=0.0.0.0:8080"
+      - "--metrics-listen=0.0.0.0:9090"
+      - "--workers=worker-a=worker-a:50051,worker-b=worker-b:50051"
+      - "--routing-policy=${RELAY_ROUTING_POLICY:-least-outstanding}"
+      - "--routing-log-attempts=${RELAY_ROUTING_LOG_ATTEMPTS:-false}"
+      - "--deadline=400ms"
+      - "--batch-slots=4"
+      - "--batch-size=${RELAY_BATCH_SIZE:-4}"
+      - "--batch-formation=8ms"
+      - "--batch-queue-wait=180ms"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.5
+    mem_limit: 128m
+    pids_limit: 64
+    ports:
+      - "127.0.0.1:${RELAY_HTTP_PORT:-18080}:8080"
+      - "127.0.0.1:${RELAY_GATEWAY_METRICS_PORT:-19090}:9090"
+    healthcheck:
+      test: ["CMD", "/relay-gateway", "--check-url", "http://127.0.0.1:8080/readyz"]
+      interval: 2s
+      timeout: 1s
+      retries: 10
