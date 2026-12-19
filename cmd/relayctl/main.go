@@ -51,6 +51,10 @@ func run(ctx context.Context, args []string) error {
 	if flags.NArg() != 0 || *timeout <= 0 {
 		return errors.New("invalid arguments or timeout")
 	}
+	if command == "hold" {
+		<-ctx.Done()
+		return nil
+	}
 	if command != "controller" {
 		var cancel context.CancelFunc
 		ctx, cancel = context.WithTimeout(ctx, *timeout)

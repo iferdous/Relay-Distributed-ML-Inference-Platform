@@ -1,0 +1,128 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relay-registry
+  namespace: relay-stage6
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {relay.dev/role: registry}
+  template:
+    metadata:
+      labels: {relay.dev/role: registry}
+    spec:
+      serviceAccountName: relay-registry
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: controller
+          image: relay-registry:stage6
+          imagePullPolicy: IfNotPresent
+          args: [controller]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          envFrom: [{secretRef: {name: relay-registry-db}}]
+          env:
+            - name: RELAY_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - {name: RELAY_WORKER_IMAGE, value: "relay-worker:stage6"}
+            - {name: RELAY_TOOLS_IMAGE, value: "relay-registry:stage6"}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relay-operator
+  namespace: relay-stage6
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {relay.dev/role: operator}
+  template:
+    metadata:
+      labels: {relay.dev/role: operator}
+    spec:
+      serviceAccountName: relay-operator
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      volumes:
+        - name: upload
+          emptyDir: {sizeLimit: 450Mi}
+      containers:
+        - name: operator
+          image: relay-registry:stage6
+          imagePullPolicy: IfNotPresent
+          args: [hold]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          envFrom: [{secretRef: {name: relay-registry-db}}, {secretRef: {name: relay-artifact-writer}}]
+          volumeMounts: [{name: upload, mountPath: /tmp}]
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: "1", memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: relay-gateway
+  namespace: relay-stage6
+spec:
+  selector: {relay.dev/role: gateway}
+  ports: [{name: http, port: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: relay-gateway
+  namespace: relay-stage6
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {relay.dev/role: gateway}
+  strategy:
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  template:
+    metadata:
+      labels: {relay.dev/role: gateway}
+    spec:
+      serviceAccountName: relay-gateway
+      terminationGracePeriodSeconds: 10
+      securityContext:
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: gateway
+          image: relay-gateway:stage6
+          imagePullPolicy: IfNotPresent
+          args:
+            - --listen=0.0.0.0:8080
+            - --metrics-listen=0.0.0.0:9090
+            - --kubernetes-namespace=relay-stage6
+            - --batch-size=4
+            - --batch-slots=4
+            - --routing-log-attempts=true
+          ports: [{name: http, containerPort: 8080}, {name: metrics, containerPort: 9090}]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          startupProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 2, failureThreshold: 30}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 2}
+          readinessProbe: {httpGet: {path: /readyz, port: http}, periodSeconds: 1}
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
