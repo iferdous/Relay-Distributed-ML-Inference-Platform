@@ -11,7 +11,7 @@ var latencyBuckets = []float64{.001, .003, .005, .01, .025, .05, .075, .1, .15, 
 type metrics struct {
 	registry *prometheus.Registry
 	requests *prometheus.CounterVec
-	demand   prometheus.Counter
+	demand   *prometheus.CounterVec
 	admitted prometheus.Counter
 	inflight prometheus.Gauge
 	httpTime prometheus.Histogram
@@ -25,10 +25,9 @@ func newMetrics() *metrics {
 		requests: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Name: "relay_gateway_requests_total", Help: "Terminal prediction outcomes.",
 		}, []string{"status", "outcome"}),
-		demand: prometheus.NewCounter(prometheus.CounterOpts{
+		demand: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Name: "relay_valid_prediction_requests_total", Help: "Validated prediction demand before admission.",
-			ConstLabels: prometheus.Labels{"model": "sentiment", "version": "v1"},
-		}),
+		}, []string{"model", "version"}),
 		admitted: prometheus.NewCounter(prometheus.CounterOpts{
 			Name: "relay_gateway_admitted_total", Help: "Prediction calls admitted to the worker path.",
 		}),
@@ -45,6 +44,7 @@ func newMetrics() *metrics {
 			Name: "relay_worker_phase_duration_seconds", Help: "Verified worker phase durations observed by the gateway.", Buckets: latencyBuckets,
 		}, []string{"phase"}),
 	}
+	m.demand.WithLabelValues(modelName, modelVersion)
 	m.registry.MustRegister(m.requests, m.demand, m.admitted, m.inflight, m.httpTime, m.rpcTime, m.worker)
 	return m
 }

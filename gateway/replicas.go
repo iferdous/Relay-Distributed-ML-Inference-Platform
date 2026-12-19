@@ -150,7 +150,11 @@ func (g *Gateway) attempt(ctx context.Context, key batcher.Key, items []batcher.
 	start := time.Now()
 	results, err = g.issue(ctx, key, items, route.Client)
 	code := status.Code(err).String()
-	g.routing.observe(route.Name, number, code, len(items), time.Since(start))
+	label := route.Name
+	if g.cfg.Catalog != nil {
+		label = key.Model
+	}
+	g.routing.observe(label, number, code, len(items), time.Since(start))
 	if g.cfg.LogAttempts {
 		ids := make([]string, 0, len(items))
 		for _, item := range items {

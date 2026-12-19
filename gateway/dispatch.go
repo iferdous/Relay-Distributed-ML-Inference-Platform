@@ -23,15 +23,15 @@ func (g *Gateway) recordAdmission() {
 	g.metrics.inflight.Inc()
 }
 
-func (g *Gateway) infer(ctx context.Context, item batcher.Item) batcher.Result {
-	if g.cfg.Replicas != nil && !g.cfg.Replicas.Ready(sentimentKey) {
+func (g *Gateway) infer(ctx context.Context, key batcher.Key, item batcher.Item) batcher.Result {
+	if g.cfg.Replicas != nil && !g.cfg.Replicas.Ready(key) {
 		g.routing.refusals.WithLabelValues("no_ready_replica").Inc()
 		return batcher.Result{Err: status.Error(codes.Unavailable, "no ready compatible replica")}
 	}
 	item.Context = ctx
 	if g.scheduler != nil {
 		admitted := false
-		result := g.scheduler.Submit(ctx, sentimentKey, item, func() {
+		result := g.scheduler.Submit(ctx, key, item, func() {
 			admitted = true
 			g.recordAdmission()
 		})
@@ -51,7 +51,7 @@ func (g *Gateway) infer(ctx context.Context, item batcher.Item) batcher.Result {
 	default:
 		return batcher.Result{Err: batcher.ErrQueueFull}
 	}
-	results, err := g.dispatch(ctx, sentimentKey, []batcher.Item{item})
+	results, err := g.dispatch(ctx, key, []batcher.Item{item})
 	if err != nil {
 		return batcher.Result{Err: err}
 	}
@@ -71,9 +71,14 @@ func (g *Gateway) issue(ctx context.Context, key batcher.Key, items []batcher.It
 		Items: make([]*relayv1.PredictItem, 0, len(items)),
 	}
 	for _, item := range items {
-		message.Items = append(message.Items, &relayv1.PredictItem{
-			RequestId: item.ID, Input: &relayv1.PredictItem_Sentiment{Sentiment: &relayv1.SentimentInput{Text: item.Text}},
-		})
+		input := &relayv1.PredictItem{RequestId: item.ID}
+		text := &relayv1.SentimentInput{Text: item.Text}
+		if key.Model == "embedding" {
+			input.Input = &relayv1.PredictItem_Embedding{Embedding: text}
+		} else {
+			input.Input = &relayv1.PredictItem_Sentiment{Sentiment: text}
+		}
+		message.Items = append(message.Items, input)
 	}
 	start := time.Now()
 	reply, err := client.PredictBatch(ctx, message)
@@ -89,6 +94,18 @@ func (g *Gateway) issue(ctx context.Context, key batcher.Key, items []batcher.It
 	for _, response := range reply.GetResults() {
 		if response.GetFailure().GetCode() == relayv1.ItemFailure_INVALID_INPUT {
 			results = append(results, batcher.Result{ID: response.GetRequestId(), Err: errItemInput})
+			continue
+		}
+		if key.Model == "embedding" {
+			values := response.GetEmbedding().GetValues()
+			norm := 0.0
+			for _, value := range values {
+				norm += float64(value) * float64(value)
+			}
+			if len(values) != 384 || math.IsNaN(norm) || math.Abs(norm-1) > 1e-4 {
+				return nil, batcher.ErrProtocol
+			}
+			results = append(results, batcher.Result{ID: response.GetRequestId(), Embedding: values})
 			continue
 		}
 		prediction := response.GetSentiment()

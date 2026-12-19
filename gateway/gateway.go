@@ -18,6 +18,7 @@ import (
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/batcher"
 	relayv1 "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1"
 	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/routing"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"google.golang.org/grpc/codes"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"
@@ -31,6 +32,12 @@ const (
 	clientCanceled = 499
 )
 
+// Catalog resolves a stable serving contract once at HTTP ingress.
+type Catalog interface {
+	Resolve(model string) (batcher.Key, bool)
+	Keys() []batcher.Key
+}
+
 type Config struct {
 	Deadline    time.Duration
 	MaxInFlight int
@@ -38,6 +45,7 @@ type Config struct {
 	Batch       *batcher.Config
 	Replicas    *routing.Pool
 	LogAttempts bool
+	Catalog     Catalog
 }
 
 type Gateway struct {
@@ -65,7 +73,11 @@ func New(cfg Config, client predictionClient, health healthpb.HealthClient, logg
 	}
 	if cfg.Batch != nil {
 		settings := *cfg.Batch
-		settings.Keys = []batcher.Key{sentimentKey}
+		if cfg.Catalog != nil {
+			settings.Keys, settings.DynamicKeys = nil, true
+		} else {
+			settings.Keys = []batcher.Key{sentimentKey}
+		}
 		observed := newBatchMetrics(g.metrics.registry)
 		scheduler, err := batcher.New(settings, g.dispatch, observed.observe)
 		if err != nil {
@@ -94,6 +106,11 @@ func (g *Gateway) Handler() http.Handler {
 	return mux
 }
 
+// RegisterCollector exposes cluster discovery telemetry on the private metrics listener.
+func (g *Gateway) RegisterCollector(collector prometheus.Collector) {
+	g.metrics.registry.MustRegister(collector)
+}
+
 // MetricsHandler is served on a separate listener so only the prediction
 // service and its health checks are reachable through the public port.
 func (g *Gateway) MetricsHandler() http.Handler {
@@ -104,11 +121,17 @@ func (g *Gateway) MetricsHandler() http.Handler {
 
 func (g *Gateway) ready(w http.ResponseWriter, r *http.Request) {
 	if g.cfg.Replicas != nil {
-		if g.cfg.Replicas.Ready(sentimentKey) {
-			writeJSON(w, http.StatusOK, map[string]string{"status": "ready"})
-		} else {
-			writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "unavailable"})
+		keys := []batcher.Key{sentimentKey}
+		if g.cfg.Catalog != nil {
+			keys = g.cfg.Catalog.Keys()
 		}
+		for _, key := range keys {
+			if g.cfg.Replicas.Ready(key) {
+				writeJSON(w, http.StatusOK, map[string]string{"status": "ready"})
+				return
+			}
+		}
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "unavailable"})
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 200*time.Millisecond)
@@ -164,9 +187,19 @@ func (g *Gateway) predict(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	if r.PathValue("model") != modelName {
+	model := r.PathValue("model")
+	if model != modelName && (g.cfg.Catalog == nil || model != "embedding") {
 		fail(failure{404, "model_not_found", "Model not found."})
 		return
+	}
+	key := sentimentKey
+	if g.cfg.Catalog != nil {
+		var ok bool
+		key, ok = g.cfg.Catalog.Resolve(model)
+		if !ok {
+			fail(unavailable)
+			return
+		}
 	}
 	budget, err := requestBudget(r.Header.Values("X-Relay-Timeout-Ms"), g.cfg.Deadline)
 	if err != nil {
@@ -193,20 +226,23 @@ func (g *Gateway) predict(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	g.metrics.demand.Inc()
+	g.metrics.demand.WithLabelValues(key.Model, key.Version).Inc()
 	if ctx.Err() != nil {
 		fail(expired)
 		return
 	}
-	result := g.infer(ctx, batcher.Item{ID: id, Text: text})
+	result := g.infer(ctx, key, batcher.Item{ID: id, Text: text})
 	if result.Err != nil || ctx.Err() != nil {
 		fail(rpcFailure(ctx, result.Err))
 		return
 	}
 	finish(http.StatusOK, "success")
+	prediction := map[string]any{"label": result.Label, "confidence": result.Confidence}
+	if key.Model == "embedding" {
+		prediction = map[string]any{"embedding": result.Embedding, "dimensions": len(result.Embedding)}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"request_id": id, "model": modelName, "version": modelVersion,
-		"prediction": map[string]any{"label": result.Label, "confidence": result.Confidence},
+		"request_id": id, "model": key.Model, "version": key.Version, "prediction": prediction,
 	})
 }
 
