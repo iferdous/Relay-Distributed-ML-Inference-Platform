@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import grpc
 from grpc_health.v1 import health, health_pb2, health_pb2_grpc
-from prometheus_client import CollectorRegistry, Gauge, Histogram, start_http_server
+from prometheus_client import CollectorRegistry, Gauge, Histogram, ProcessCollector, start_http_server
 
 from relay.v1 import inference_pb2 as pb
 from relay.v1 import inference_pb2_grpc as rpc
@@ -152,6 +152,7 @@ def main(model_factory=SentimentModel) -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     worker = Worker(args.concurrency)
     registry = CollectorRegistry()
+    ProcessCollector(registry=registry)
     Gauge("relay_worker_active", "Admitted inference calls still executing.", registry=registry).set_function(
         lambda: worker.status()["active"]
     )
