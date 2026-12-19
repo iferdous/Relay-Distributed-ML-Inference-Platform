@@ -1,4 +1,4 @@
-// Package gateway serves the unbatched Relay inference endpoint.
+// Package gateway serves the Relay inference endpoint.
 package gateway
 
 import (
@@ -15,6 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/iferdous/Relay-Distributed-ML-Inference-Platform/batcher"
 	relayv1 "github.com/iferdous/Relay-Distributed-ML-Inference-Platform/gen/relay/v1"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"google.golang.org/grpc/codes"
@@ -33,24 +34,45 @@ type Config struct {
 	Deadline    time.Duration
 	MaxInFlight int
 	APIToken    string
+	Batch       *batcher.Config
 }
 
 type Gateway struct {
-	cfg     Config
-	client  relayv1.InferenceClient
-	health  healthpb.HealthClient
-	slots   chan struct{}
-	metrics *metrics
-	logger  *slog.Logger
-	events  atomic.Uint64
+	cfg       Config
+	client    relayv1.InferenceClient
+	health    healthpb.HealthClient
+	slots     chan struct{}
+	metrics   *metrics
+	logger    *slog.Logger
+	events    atomic.Uint64
+	scheduler *batcher.Scheduler
 }
 
 func New(cfg Config, client relayv1.InferenceClient, health healthpb.HealthClient, logger *slog.Logger) (*Gateway, error) {
 	if cfg.Deadline <= 0 || cfg.MaxInFlight <= 0 {
 		return nil, errors.New("deadline and admission capacity must be positive")
 	}
-	return &Gateway{cfg: cfg, client: client, health: health, slots: make(chan struct{}, cfg.MaxInFlight),
-		metrics: newMetrics(), logger: logger}, nil
+	g := &Gateway{cfg: cfg, client: client, health: health, slots: make(chan struct{}, cfg.MaxInFlight),
+		metrics: newMetrics(), logger: logger}
+	if cfg.Batch != nil {
+		settings := *cfg.Batch
+		settings.Keys = []batcher.Key{sentimentKey}
+		observed := newBatchMetrics(g.metrics.registry)
+		scheduler, err := batcher.New(settings, g.dispatch, observed.observe)
+		if err != nil {
+			return nil, err
+		}
+		g.scheduler = scheduler
+		registerBatchGauges(g.metrics.registry, scheduler)
+	}
+	return g, nil
+}
+
+// Close releases the optional batch scheduler and any pending requests.
+func (g *Gateway) Close() {
+	if g.scheduler != nil {
+		g.scheduler.Close()
+	}
 }
 
 func (g *Gateway) Handler() http.Handler {
@@ -159,47 +181,28 @@ func (g *Gateway) predict(w http.ResponseWriter, r *http.Request) {
 		fail(expired)
 		return
 	}
-	select {
-	case g.slots <- struct{}{}:
-		g.metrics.admitted.Inc()
-		g.metrics.inflight.Inc()
-		defer func() {
-			g.metrics.inflight.Dec()
-			<-g.slots
-		}()
-	default:
-		fail(overloaded)
+	result := g.infer(ctx, batcher.Item{ID: id, Text: text})
+	if result.Err != nil || ctx.Err() != nil {
+		fail(rpcFailure(ctx, result.Err))
 		return
 	}
-
-	rpcStarted := time.Now()
-	reply, err := g.client.PredictBatch(ctx, &relayv1.PredictBatchRequest{
-		Model: modelName, Version: modelVersion, SchemaRevision: schemaRevision,
-		Items: []*relayv1.PredictItem{{RequestId: id, Input: &relayv1.PredictItem_Sentiment{
-			Sentiment: &relayv1.SentimentInput{Text: text},
-		}}},
-	})
-	g.metrics.rpcTime.Observe(time.Since(rpcStarted).Seconds())
-	if err != nil || ctx.Err() != nil {
-		fail(rpcFailure(ctx, err))
-		return
-	}
-	prediction, problem := verifiedPrediction(reply, id)
-	if problem != nil {
-		fail(*problem)
-		return
-	}
-	g.observeWorker(reply.GetTiming())
 	finish(http.StatusOK, "success")
 	writeJSON(w, http.StatusOK, map[string]any{
 		"request_id": id, "model": modelName, "version": modelVersion,
-		"prediction": map[string]any{"label": prediction.GetLabel(), "confidence": prediction.GetConfidence()},
+		"prediction": map[string]any{"label": result.Label, "confidence": result.Confidence},
 	})
 }
 
 func rpcFailure(ctx context.Context, err error) failure {
-	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
+	switch {
+	case errors.Is(ctx.Err(), context.DeadlineExceeded), errors.Is(err, context.DeadlineExceeded):
 		return expired
+	case errors.Is(err, batcher.ErrQueueFull), errors.Is(err, batcher.ErrQueueWait):
+		return overloaded
+	case errors.Is(err, batcher.ErrClosed), errors.Is(err, context.Canceled):
+		return unavailable
+	case errors.Is(err, errItemInput):
+		return invalid
 	}
 	switch status.Code(err) {
 	case codes.ResourceExhausted:
@@ -211,24 +214,6 @@ func rpcFailure(ctx context.Context, err error) failure {
 	default:
 		return internal
 	}
-}
-
-func verifiedPrediction(reply *relayv1.PredictBatchResponse, requestID string) (*relayv1.SentimentPrediction, *failure) {
-	if reply.GetModel() != modelName || reply.GetVersion() != modelVersion ||
-		reply.GetSchemaRevision() != schemaRevision || len(reply.GetResults()) != 1 ||
-		reply.GetResults()[0].GetRequestId() != requestID {
-		return nil, &internal
-	}
-	item := reply.GetResults()[0]
-	if item.GetFailure().GetCode() == relayv1.ItemFailure_INVALID_INPUT {
-		return nil, &invalid
-	}
-	p := item.GetSentiment()
-	if p == nil || (p.GetLabel() != "positive" && p.GetLabel() != "negative") ||
-		p.GetConfidence() < 0 || p.GetConfidence() > 1 || math.IsNaN(p.GetConfidence()) {
-		return nil, &internal
-	}
-	return p, nil
 }
 
 func (g *Gateway) observeWorker(t *relayv1.Timings) {
