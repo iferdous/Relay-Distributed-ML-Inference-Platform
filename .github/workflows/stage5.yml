@@ -1,0 +1,70 @@
+name: Stage 5 replica recovery
+
+on:
+  push:
+    paths: &stage5
+      - .github/workflows/stage5.yml
+      - .dockerignore
+      - batcher/**
+      - cmd/**
+      - gateway/**
+      - gen/**
+      - proto/**
+      - relay/**
+      - routing/**
+      - worker/**
+      - compose.stage5.yaml
+      - scripts/*stage5*
+      - scripts/run_stage3_baseline.py
+      - benchmarks/k6/**
+  pull_request:
+    paths: *stage5
+
+permissions:
+  contents: read
+
+jobs:
+  replica-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.26.12"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: "2.4.0"
+      - name: Verify races and replica accounting
+        run: |
+          go test -race ./...
+          go test -race -count=10 ./routing ./gateway
+          go vet ./...
+      - name: Build and warm the local replicas
+        run: |
+          python -m worker.bundle --dest .relay/models/sentiment-v1
+          docker compose -f compose.stage5.yaml build worker-a gateway
+          docker compose -f compose.stage5.yaml up -d --no-build --pull never --wait --wait-timeout 100
+      - name: Exercise the public prediction contract and simulated incidents
+        run: |
+          python scripts/stage3_smoke.py http://127.0.0.1:18080
+          python scripts/stage5_faults.py .relay/ci-stage5
+      - name: Preserve drill evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: stage5-fault-evidence
+          path: .relay/ci-stage5/
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: Show diagnostics
+        if: failure()
+        run: docker compose -f compose.stage5.yaml logs --no-color
+      - name: Stop the isolated topology
+        if: always()
+        run: docker compose -f compose.stage5.yaml down
