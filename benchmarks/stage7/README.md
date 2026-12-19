@@ -2,6 +2,8 @@
 
 Under a single matched 208-second trace, KEDA and the Kubernetes HPA scaled the sentiment Deployment from **one to four warm workers** and returned to one **71 seconds into the lull**. The autoscaled arm used **45.5% fewer ready-replica seconds** than the fixed four-replica arm. Both arms missed the frozen 99% valid and 250 ms p95 targets at the 24 requests/sec peak.
 
+![Offered and timely predictions, desired and ready workers, and p95 latency across the matched trace](timeline.png)
+
 ## One-worker calibration
 
 Eight steady trials ran in two rate orders over 4, 8, 12 and 16 requests/sec, each for 15 measured seconds on a warm worker. The highest rate that passed the frozen gate in both repetitions was **8 requests/sec**. The policy uses **6 valid requests/sec per replica**, or 75% of that observed rate. The second HPA signal averages queued and in-flight items over 10 seconds, with a target of 1.5 items per worker. The two metrics can independently recommend more warm capacity.
