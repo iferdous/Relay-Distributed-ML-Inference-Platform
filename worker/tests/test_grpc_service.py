@@ -6,6 +6,7 @@ from relay.v1 import inference_pb2 as pb
 
 from worker.grpc_service import InferenceService
 from worker.inference import BatchResult, Prediction, Timings
+from worker.lifecycle import Worker
 
 
 class Abort(Exception):
@@ -37,6 +38,21 @@ class GRPCServiceTests(unittest.TestCase):
             model="sentiment", version="v1", schema_revision=1,
             items=[pb.PredictItem(request_id="request-1", sentiment=pb.SentimentInput(text="Good."))],
         )
+
+    def test_description_follows_lifecycle_and_identifies_the_process(self):
+        worker = Worker(2)
+        service = InferenceService(worker, CollectorRegistry(), max_batch_size=4)
+        first = service.Describe(pb.DescribeRequest(), Context())
+        self.assertEqual(first.readiness, pb.DescribeResponse.WARMING)
+        self.assertEqual((first.model, first.version, first.schema_revision, first.input_width),
+                         ("sentiment", "v1", 1, 128))
+        self.assertEqual((first.slots, first.max_batch_size), (2, 4))
+        worker.drain()
+        draining = service.Describe(pb.DescribeRequest(), Context())
+        self.assertEqual(draining.readiness, pb.DescribeResponse.DRAINING)
+        self.assertEqual(first.instance_id, draining.instance_id)
+        replacement = InferenceService(Worker(2), CollectorRegistry())
+        self.assertNotEqual(first.instance_id, replacement.Describe(pb.DescribeRequest(), Context()).instance_id)
 
     def test_single_prediction_retains_identity_and_timings(self):
         result = self.service.PredictBatch(self.request, Context())
