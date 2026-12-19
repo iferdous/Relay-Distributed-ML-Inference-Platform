@@ -35,11 +35,13 @@ type Result struct {
 	ID         string
 	Label      string
 	Confidence float64
+	Embedding  []float32
 	Err        error
 }
 
 type Config struct {
 	Keys                        []Key
+	DynamicKeys                 bool
 	MaxItems, Slots             int
 	QueueItems, PerKeyItems     int
 	QueueBytes, PerKeyBytes     int
@@ -105,7 +107,7 @@ type Scheduler struct {
 }
 
 func New(cfg Config, run RunBatch, observe func(Dispatch)) (*Scheduler, error) {
-	if len(cfg.Keys) == 0 || len(cfg.Keys) > 64 || run == nil ||
+	if (!cfg.DynamicKeys && len(cfg.Keys) == 0) || len(cfg.Keys) > 64 || (cfg.DynamicKeys && len(cfg.Keys) != 0) || run == nil ||
 		cfg.MaxItems < 1 || cfg.MaxItems > MaxBatchItems || cfg.Slots < 1 || cfg.Slots > 64 ||
 		cfg.PerKeyItems < cfg.MaxItems || cfg.QueueItems < cfg.PerKeyItems ||
 		cfg.PerKeyBytes < 1 || cfg.QueueBytes < cfg.PerKeyBytes ||
@@ -123,6 +125,9 @@ func New(cfg Config, run RunBatch, observe func(Dispatch)) (*Scheduler, error) {
 		indices[key] = i
 	}
 	cfg.Keys = append([]Key(nil), cfg.Keys...)
+	if cfg.DynamicKeys {
+		cfg.Keys = make([]Key, 64)
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	s := &Scheduler{
 		cfg: cfg, run: run, observe: observe, indices: indices, ctx: ctx, cancel: cancel,
@@ -148,9 +153,8 @@ func (s *Scheduler) Stats() Snapshot {
 // Submit admits one item and waits for its own outcome. onAdmit runs once,
 // outside the scheduler lock, after the item owns queue capacity.
 func (s *Scheduler) Submit(ctx context.Context, key Key, item Item, onAdmit func()) Result {
-	index, ok := s.indices[key]
 	deadline, bounded := ctx.Deadline()
-	if !ok || !bounded || item.ID == "" {
+	if !bounded || item.ID == "" || !validKey(key) {
 		return Result{Err: ErrKey}
 	}
 	if err := ctx.Err(); err != nil {
@@ -164,7 +168,8 @@ func (s *Scheduler) Submit(ctx context.Context, key Key, item Item, onAdmit func
 		context: ctx, item: item, deadline: deadline, queuedAt: now,
 		bytes: len(item.ID) + len(item.Text), result: make(chan Result, 1),
 	}
-	if err := s.enqueue(index, request); err != nil {
+	index, err := s.enqueue(key, request)
+	if err != nil {
 		return Result{Err: err}
 	}
 	if onAdmit != nil {
@@ -188,20 +193,44 @@ func (s *Scheduler) Submit(ctx context.Context, key Key, item Item, onAdmit func
 	}
 }
 
-func (s *Scheduler) enqueue(index int, request *pending) error {
+func validKey(key Key) bool {
+	return key.Model != "" && key.Version != "" && key.Schema != 0 && key.Width != 0
+}
+
+func (s *Scheduler) enqueue(key Key, request *pending) (int, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.ctx.Err() != nil {
-		return ErrClosed
+		return 0, ErrClosed
 	}
 	if request.context.Err() != nil {
-		return request.context.Err()
+		return 0, request.context.Err()
 	}
-	q := s.queues[index]
+	index, known := s.indices[key]
+	if !known && !s.cfg.DynamicKeys {
+		return 0, ErrKey
+	}
+	var q *queue
+	if known {
+		q = s.queues[index]
+	}
 	if s.items >= s.cfg.QueueItems || request.bytes > s.cfg.QueueBytes-s.bytes ||
 		request.bytes > s.cfg.PerKeyBytes ||
 		(q != nil && (q.items.Len() >= s.cfg.PerKeyItems || request.bytes > s.cfg.PerKeyBytes-q.bytes)) {
-		return ErrQueueFull
+		return 0, ErrQueueFull
+	}
+	if !known {
+		index = -1
+		for i, existing := range s.cfg.Keys {
+			if existing == (Key{}) {
+				index = i
+				break
+			}
+		}
+		if index < 0 {
+			return 0, ErrQueueFull
+		}
+		s.cfg.Keys[index], s.indices[key] = key, index
 	}
 	if q == nil {
 		q = &queue{}
@@ -211,7 +240,7 @@ func (s *Scheduler) enqueue(index int, request *pending) error {
 	q.bytes += request.bytes
 	s.items++
 	s.bytes += request.bytes
-	return nil
+	return index, nil
 }
 
 func (s *Scheduler) remove(index int, q *queue, request *pending) {
@@ -222,6 +251,10 @@ func (s *Scheduler) remove(index int, q *queue, request *pending) {
 	s.bytes -= request.bytes
 	if q.items.Len() == 0 {
 		delete(s.queues, index)
+		if s.cfg.DynamicKeys {
+			delete(s.indices, s.cfg.Keys[index])
+			s.cfg.Keys[index] = Key{}
+		}
 	}
 }
 
