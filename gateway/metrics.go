@@ -9,19 +9,27 @@ import (
 var latencyBuckets = []float64{.001, .003, .005, .01, .025, .05, .075, .1, .15, .2, .25, .3, .4, .5, 1}
 
 type metrics struct {
-	registry *prometheus.Registry
-	requests *prometheus.CounterVec
-	demand   *prometheus.CounterVec
-	admitted prometheus.Counter
-	inflight prometheus.Gauge
-	httpTime prometheus.Histogram
-	rpcTime  prometheus.Histogram
-	worker   *prometheus.HistogramVec
+	registry      *prometheus.Registry
+	modelRequests *prometheus.CounterVec
+	modelTime     *prometheus.HistogramVec
+	requests      *prometheus.CounterVec
+	demand        *prometheus.CounterVec
+	admitted      prometheus.Counter
+	inflight      prometheus.Gauge
+	httpTime      prometheus.Histogram
+	rpcTime       prometheus.Histogram
+	worker        *prometheus.HistogramVec
 }
 
 func newMetrics() *metrics {
 	m := &metrics{
 		registry: prometheus.NewRegistry(),
+		modelRequests: prometheus.NewCounterVec(prometheus.CounterOpts{
+			Name: "relay_gateway_model_requests_total", Help: "Terminal outcomes by resolved model version.",
+		}, []string{"model", "version", "status"}),
+		modelTime: prometheus.NewHistogramVec(prometheus.HistogramOpts{
+			Name: "relay_gateway_model_duration_seconds", Help: "Prediction latency by resolved model version.", Buckets: latencyBuckets,
+		}, []string{"model", "version"}),
 		requests: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Name: "relay_gateway_requests_total", Help: "Terminal prediction outcomes.",
 		}, []string{"status", "outcome"}),
@@ -45,7 +53,7 @@ func newMetrics() *metrics {
 		}, []string{"phase"}),
 	}
 	m.demand.WithLabelValues(modelName, modelVersion)
-	m.registry.MustRegister(m.requests, m.demand, m.admitted, m.inflight, m.httpTime, m.rpcTime, m.worker)
+	m.registry.MustRegister(m.modelRequests, m.modelTime, m.requests, m.demand, m.admitted, m.inflight, m.httpTime, m.rpcTime, m.worker)
 	return m
 }
 

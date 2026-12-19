@@ -11,6 +11,7 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -85,6 +86,7 @@ func New(cfg Config, client predictionClient, health healthpb.HealthClient, logg
 		}
 		g.scheduler = scheduler
 		registerBatchGauges(g.metrics.registry, scheduler)
+		registerModelLoad(g)
 	}
 	return g, nil
 }
@@ -115,7 +117,17 @@ func (g *Gateway) RegisterCollector(collector prometheus.Collector) {
 // service and its health checks are reachable through the public port.
 func (g *Gateway) MetricsHandler() http.Handler {
 	mux := http.NewServeMux()
-	mux.Handle("GET /metrics", promhttp.HandlerFor(g.metrics.registry, promhttp.HandlerOpts{}))
+	gather := promhttp.HandlerFor(g.metrics.registry, promhttp.HandlerOpts{})
+	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
+		// Materialize known counters before gathering, even before the first
+		// valid public request. A quiet route and absent telemetry differ.
+		if g.cfg.Catalog != nil {
+			for _, key := range g.cfg.Catalog.Keys() {
+				g.metrics.demand.WithLabelValues(key.Model, key.Version)
+			}
+		}
+		gather.ServeHTTP(w, r)
+	})
 	return mux
 }
 
@@ -162,9 +174,14 @@ var (
 func (g *Gateway) predict(w http.ResponseWriter, r *http.Request) {
 	started := time.Now()
 	id := rand.Text()
+	var key batcher.Key
 	finish := func(code int, outcome string) {
 		elapsed := time.Since(started)
 		g.metrics.finish(code, outcome, elapsed.Seconds())
+		if key.Model != "" {
+			g.metrics.modelRequests.WithLabelValues(key.Model, key.Version, strconv.Itoa(code)).Inc()
+			g.metrics.modelTime.WithLabelValues(key.Model, key.Version).Observe(elapsed.Seconds())
+		}
 		if code >= 500 || g.events.Add(1)%100 == 1 {
 			g.logger.Info("prediction", "request_id", id, "outcome", outcome, "status", code,
 				"duration_ms", float64(elapsed)/float64(time.Millisecond))
@@ -192,11 +209,12 @@ func (g *Gateway) predict(w http.ResponseWriter, r *http.Request) {
 		fail(failure{404, "model_not_found", "Model not found."})
 		return
 	}
-	key := sentimentKey
+	key = sentimentKey
 	if g.cfg.Catalog != nil {
 		var ok bool
 		key, ok = g.cfg.Catalog.Resolve(model)
 		if !ok {
+			key = batcher.Key{}
 			fail(unavailable)
 			return
 		}
