@@ -2,6 +2,8 @@
 
 The Stage 3 control uses one Go gateway, one Python worker, a single worker slot, batch size one, and zero application retries. The frozen acceptance rule is at least 99% valid responses with client p95 at or below 250 ms, no dropped k6 iterations, and no observed golden-label mismatch. The gateway's server deadline is 400 ms.
 
+The [published ARM64 baseline](stage3-arm64/README.md) includes the raw trial archive, checksums, and the additional 4 RPS refinement.
+
 ## Reproduce the full baseline
 
 Start the Compose stack and install k6 2.4.0. Run from the repository root:

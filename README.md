@@ -9,8 +9,10 @@ Relay is a Go and Python model serving project for deploying versioned ONNX mode
 - [Pinned model and synthetic fixtures](fixtures/sentiment/README.md)
 - [Benchmark workload and usage](benchmarks/README.md)
 - [CPU worker build and verification](worker/README.md)
+- [Go gateway and gRPC serving](gateway/README.md)
+- [Measured Stage 3 unbatched baseline](benchmarks/stage3-arm64/README.md)
 
-Stages 1 and 2 are complete. The Dockerized CPU worker serves the pinned sentiment model and passed golden, invalid-input, corruption, and lifecycle checks. The benchmark targets remain provisional until the Stage 3 gateway pilot.
+Stages 1–3 are complete. The local reference deployment serves the pinned sentiment model through the Go gateway and gRPC. The unbatched baseline is frozen and measured. Stage 4 will add batching to the same serving path.
 
 ## Validate Stage 1
 
