@@ -26,3 +26,9 @@
 !routing/*.go
 !cluster/
 !cluster/*.go
+!cmd/relayctl/
+!cmd/relayctl/*.go
+!registry/
+!registry/*.go
+!registry/migrations/
+!registry/migrations/*.sql
