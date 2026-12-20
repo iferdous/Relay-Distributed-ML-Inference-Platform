@@ -85,7 +85,7 @@ func New(cfg Config, client predictionClient, health healthpb.HealthClient, logg
 			return nil, err
 		}
 		g.scheduler = scheduler
-		registerBatchGauges(g.metrics.registry, scheduler)
+		registerBatchGauges(g.metrics.registry, scheduler, settings.MaxItems)
 		registerModelLoad(g)
 	}
 	return g, nil

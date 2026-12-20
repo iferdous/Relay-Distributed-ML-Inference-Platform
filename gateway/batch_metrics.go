@@ -53,8 +53,9 @@ func (m *batchMetrics) observe(batch batcher.Dispatch) {
 	}
 }
 
-func registerBatchGauges(registry *prometheus.Registry, scheduler *batcher.Scheduler) {
+func registerBatchGauges(registry *prometheus.Registry, scheduler *batcher.Scheduler, cap int) {
 	registry.MustRegister(
+		prometheus.NewGaugeFunc(prometheus.GaugeOpts{Name: "relay_batcher_configured_cap", Help: "Maximum items allowed in a scheduled batch."}, func() float64 { return float64(cap) }),
 		prometheus.NewGaugeFunc(prometheus.GaugeOpts{
 			Name: "relay_batcher_queued_items", Help: "Pending requests in compatible queues.",
 		}, func() float64 { return float64(scheduler.Stats().QueuedItems) }),
