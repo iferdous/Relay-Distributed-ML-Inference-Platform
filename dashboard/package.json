@@ -4,9 +4,11 @@
   "version": "1.0.0",
   "scripts": {
     "build": "tsc -p .",
-    "check": "tsc -p . --noEmit"
+    "check": "tsc -p . --noEmit",
+    "test:browser": "node browser-test.mjs"
   },
   "devDependencies": {
+    "playwright-core": "1.66.1",
     "typescript": "5.9.3"
   }
 }

@@ -23,4 +23,5 @@ jobs:
       - run: npm --prefix dashboard run check
       - run: npm --prefix dashboard run build
       - run: python -m unittest discover -s dashboard -v
+      - run: npm --prefix dashboard run test:browser
       - run: bash -n scripts/console.sh
