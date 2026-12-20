@@ -74,7 +74,7 @@ func (r *Registry) Migrate(ctx context.Context) error {
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(6062026)"); err != nil {
 			return err
 		}
-		for _, script := range []string{migration, observedScaleMigration,rolloutMigration} {
+		for _, script := range []string{migration, observedScaleMigration, rolloutMigration} {
 			if _, err := tx.Exec(ctx, script); err != nil {
 				return err
 			}
@@ -158,8 +158,11 @@ func (r *Registry) Deploy(ctx context.Context, model, version, actor string, rep
 			if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM stable_routes WHERE model=$1 AND version=$2)", model, version).Scan(&stable); err != nil {
 				return err
 			}
-			protected,err:=rolloutProtected(ctx,tx,model,version);if err!=nil{return err}
- if stable || out.Retained || protected {
+			protected, err := rolloutProtected(ctx, tx, model, version)
+			if err != nil {
+				return err
+			}
+			if stable || out.Retained || protected {
 				return errors.New("stable and retained versions are protected")
 			}
 		}
@@ -187,8 +190,14 @@ func (r *Registry) Activate(ctx context.Context, model, version string) error {
 		if err := lockModel(ctx, tx, model); err != nil {
 			return err
 		}
-		blocked,err:=rolloutProtected(ctx,tx,model,"");if err!=nil{return err};if blocked{return errors.New("use the active rollout to change stable traffic")}
- var ready bool
+		blocked, err := rolloutProtected(ctx, tx, model, "")
+		if err != nil {
+			return err
+		}
+		if blocked {
+			return errors.New("use the active rollout to change stable traffic")
+		}
+		var ready bool
 		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM deployment_intents i JOIN observed_deployments o USING(model,version)
 			WHERE i.model=$1 AND i.version=$2 AND NOT i.retired AND i.generation=o.generation
 			AND o.ready>0 AND o.observed_at>now()-interval '15 seconds')`, model, version).Scan(&ready); err != nil {
@@ -253,7 +262,7 @@ func (r *Registry) Routes(ctx context.Context) ([]cluster.Route, error) {
 	list := make([]cluster.Route, 0, 2)
 	for rows.Next() {
 		var route cluster.Route
-		if err := rows.Scan(&route.Model, &route.Version, &route.Schema, &route.Width, &route.Revision,&route.Candidate,&route.CandidateBPS); err != nil {
+		if err := rows.Scan(&route.Model, &route.Version, &route.Schema, &route.Width, &route.Revision, &route.Candidate, &route.CandidateBPS); err != nil {
 			return nil, err
 		}
 		list = append(list, route)

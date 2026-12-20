@@ -45,6 +45,11 @@ func run(ctx context.Context, args []string) error {
 	digest := flags.String("digest", "", "expected bundle SHA-256")
 	output := flags.String("output", "", "verified bundle destination")
 	timeout := flags.Duration("timeout", 2*time.Minute, "maximum operation time")
+	action := flags.String("action", "", "prepare, observe, decide, rollback or finish")
+	operation := flags.String("operation", "", "unique replayable operation ID")
+	expected := flags.Int64("expected", 0, "expected route revision")
+	weight := flags.Int("weight-bps", 0, "candidate basis points")
+	golden := flags.Bool("golden-verified", false, "private candidate golden test passed")
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
 	}
@@ -133,6 +138,28 @@ func run(ctx context.Context, args []string) error {
 		return emit(result)
 	case "activate":
 		return r.Activate(ctx, *model, *version)
+	case "rollout-history":
+		history, err := r.RolloutHistory(ctx, *model)
+		if err != nil {
+			return err
+		}
+		return emit(history)
+	case "rollout":
+		c := registry.RolloutCommand{Model: *model, Candidate: *version, Action: *action, Operation: *operation, Expected: *expected, Weight: *weight, Golden: *golden}
+		if *action == "decide" {
+			data, err := io.ReadAll(io.LimitReader(os.Stdin, 2<<20))
+			if err != nil {
+				return err
+			}
+			if err = json.Unmarshal(data, &c.Samples); err != nil {
+				return err
+			}
+		}
+		result, err := r.Rollout(ctx, c)
+		if err != nil {
+			return err
+		}
+		return emit(result)
 	case "routes":
 		routes, err := r.Routes(ctx)
 		if err != nil {
