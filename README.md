@@ -6,9 +6,11 @@ Relay is a distributed ML inference platform engineered for efficient model serv
 
 [Quick start](#quick-start) · [Architecture](docs/architecture.md) · [Performance lab](docs/performance.md) · [Operator demo](docs/demo.md)
 
+In local testing Relay returned **121/121 successful predictions during an abrupt worker kill** and used **45.5% fewer ready-replica seconds** on a matched autoscaling trace. Both scaling configurations missed the peak latency target. [Measurement conditions](docs/performance.md)
+
 ## Demonstration
 
-![Relay console showing measured inference trials](docs/media/console.png)
+[![Relay console showing measured inference trials](docs/media/console.png)](docs/media/walkthrough.gif)
 
 Run two real models, watch worker reservations and compare measured trials in the [local console and demo](docs/demo.md).
 
@@ -107,4 +109,4 @@ Stages 1–7 ship the serving path through autoscaling. [Canary routing](docs/st
 
 ## Detailed documentation
 
-[Stage walkthroughs](docs/stages/) · [Repository audit](docs/audit.md) · [Portfolio notes](docs/portfolio.md) · [Workload](benchmarks/README.md) · [Model provenance](fixtures/sentiment/README.md) · [Python worker](worker/README.md) · [Go gateway](gateway/README.md) · [Unbatched baseline](benchmarks/stage3-arm64/README.md) · [Registry and Kubernetes](deploy/stage6/README.md) · [KEDA and Grafana](deploy/stage7/README.md)
+[Stage walkthroughs](docs/stages/) · [Repository audit](docs/audit.md) · [Verification and fresh control](docs/showcase.md) · [Portfolio notes](docs/portfolio.md) · [Workload](benchmarks/README.md) · [Model provenance](fixtures/sentiment/README.md) · [Python worker](worker/README.md) · [Go gateway](gateway/README.md) · [Unbatched baseline](benchmarks/stage3-arm64/README.md) · [Registry and Kubernetes](deploy/stage6/README.md) · [KEDA and Grafana](deploy/stage7/README.md)
