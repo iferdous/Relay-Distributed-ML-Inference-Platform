@@ -11,6 +11,7 @@ var latencyBuckets = []float64{.001, .003, .005, .01, .025, .05, .075, .1, .15, 
 type metrics struct {
 	registry      *prometheus.Registry
 	modelRequests *prometheus.CounterVec
+	timely        prometheus.Counter
 	modelTime     *prometheus.HistogramVec
 	requests      *prometheus.CounterVec
 	demand        *prometheus.CounterVec
@@ -24,6 +25,7 @@ type metrics struct {
 func newMetrics() *metrics {
 	m := &metrics{
 		registry: prometheus.NewRegistry(),
+		timely:   prometheus.NewCounter(prometheus.CounterOpts{Name: "relay_gateway_timely_successes_total", Help: "Successful predictions completed at the gateway within 250 milliseconds."}),
 		modelRequests: prometheus.NewCounterVec(prometheus.CounterOpts{
 			Name: "relay_gateway_model_requests_total", Help: "Terminal outcomes by resolved model version.",
 		}, []string{"model", "version", "status"}),
@@ -53,11 +55,14 @@ func newMetrics() *metrics {
 		}, []string{"phase"}),
 	}
 	m.demand.WithLabelValues(modelName, modelVersion)
-	m.registry.MustRegister(m.modelRequests, m.modelTime, m.requests, m.demand, m.admitted, m.inflight, m.httpTime, m.rpcTime, m.worker)
+	m.registry.MustRegister(m.timely, m.modelRequests, m.modelTime, m.requests, m.demand, m.admitted, m.inflight, m.httpTime, m.rpcTime, m.worker)
 	return m
 }
 
 func (m *metrics) finish(status int, outcome string, seconds float64) {
 	m.requests.WithLabelValues(strconv.Itoa(status), outcome).Inc()
 	m.httpTime.Observe(seconds)
+	if status == 200 && seconds <= .250 {
+		m.timely.Inc()
+	}
 }
