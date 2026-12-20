@@ -128,16 +128,16 @@ func (c *Controller) reconcile(ctx context.Context, intent Intent) error {
 }
 
 func (c *Controller) publish(ctx context.Context) error {
+	cms := c.Kube.CoreV1().ConfigMaps(c.Namespace)
+	cm, err := cms.Get(ctx, cluster.SnapshotName, metav1.GetOptions{})
+	if err != nil {
+		return err
+	}
 	routes, err := c.Registry.Routes(ctx)
 	if err != nil {
 		return err
 	}
 	data, err := json.Marshal(routes)
-	if err != nil {
-		return err
-	}
-	cms := c.Kube.CoreV1().ConfigMaps(c.Namespace)
-	cm, err := cms.Get(ctx, cluster.SnapshotName, metav1.GetOptions{})
 	if err != nil {
 		return err
 	}

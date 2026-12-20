@@ -20,6 +20,9 @@ var migration string
 //go:embed migrations/002_observed_scale.sql
 var observedScaleMigration string
 
+//go:embed migrations/003_rollouts.sql
+var rolloutMigration string
+
 type Registry struct{ DB *pgxpool.Pool }
 
 type RegisteredVersion struct {
@@ -71,7 +74,7 @@ func (r *Registry) Migrate(ctx context.Context) error {
 		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(6062026)"); err != nil {
 			return err
 		}
-		for _, script := range []string{migration, observedScaleMigration} {
+		for _, script := range []string{migration, observedScaleMigration,rolloutMigration} {
 			if _, err := tx.Exec(ctx, script); err != nil {
 				return err
 			}
@@ -155,7 +158,8 @@ func (r *Registry) Deploy(ctx context.Context, model, version, actor string, rep
 			if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM stable_routes WHERE model=$1 AND version=$2)", model, version).Scan(&stable); err != nil {
 				return err
 			}
-			if stable || out.Retained {
+			protected,err:=rolloutProtected(ctx,tx,model,version);if err!=nil{return err}
+ if stable || out.Retained || protected {
 				return errors.New("stable and retained versions are protected")
 			}
 		}
@@ -183,7 +187,8 @@ func (r *Registry) Activate(ctx context.Context, model, version string) error {
 		if err := lockModel(ctx, tx, model); err != nil {
 			return err
 		}
-		var ready bool
+		blocked,err:=rolloutProtected(ctx,tx,model,"");if err!=nil{return err};if blocked{return errors.New("use the active rollout to change stable traffic")}
+ var ready bool
 		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM deployment_intents i JOIN observed_deployments o USING(model,version)
 			WHERE i.model=$1 AND i.version=$2 AND NOT i.retired AND i.generation=o.generation
 			AND o.ready>0 AND o.observed_at>now()-interval '15 seconds')`, model, version).Scan(&ready); err != nil {
@@ -196,7 +201,7 @@ func (r *Registry) Activate(ctx context.Context, model, version string) error {
 			AND version=(SELECT version FROM stable_routes WHERE model=$1)`, model, version); err != nil {
 			return err
 		}
-		_, err := tx.Exec(ctx, `INSERT INTO stable_routes(model,version) VALUES($1,$2) ON CONFLICT(model)
+		_, err = tx.Exec(ctx, `INSERT INTO stable_routes(model,version) VALUES($1,$2) ON CONFLICT(model)
 			DO UPDATE SET version=$2,revision=nextval('relay_route_revision'),changed_at=now()
 			WHERE stable_routes.version<>$2`, model, version)
 		return err
@@ -239,7 +244,7 @@ func (r *Registry) Status(ctx context.Context, model, version string) (Status, e
 }
 
 func (r *Registry) Routes(ctx context.Context) ([]cluster.Route, error) {
-	rows, err := r.DB.Query(ctx, `SELECT s.model,s.version,v.schema_revision,(v.manifest->'runtime'->>'max_sequence_tokens')::integer,s.revision
+	rows, err := r.DB.Query(ctx, `SELECT s.model,s.version,v.schema_revision,(v.manifest->'runtime'->>'max_sequence_tokens')::integer,s.revision,coalesce(s.candidate,''),s.candidate_bps
 		FROM stable_routes s JOIN model_versions v USING(model,version) ORDER BY s.model`)
 	if err != nil {
 		return nil, err
@@ -248,7 +253,7 @@ func (r *Registry) Routes(ctx context.Context) ([]cluster.Route, error) {
 	list := make([]cluster.Route, 0, 2)
 	for rows.Next() {
 		var route cluster.Route
-		if err := rows.Scan(&route.Model, &route.Version, &route.Schema, &route.Width, &route.Revision); err != nil {
+		if err := rows.Scan(&route.Model, &route.Version, &route.Schema, &route.Width, &route.Revision,&route.Candidate,&route.CandidateBPS); err != nil {
 			return nil, err
 		}
 		list = append(list, route)
