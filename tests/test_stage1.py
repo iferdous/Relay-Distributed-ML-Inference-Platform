@@ -34,7 +34,14 @@ class StageOneContractTests(unittest.TestCase):
             set(responses), {"200", "400", "401", "404", "413", "429", "500", "503", "504"}
         )
         success = responses["200"]["content"]["application/json"]
-        self.assertEqual(success["schema"]["$ref"], "#/components/schemas/SentimentResponse")
+        validator = Draft202012Validator({"components": self.api["components"], **success["schema"]})
+        base = {"request_id": "probe", "version": "v1"}
+        sentiment = {"label": "positive", "confidence": 1}
+        embedding = {"embedding": [1.0] + [0.0] * 383, "dimensions": 384}
+        validator.validate({**base, "model": "sentiment", "prediction": sentiment})
+        validator.validate({**base, "model": "embedding", "prediction": embedding})
+        self.assertFalse(validator.is_valid({**base, "model": "sentiment", "prediction": embedding}))
+        self.assertFalse(validator.is_valid({**base, "model": "embedding", "prediction": sentiment}))
         documented_errors = set()
         for status, response in responses.items():
             if status == "200":

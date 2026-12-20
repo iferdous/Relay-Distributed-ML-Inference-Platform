@@ -35,7 +35,7 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "The gateway checks the 16,384-byte UTF-8 JSON body limit before parsing. The first adapter accepts the sentiment schema.",
+          "description": "Both adapters accept the same text input. The gateway checks the 16,384-byte UTF-8 JSON body limit before parsing.",
           "content": {
             "application/json": {
               "schema": {
@@ -50,7 +50,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SentimentResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SentimentResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/EmbeddingResponse"
+                    }
+                  ]
                 }
               }
             }
