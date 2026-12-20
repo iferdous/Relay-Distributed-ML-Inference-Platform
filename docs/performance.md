@@ -36,3 +36,5 @@ python3 scripts/run_stage7.py --help
 ```
 
 The frozen gate requires 99% valid results, client p95 ≤250 ms, zero generator drops and zero golden-label mismatches. Per-request timely success and aggregate gate attainment answer different questions. For histograms, a reported bucket edge is an upper bound. Read all-outcome latency with the error mix.
+
+[Fresh 4 RPS control, end-to-end checks and raw replay](showcase.md)
