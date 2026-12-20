@@ -32,11 +32,13 @@ const WorkerPort = 50051
 var versionName = regexp.MustCompile(`^v[1-9][0-9]{0,8}$`)
 
 type Route struct {
-	Model    string `json:"model"`
-	Version  string `json:"version"`
-	Schema   uint32 `json:"schema"`
-	Width    uint32 `json:"width"`
-	Revision int64  `json:"revision"`
+	Model        string `json:"model"`
+	Version      string `json:"version"`
+	Schema       uint32 `json:"schema"`
+	Width        uint32 `json:"width"`
+	Revision     int64  `json:"revision"`
+	Candidate    string `json:"candidate,omitempty"`
+	CandidateBPS int    `json:"candidate_bps,omitempty"`
 }
 
 func (r Route) Key() batcher.Key {
@@ -65,9 +67,10 @@ type Discovery struct {
 	dial      routing.DialTarget
 	log       *slog.Logger
 
-	mu     sync.RWMutex
-	routes map[string]Route
-	synced time.Time
+	mu        sync.RWMutex
+	routes    map[string]Route
+	synced    time.Time
+	routeRead time.Time
 }
 
 const freshness = 20 * time.Second
@@ -92,6 +95,9 @@ func (d *Discovery) Keys() []batcher.Key {
 	keys := make([]batcher.Key, 0, len(d.routes))
 	for _, route := range d.routes {
 		keys = append(keys, route.Key())
+		if route.CandidateBPS > 0 {
+			keys = append(keys, route.candidateRoute().Key())
+		}
 	}
 	return keys
 }
@@ -104,7 +110,7 @@ func (d *Discovery) Collectors() []prometheus.Collector {
 			return get(time.Since(d.synced), !d.synced.IsZero())
 		})
 	}
-	return []prometheus.Collector{
+	collectors := []prometheus.Collector{
 		gauge("relay_discovery_snapshot_age_seconds", "Time since the last accepted Kubernetes discovery snapshot.", func(age time.Duration, valid bool) float64 {
 			if !valid {
 				return -1
@@ -118,6 +124,18 @@ func (d *Discovery) Collectors() []prometheus.Collector {
 			return 0
 		}),
 	}
+	for _, model := range []string{"sentiment", "embedding"} {
+		collectors = append(collectors, prometheus.NewGaugeFunc(prometheus.GaugeOpts{Name: "relay_route_revision", Help: "Installed route revision.", ConstLabels: prometheus.Labels{"model": model}}, func() float64 { d.mu.RLock(); defer d.mu.RUnlock(); return float64(d.routes[model].Revision) }))
+	}
+	collectors = append(collectors, prometheus.NewGaugeFunc(prometheus.GaugeOpts{Name: "relay_canary_route_fresh", Help: "Whether the route read is recent enough for candidate admission."}, func() float64 {
+		d.mu.RLock()
+		defer d.mu.RUnlock()
+		if time.Since(d.routeRead) <= canaryTTL {
+			return 1
+		}
+		return 0
+	}))
+	return collectors
 }
 
 func (d *Discovery) Run(ctx context.Context) {
@@ -140,6 +158,7 @@ func (d *Discovery) cycle(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	readAt := time.Now()
 	var routes []Route
 	if err := json.Unmarshal([]byte(cm.Data["routes.json"]), &routes); err != nil {
 		return err
@@ -150,20 +169,31 @@ func (d *Discovery) cycle(ctx context.Context) error {
 	byService, byModel := make(map[string]Route), make(map[string]Route)
 	var names []string
 	for _, route := range routes {
-		if !route.Valid() || route.Revision < 1 || byModel[route.Model].Model != "" {
+		if !route.validWeights() || !route.Valid() || route.Revision < 1 || byModel[route.Model].Model != "" {
 			return errors.New("invalid or duplicate stable route")
 		}
 		byService[route.Service()], byModel[route.Model] = route, route
 		names = append(names, route.Service())
+		if route.CandidateBPS > 0 {
+			c := route.candidateRoute()
+			byService[c.Service()] = c
+			names = append(names, c.Service())
+		}
 	}
 	state := make(map[string]*discoveryv1.EndpointSlice)
 	apply := func() error {
 		d.mu.Lock()
 		defer d.mu.Unlock()
+		for model, prior := range d.routes {
+			next, ok := byModel[model]
+			if !ok || next.Revision < prior.Revision || next.Revision == prior.Revision && next != prior {
+				return errors.New("missing, obsolete or conflicting routing revision")
+			}
+		}
 		if err := d.pool.Sync(selectTargets(byService, state), d.dial); err != nil {
 			return err
 		}
-		d.routes, d.synced = byModel, time.Now()
+		d.routes, d.synced, d.routeRead = byModel, time.Now(), readAt
 		return nil
 	}
 	if len(names) == 0 {

@@ -35,7 +35,7 @@ const (
 
 // Catalog resolves a stable serving contract once at HTTP ingress.
 type Catalog interface {
-	Resolve(model string) (batcher.Key, bool)
+	Assign(model, id string) (batcher.Key, int64, bool)
 	Keys() []batcher.Key
 }
 
@@ -212,12 +212,15 @@ func (g *Gateway) predict(w http.ResponseWriter, r *http.Request) {
 	key = sentimentKey
 	if g.cfg.Catalog != nil {
 		var ok bool
-		key, ok = g.cfg.Catalog.Resolve(model)
+		var revision int64
+		key, revision, ok = g.cfg.Catalog.Assign(model, id)
 		if !ok {
 			key = batcher.Key{}
 			fail(unavailable)
 			return
 		}
+		w.Header().Set("X-Relay-Route-Revision", strconv.FormatInt(revision, 10))
+		w.Header().Set("X-Relay-Assigned-Version", key.Version)
 	}
 	budget, err := requestBudget(r.Header.Values("X-Relay-Timeout-Ms"), g.cfg.Deadline)
 	if err != nil {
