@@ -192,6 +192,9 @@ class Console(BaseHTTPRequestHandler):
             return
         readers = {
             "/api/trials": evidence,
+            "/api/scaling": lambda: json.loads(
+                (ROOT / "benchmarks/stage7/comparison.json").read_text()
+            ),
             "/api/live": lambda: telemetry(self.server.prom_port),
             "/api/models": lambda: kube(
                 "exec",

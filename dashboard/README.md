@@ -5,6 +5,7 @@ The TypeScript frontend compiles to a single ES module. Browser-native fetch, SV
 | Method and resource | Result |
 |---|---|
 | GET `/api/trials` | Frozen trial rows with experiment, profile, replica condition, offered rate, valid/s, timely/s, percent valid, latency percentiles, and available batch and memory observations. |
+| GET `/api/scaling` | Archived fixed and dynamic arms with matched traffic phases, ready-replica seconds, CPU and memory. |
 | GET `/api/live` | An evaluation timestamp, five-minute throughput history as timestamp/value pairs, and instant samples with named series, original Prometheus labels and nullable numeric values. |
 | GET `/api/models` | Immutable model/version, digest, precision, schema, runtime profile, stable flag and observed readiness from the local registry. Includes registered releases without a deployment. |
 | GET `/api/events` | Up to twelve recent namespace events ordered by time, with reason and object name. Kubernetes events expire. |

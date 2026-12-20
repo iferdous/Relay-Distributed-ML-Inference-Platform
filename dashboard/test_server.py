@@ -29,6 +29,12 @@ class ConsoleTest(unittest.TestCase):
         self.assertEqual(len([r for r in rows if r["group"] == "Routing"]), 16)
         self.assertTrue(any(r["goodput"] < r["success"] for r in rows))
 
+    def test_scaling_contains_matched_phases(self):
+        with urlopen(self.base + "/api/scaling") as response:
+            data = json.load(response)
+        self.assertEqual(set(data["fixed"]["phases"]), set(data["dynamic"]["phases"]))
+        self.assertEqual(data["fixed"]["issued"], data["dynamic"]["issued"])
+
     def test_foreign_origin_and_unknown_action(self):
         for request, status in [
             (

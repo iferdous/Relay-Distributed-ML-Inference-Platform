@@ -149,7 +149,91 @@ function chart(lines: Line[], xlabel: string, ylabel: string) {
     .join("");
   return `<svg class="chart" viewBox="0 0 900 235" role="img" aria-label="${esc(ylabel)} by ${esc(xlabel)}"><g fill="#aab5c6" font-size="12" font-family="system-ui"><text x="10" y="13">${esc(ylabel)}</text>${grid}${labels.map((v) => `<text x="${x(v)}" y="205" text-anchor="middle">${v}</text>`).join("")}<text x="460" y="230" text-anchor="middle">${esc(xlabel)}</text></g>${drawing}</svg><div class="legend">${lines.map((l, i) => `<span><i style="background:${colors[i % 4]}"></i>${esc(l.name)}</span>`).join("")}</div>`;
 }
-function benchmark(rows: Trial[], body: HTMLElement) {
+type ScalingPhase = {
+  start_s: number;
+  offered_rps: number;
+  goodput_per_s: number;
+  max_sampled_ready: number;
+  p95_ms: number;
+};
+type ScalingArm = {
+  issued: number;
+  valid: number;
+  timely: number;
+  ready_replica_seconds: number;
+  approx_worker_cpu_seconds: number;
+  peak_worker_rss_mib: number;
+  p95_ms: number;
+  phases: Record<string, ScalingPhase>;
+};
+type Scaling = Record<"fixed" | "dynamic", ScalingArm>;
+function scalingComparison(data: Scaling) {
+  const arms = ["fixed", "dynamic"] as const;
+  const curves = arms.map((name) => ({
+    name,
+    points: Object.values(data[name].phases).map(
+      (p) => [p.start_s, p.goodput_per_s] as Point,
+    ),
+  }));
+  const phases = Object.entries(data.dynamic.phases);
+  return (
+    box(
+      "Timely throughput by workload phase",
+      chart(curves, "Phase start (seconds)", "Timely predictions / s") +
+        "<p>Points are phase means. Both arms missed the 24 RPS peak target.</p>",
+    ) +
+    box(
+      "Full-trace resource comparison",
+      table(
+        [
+          "Capacity policy",
+          "Issued",
+          "Valid",
+          "Timely",
+          "p95 ms",
+          "Ready-replica s",
+          "Worker CPU s",
+          "Peak RSS MiB",
+        ],
+        arms.map((name) => {
+          const a = data[name];
+          return [
+            name,
+            a.issued,
+            a.valid,
+            a.timely,
+            a.p95_ms,
+            fmt(a.ready_replica_seconds),
+            fmt(a.approx_worker_cpu_seconds),
+            fmt(a.peak_worker_rss_mib),
+          ];
+        }),
+      ),
+    ) +
+    box(
+      "Phase measurements",
+      table(
+        [
+          "Phase",
+          "Offered/s",
+          "Fixed timely/s",
+          "HPA timely/s",
+          "HPA max ready",
+          "HPA p95 ms",
+        ],
+        phases.map(([name, p]) => [
+          name,
+          p.offered_rps,
+          fmt(data.fixed.phases[name].goodput_per_s),
+          fmt(p.goodput_per_s),
+          p.max_sampled_ready,
+          p.p95_ms,
+        ]),
+      ),
+    )
+  );
+}
+function benchmark(rows: Trial[], scaling: Scaling, body: HTMLElement) {
   let group = "Batch comparison",
     rate = "All",
     condition = "uniform",
@@ -161,6 +245,27 @@ function benchmark(rows: Trial[], body: HTMLElement) {
     p99: "Client p99 (ms)",
   };
   function render() {
+    const experiment = select(
+      "Experiment",
+      "group",
+      [...new Set(rows.map((r) => r.group)), "Autoscaling"],
+      group,
+    );
+    const bindExperiment = () => {
+      field("group").onchange = () => {
+        group = field("group").value;
+        render();
+      };
+    };
+    if (group === "Autoscaling") {
+      body.innerHTML =
+        '<div class="filters">' +
+        experiment +
+        "</div>" +
+        scalingComparison(scaling);
+      bindExperiment();
+      return;
+    }
     const cohort = rows.filter((r) => r.group === group);
     const conditions = [...new Set(cohort.map((r) => r.condition))];
     if (!conditions.includes(condition)) condition = conditions[0];
@@ -185,7 +290,7 @@ function benchmark(rows: Trial[], body: HTMLElement) {
         });
       return { name, points };
     });
-    body.innerHTML = `<div class="filters">${select("Experiment", "group", [...new Set(rows.map((r) => r.group))], group)}${select("Replica condition", "condition", conditions, condition)}${select("Offered RPS", "rate", ["All", ...rates], rate)}${select("Measure", "measure", Object.values(metrics), metrics[measure as keyof typeof metrics])}</div><div class="grid">${metric("Measured trials", String(chosen.length))}${metric("Workers", String(chosen[0]?.workers ?? "—"))}${metric("Offered load", rate === "All" ? rates[0] + "–" + rates.at(-1) : rate, "req/s")}${metric("Timely objective", "250", "ms")}</div>${box(String(metrics[measure as keyof typeof metrics]), chart(lines, "Offered requests / s", metrics[measure as keyof typeof metrics]) + "<p>Points show the mean across repeats. Individual measurements appear below.</p>")}${box(
+    body.innerHTML = `<div class="filters">${experiment}${select("Replica condition", "condition", conditions, condition)}${select("Offered RPS", "rate", ["All", ...rates], rate)}${select("Measure", "measure", Object.values(metrics), metrics[measure as keyof typeof metrics])}</div><div class="grid">${metric("Measured trials", String(chosen.length))}${metric("Workers", String(chosen[0]?.workers ?? "—"))}${metric("Offered load", rate === "All" ? rates[0] + "–" + rates.at(-1) : rate, "req/s")}${metric("Timely objective", "250", "ms")}</div>${box(String(metrics[measure as keyof typeof metrics]), chart(lines, "Offered requests / s", metrics[measure as keyof typeof metrics]) + "<p>Points show the mean across repeats. Individual measurements appear below.</p>")}${box(
       "Trial measurements",
       table(
         [
@@ -218,10 +323,7 @@ function benchmark(rows: Trial[], body: HTMLElement) {
         ]),
       ),
     )}`;
-    field("group").onchange = (e) => {
-      group = (e.target as HTMLSelectElement).value;
-      render();
-    };
+    bindExperiment();
     field("condition").onchange = () => {
       condition = field("condition").value;
       render();
@@ -432,7 +534,11 @@ async function load() {
   async function refresh() {
     try {
       if (name === "Benchmark lab") {
-        benchmark(await api<Trial[]>("/api/trials", signal), body);
+        const [rows, scaling] = await Promise.all([
+          api<Trial[]>("/api/trials", signal),
+          api<Scaling>("/api/scaling", signal),
+        ]);
+        benchmark(rows, scaling, body);
         return;
       }
       if (name === "Models") {
