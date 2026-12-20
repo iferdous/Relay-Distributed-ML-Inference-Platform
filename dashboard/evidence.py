@@ -1,4 +1,5 @@
 """Normalize frozen trials for the local API and reproducible figures."""
+
 import csv
 import json
 from pathlib import Path
@@ -24,14 +25,30 @@ def trials():
                 cap, wait = profiles.get(profile, [1, "direct"])
                 replicas = 2 if group == "Routing" else 1
                 valid = round(int(row["issued"]) * float(row["valid_rate"]))
-                rows.append(dict(group=group, profile=row.get("policy", profile),
-                    condition=row.get("condition", "uniform"), workers=replicas,
-                    cap=4 if replicas == 2 else max(1, cap), wait=wait if replicas == 1 else "8ms",
-                    offered=int(row["offered_rps"]), trial=row.get("trial", row.get("repeat")),
-                    success=valid / seconds, goodput=float(row["goodput_per_s"]),
-                    valid=100 * float(row["valid_rate"]), issued=int(row["issued"]),
-                    p50=float(row["p50_ms"]), p95=float(row["p95_ms"]), p99=float(row["p99_ms"]),
-                    batch=float(row["mean_batch_size"]) if row.get("mean_batch_size") else None,
-                    rss_mib=int(row["worker_peak_bytes"])/2**20 if row.get("worker_peak_bytes") else None,
-                    source=path))
+                rows.append(
+                    {
+                        "group": group,
+                        "profile": row.get("policy", profile),
+                        "condition": row.get("condition", "uniform"),
+                        "workers": replicas,
+                        "cap": 4 if replicas == 2 else max(1, cap),
+                        "wait": wait if replicas == 1 else "8ms",
+                        "offered": int(row["offered_rps"]),
+                        "trial": row.get("trial", row.get("repeat")),
+                        "success": valid / seconds,
+                        "goodput": float(row["goodput_per_s"]),
+                        "valid": 100 * float(row["valid_rate"]),
+                        "issued": int(row["issued"]),
+                        "p50": float(row["p50_ms"]),
+                        "p95": float(row["p95_ms"]),
+                        "p99": float(row["p99_ms"]),
+                        "batch": float(row["mean_batch_size"])
+                        if row.get("mean_batch_size")
+                        else None,
+                        "rss_mib": int(row["worker_peak_bytes"]) / 2**20
+                        if row.get("worker_peak_bytes")
+                        else None,
+                        "source": path,
+                    }
+                )
     return rows

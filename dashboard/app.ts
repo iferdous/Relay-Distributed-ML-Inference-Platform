@@ -288,10 +288,18 @@ function simulate(body: HTMLElement) {
     "Worker 1 executes A+B. Worker 2 executes C+D.",
     "Each caller receives its own identified result.",
   ];
+  const groups = [
+    ["Caller A", "Caller B", "Caller C", "Caller D"],
+    ["FIFO  ·  A → B → C → D"],
+    ["Batch 1  ·  A + B", "Batch 2  ·  C + D"],
+    ["Reserved slot 1  ·  A + B", "Reserved slot 2  ·  C + D"],
+    ["Worker 1  ·  A + B", "Worker 2  ·  C + D"],
+    ["Reply A", "Reply B", "Reply C", "Reply D"],
+  ];
   function step() {
     body.innerHTML = box(
       "Two batches · two workers",
-      `<div class="steps">${steps.map((s, i) => `<span class="${i === stage ? "on" : ""}">${s}</span>`).join("")}</div><p aria-live="polite">${notes[stage]}</p><button>${stage === 5 ? "Replay" : "Next step"}</button>`,
+      `<div class="steps">${steps.map((s, i) => `<span class="${i === stage ? "on" : ""}">${s}</span>`).join("")}</div><div class="packet-row">${groups[stage].map((g) => `<strong>${g}</strong>`).join("")}</div><p aria-live="polite">${notes[stage]}</p><button>${stage === 5 ? "Replay" : "Next step"}</button>`,
     );
     body.querySelector("button")!.onclick = () => {
       stage = (stage + 1) % 6;

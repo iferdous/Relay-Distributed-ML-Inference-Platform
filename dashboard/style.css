@@ -306,3 +306,36 @@ pre {
     padding: 0 16px 30px;
   }
 }
+
+.packet-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 55px;
+}
+.packet-row strong {
+  background: #22323c;
+  color: #a6ddda;
+  border-left: 3px solid #63c4b1;
+  padding: 8px 12px;
+  align-self: center;
+  font:
+    13px ui-monospace,
+    monospace;
+  animation: enter 0.18s ease-out;
+}
+@keyframes enter {
+  from {
+    transform: translateX(-6px);
+    opacity: 0.6;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .packet-row strong {
+    animation: none;
+  }
+}
