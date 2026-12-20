@@ -41,7 +41,7 @@ QUERIES = {
 INVENTORY = """SELECT coalesce(json_agg(row_to_json(v)), '[]') FROM (
  SELECT m.model, m.version, m.digest, m.profile, m.schema_revision,
  m.manifest->'runtime'->>'precision' AS precision, m.manifest->'source'->>'repository' AS source,
- coalesce(o.condition,'registered') AS condition, o.ready, o.desired_replicas,
+ coalesce(o.condition,'registered') AS condition, o.ready, o.desired AS desired_replicas,
  coalesce(s.version=m.version,false) AS stable
  FROM model_versions m LEFT JOIN observed_deployments o USING(model,version)
  LEFT JOIN stable_routes s ON s.model=m.model ORDER BY m.model,m.version) v"""
