@@ -18,6 +18,7 @@ Run two real models, watch worker reservations and compare measured trials in th
 
 | Local ARM64 experiment | Observed outcome | Scope |
 |---|---|---|
+| Revert a promoted release | **3.04 s and 3.20 s** to confirm v1 on the two gateways | Live embedding requests after a 25% canary and full promotion. [Stage 8 evidence](benchmarks/stage8/README.md) |
 | Abrupt worker loss during inference | **121/121 HTTP 200**, two items retried, loss detected in 187 ms | Two warm replicas, 6 requests/s, 20 seconds. Only 87 responses met 250 ms. [Incident timeline](benchmarks/stage5-arm64/recovery.md) |
 | Fixed four vs. autoscaled one to four | **45.5% fewer ready-replica seconds**, 943 vs. 610 timely predictions | One matched 208-second trace. Both missed the peak target. [Autoscaling report](benchmarks/stage7/README.md) |
 | Deadline-aware batching | At 15 offered/s, **10.03–12.00 timely/s** vs. **13.17–13.90** with batch cap one | Same scheduler and CPU worker. Formation and capacity waits consumed the available budget. [Batching report](benchmarks/stage4-arm64/README.md) |
