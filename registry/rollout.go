@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/jackc/pgx/v5"
 	"regexp"
 	"time"
@@ -170,4 +171,35 @@ func (r *Registry) RolloutHistory(ctx context.Context, model string) (json.RawMe
 	var data json.RawMessage
 	err := r.DB.QueryRow(ctx, "SELECT coalesce(jsonb_agg(result ORDER BY recorded_at),'[]') FROM rollout_operations WHERE model=$1", model).Scan(&data)
 	return data, err
+}
+
+// Hold abandoned observations even when the external traffic observer exits.
+// Revision checks make a concurrent operator decision win without stale writes.
+func (r *Registry) expireObservations(ctx context.Context) error {
+	rows, err := r.DB.Query(ctx, `SELECT r.model,s.revision FROM rollouts r JOIN stable_routes s USING(model)
+ WHERE state='observing' AND r.changed_at < now()-interval '10 minutes'`)
+	if err != nil {
+		return err
+	}
+	var commands []RolloutCommand
+	for rows.Next() {
+		var c RolloutCommand
+		if err := rows.Scan(&c.Model, &c.Expected); err != nil {
+			rows.Close()
+			return err
+		}
+		c.Operation = fmt.Sprintf("lease-expired-%d", c.Expected)
+		c.Action = "decide"
+		commands = append(commands, c)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, c := range commands {
+		if _, err := r.Rollout(ctx, c); err != nil {
+			return err
+		}
+	}
+	return nil
 }

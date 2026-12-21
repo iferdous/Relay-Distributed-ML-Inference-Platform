@@ -71,6 +71,10 @@ func evaluate(samples []CanarySample, rev int64, stable, candidate string, opene
 			a.P95 = durations[i][int(math.Ceil(.95*float64(a.N)))-1]
 		}
 	}
+	if now.Sub(opened) > 10*time.Minute {
+		d.Reason = "observation window expired"
+		return d, nil
+	}
 	if len(gateways) != 2 {
 		return d, nil
 	}
@@ -78,10 +82,6 @@ func evaluate(samples []CanarySample, rev int64, stable, candidate string, opene
 		if now.Sub(at) > 10*time.Second {
 			return d, nil
 		}
-	}
-	if now.Sub(opened) > 10*time.Minute {
-		d.Reason = "observation window expired"
-		return d, nil
 	}
 	if d.Stable.N >= 10 && d.Stable.OK*100 >= 99*d.Stable.N && d.Stable.P95 <= 250 && d.Candidate.N >= 5 && (d.Candidate.N-d.Candidate.OK)*100 >= 80*d.Candidate.N {
 		d.State = "rolled_back"

@@ -66,7 +66,7 @@ func (c *Controller) Cycle(ctx context.Context) error {
 	}
 	write, stop := context.WithTimeout(ctx, 4*time.Second)
 	defer stop()
-	failures = append(failures, c.publish(write))
+	failures = append(failures, c.Registry.expireObservations(write), c.publish(write))
 	return errors.Join(failures...)
 }
 
@@ -121,7 +121,7 @@ func (c *Controller) reconcile(ctx context.Context, intent Intent) error {
 			return err
 		}
 		if tag.RowsAffected() != 0 && ready > 0 && !intent.Retired {
-			_, err = tx.Exec(ctx, "INSERT INTO stable_routes(model,version) VALUES($1,$2) ON CONFLICT(model) DO NOTHING", intent.Model, intent.Version)
+			_, err = tx.Exec(ctx, "INSERT INTO stable_routes(model,version) SELECT $1,$2 WHERE NOT EXISTS (SELECT 1 FROM stable_routes WHERE model=$1) ON CONFLICT(model) DO NOTHING", intent.Model, intent.Version)
 		}
 		return err
 	})

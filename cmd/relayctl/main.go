@@ -33,7 +33,7 @@ func s3() (*registry.S3Store, error) {
 
 func run(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: relayctl migrate|controller|register|deploy|status|wait|activate|retire|routes|fetch")
+		return errors.New("usage: relayctl migrate|controller|register|deploy|status|wait|activate|retire|routes|rollout|rollout-history|fetch")
 	}
 	command := args[0]
 	flags := flag.NewFlagSet(command, flag.ContinueOnError)
