@@ -129,26 +129,26 @@ class Study:
                     math.isfinite(x) and abs(x - y) < 1e-5
                     for x, y in zip(vec, self.golden)
                 )
-                row = dict(
-                    ID=data["request_id"],
-                    Gateway=self.gateways[i],
-                    Revision=int(response.headers.get("X-Relay-Route-Revision", 0)),
-                    Assigned=response.headers.get("X-Relay-Assigned-Version", ""),
-                    Served=served,
-                    Status=response.status,
-                    Correct=correct,
-                )
+                row = {
+                    "ID": data["request_id"],
+                    "Gateway": self.gateways[i],
+                    "Revision": int(response.headers.get("X-Relay-Route-Revision", 0)),
+                    "Assigned": response.headers.get("X-Relay-Assigned-Version", ""),
+                    "Served": served,
+                    "Status": response.status,
+                    "Correct": correct,
+                }
         except (OSError, ValueError, KeyError) as e:
-            row = dict(
-                ID="",
-                Gateway=self.gateways[i],
-                Revision=0,
-                Assigned="",
-                Served="",
-                Status=0,
-                Correct=False,
-                Error=str(e),
-            )
+            row = {
+                "ID": "",
+                "Gateway": self.gateways[i],
+                "Revision": 0,
+                "Assigned": "",
+                "Served": "",
+                "Status": 0,
+                "Correct": False,
+                "Error": str(e),
+            }
         end = self.elapsed()
         row.update(
             At=utc(), Millis=round((end - begin) * 1000, 2), Start=begin, End=end
@@ -157,10 +157,11 @@ class Study:
             self.rows.append(row)
 
     def traffic(self, i):
+        self.stop.wait(i * 0.3)
         while not self.stop.is_set():
             start = time.monotonic()
             self.send(i)
-            self.stop.wait(max(0, 0.25 - time.monotonic() + start))
+            self.stop.wait(max(0, 0.6 - time.monotonic() + start))
 
     def rows_now(self):
         with self.lock:
@@ -195,6 +196,7 @@ class Study:
         def execute():
             result = subprocess.run(
                 [*K, "exec", "-i", "deploy/relay-operator", "--", "/relayctl", *args],
+                check=False,
                 input=json.dumps(samples) if samples is not None else "",
                 capture_output=True,
                 text=True,
@@ -245,8 +247,16 @@ class Study:
         while time.monotonic() < end:
             time.sleep(min(0.5, end - time.monotonic()))
 
-    def run(self, scenario):
-        self.command("prepare")
+    def run(self, scenario, resume_held=False):
+        if not resume_held:
+            self.command("prepare")
+        else:
+            latest = operator("rollout-history", "--model", MODEL)[-1]
+            assert (latest["State"], latest["Candidate"], latest["Revision"]) == (
+                "held",
+                CANDIDATE,
+                self.revision,
+            )
         _, t = self.command("observe")
         self.switched(t)
         if scenario == "healthy":
@@ -257,8 +267,10 @@ class Study:
             self.switched(t)
             kube("rollout", "restart", "deploy/relay-registry")
             kube("rollout", "status", "deploy/relay-registry", "--timeout=90s")
-            self.watch(36)
-            receipt, t = self.command("decide", self.samples())
+            self.watch(5)
+            window = self.elapsed()
+            self.watch(68)
+            receipt, t = self.command("decide", self.samples(window))
             assert receipt["State"] == "promoted", receipt
             self.switched(t, CANDIDATE)
             self.watch(4)
@@ -298,7 +310,7 @@ class Study:
                 selector["spec"]["selector"]["relay.dev/stage8-fault"] = None
                 kube("patch", svc, "--type=merge", "-p", json.dumps(selector))
         self.switched(t, STABLE)
-        self.watch(5)
+        self.watch(8)
         rows = [r for r in self.rows_now() if r["Start"] >= self.events[-1]["t"]]
         assert len(rows) >= 20 and all(
             r["Correct"] and r["Served"] == STABLE and r["Revision"] == self.revision
@@ -311,6 +323,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("scenario", choices=["healthy", "fault"])
     parser.add_argument("output", type=Path)
+    parser.add_argument("--resume-held", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
     operator(
@@ -339,7 +352,7 @@ def main():
         study.record("private-golden", max_abs_difference=diff, gateways=study.gateways)
         tasks = [pool.submit(study.traffic, i) for i in range(2)]
         try:
-            study.run(args.scenario)
+            study.run(args.scenario, args.resume_held)
         finally:
             study.stop.set()
             for task in tasks:
