@@ -60,6 +60,21 @@
                   ]
                 }
               }
+            },
+            "headers": {
+              "X-Relay-Assigned-Version": {
+                "description": "Assigned release when Kubernetes routing resolved. May also be present on an error response.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Relay-Route-Revision": {
+                "description": "Installed route revision used for this assignment. Available in Kubernetes mode.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
             }
           },
           "400": {
@@ -197,6 +212,21 @@
                   "message": "Admission or caller quota is full."
                 }
               }
+            },
+            "headers": {
+              "X-Relay-Assigned-Version": {
+                "description": "Assigned release when Kubernetes routing resolved. May also be present on an error response.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Relay-Route-Revision": {
+                "description": "Installed route revision used for this assignment. Available in Kubernetes mode.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
             }
           },
           "500": {
@@ -249,6 +279,21 @@
                   "message": "Serving capacity is temporarily unavailable."
                 }
               }
+            },
+            "headers": {
+              "X-Relay-Assigned-Version": {
+                "description": "Assigned release when Kubernetes routing resolved. May also be present on an error response.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Relay-Route-Revision": {
+                "description": "Installed route revision used for this assignment. Available in Kubernetes mode.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
             }
           },
           "504": {
@@ -273,6 +318,21 @@
                   "request_id": "req-example",
                   "code": "deadline_exceeded",
                   "message": "The effective request deadline expired."
+                }
+              }
+            },
+            "headers": {
+              "X-Relay-Assigned-Version": {
+                "description": "Assigned release when Kubernetes routing resolved. May also be present on an error response.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Relay-Route-Revision": {
+                "description": "Installed route revision used for this assignment. Available in Kubernetes mode.",
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
                 }
               }
             }

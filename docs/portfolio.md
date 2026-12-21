@@ -40,6 +40,6 @@ Finally, separating control from serving lets cached routes survive a database o
 
 ## Limits and next work
 
-The deployment has a single local failure domain. Version activation exists, while fractional exposure, rollback gates and drift alarms remain planned. Repeat the scaling pair in reversed order on isolated machines, add independent external availability probes, then attach a defensible node cost basis. [Architecture and tradeoffs](architecture.md) · [Stage roadmap](stages/)
+The deployment has a single local failure domain. Weighted canaries and revision-checked rollback are implemented. Drift alarms remain planned. Repeat the scaling pair in reversed order on isolated machines, add independent external availability probes, then attach a defensible node cost basis. [Architecture and tradeoffs](architecture.md) · [Stage roadmap](stages/)
 
 For the GitHub About field use “Distributed ML inference platform featuring deadline-aware batching, replica-aware routing, fault recovery, and Kubernetes-native model deployment.” Suggested topics are `machine-learning`, `distributed-systems`, `mlops`, `inference`, `golang`, `python`, `kubernetes`, `onnx`, `grpc`, `model-serving` and `performance-engineering`. The short display name is Relay. The repository slug and release history remain available at their established locations.

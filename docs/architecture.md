@@ -12,7 +12,7 @@ sequenceDiagram
  participant P as Replica pool
  participant W as Python worker
  C->>G: POST text, optional shorter timeout
- G->>G: Validate bytes and input, resolve stable key
+ G->>G: Validate bytes and input, pin release key
  G->>S: Submit item and caller context
  S->>P: Compatible FIFO prefix
  P->>W: PredictBatch over reserved channel
@@ -77,6 +77,10 @@ sequenceDiagram
 ```
 
 Identical registration is replayable. A failed upload-to-database sequence can leave an unreferenced object. Deployments use generation checks to reject stale writes. First warm activation establishes the stable release, and later explicit activation retains the predecessor. During Kubernetes API loss gateways allow 20 seconds of cached discovery. PostgreSQL and artifact PVCs are single-instance lab services. [Registry](../registry/database.go) · [Reconciler](../registry/controller.go) · [Discovery](../cluster/discovery.go)
+
+## Release traffic
+
+Each per-model snapshot names a stable release, optional candidate, integer weight and revision. The gateway hashes its own request ID, pins the selected key and returns the revision. Applying a newer snapshot changes future assignments. Candidate eligibility expires six seconds after the route read. A promoted release becomes cached stable, so a disconnected gateway may require Service removal during a revert. [Decision policy and recovery](../deploy/stage8/README.md)
 
 ## Autoscaling and observation
 

@@ -53,7 +53,7 @@ flowchart LR
 
 ## Request lifecycle
 
-The gateway validates the input and resolves a stable release. The scheduler groups items by model, version, schema and tensor width. A reservation holds a compatible worker slot while Python tokenizes and executes the ONNX graph. Go checks reply identity and output before delivering each result under the original deadline. [Implementation diagrams](docs/architecture.md)
+The gateway validates the input and pins a release using the current routing revision. The scheduler groups items by model, version, schema and tensor width. A reservation holds a compatible worker slot while Python tokenizes and executes the ONNX graph. Go checks reply identity and output before delivering each result under the original deadline. [Implementation diagrams](docs/architecture.md)
 
 ## Quick start
 
@@ -105,7 +105,7 @@ Go, Python, gRPC and ONNX Runtime serve requests. PostgreSQL and SeaweedFS persi
 
 ## Development roadmap
 
-Stages 1–7 ship the serving path through autoscaling. [Canary routing](docs/stages/08-canary-rollouts-and-rollback.md), [drift monitoring](docs/stages/09-model-drift-monitoring.md) and the [final cost and reliability study](docs/stages/10-benchmarks-cost-and-showcase.md) remain planned. The current cost proxy is ready-replica time on a fixed host.
+Stages 1–8 ship the serving path through autoscaling and [weighted canary rollouts](deploy/stage8/README.md). [Drift monitoring](docs/stages/09-model-drift-monitoring.md) and the [final cost and reliability study](docs/stages/10-benchmarks-cost-and-showcase.md) remain planned. The current cost proxy is ready-replica time on a fixed host.
 
 ## Detailed documentation
 

@@ -59,7 +59,7 @@ const descriptions: Record<View, string> = {
   Workers:
     "Per-process execution, readiness and resource consumption from Prometheus.",
   Playground:
-    "Submit text to the stable release and inspect the gateway response.",
+    "Submit text and inspect the release selected by the gateway.",
   "Benchmark lab":
     "Compare measured trials from the same workload and serving topology.",
   "System visualizer":
@@ -345,7 +345,7 @@ function playground(body: HTMLElement, signal: AbortSignal) {
   body.innerHTML =
     box(
       "Prediction request",
-      `<form><div class="filters">${select("Model", "model", ["sentiment", "embedding"], "sentiment")}<p>Release selection · stable at ingress</p></div><label for="input">Input text</label><textarea id="input" rows="4" required maxlength="4096">The service was excellent.</textarea><button>Run inference</button></form>`,
+      `<form><div class="filters">${select("Model", "model", ["sentiment", "embedding"], "sentiment")}<p>Release selection · pinned at ingress</p></div><label for="input">Input text</label><textarea id="input" rows="4" required maxlength="4096">The service was excellent.</textarea><button>Run inference</button></form>`,
     ) +
     box(
       "Gateway response",

@@ -12,4 +12,6 @@ The reference deployment binds to loopback. Set the gateway's `--api-token-file`
 
 ## Kubernetes embeddings
 
-`POST /v1/models/embedding/predict` takes the same JSON text input as sentiment. The response identifies the stable embedding release and returns `prediction.dimensions` and `prediction.embedding`. The vector has 384 components and unit L2 norm, so dot products between the returned vectors give cosine similarity. The embedding MiniLM adapter uses masked mean pooling and the worker's existing fixed 128-token input policy. See the [Kubernetes serving guide](../deploy/stage6/README.md).
+`POST /v1/models/embedding/predict` takes the same JSON text input as sentiment. The response identifies the served embedding release and returns `prediction.dimensions` and `prediction.embedding`. The vector has 384 components and unit L2 norm, so dot products between the returned vectors give cosine similarity. The embedding MiniLM adapter uses masked mean pooling and the worker's existing fixed 128-token input policy. See the [Kubernetes serving guide](../deploy/stage6/README.md).
+
+Kubernetes gateways expose the assigned release and revision in response headers after route selection. The response body identifies the verified served release on success. During a canary, assignment is pinned across queueing and retries. [Rollout controls](../deploy/stage8/README.md)

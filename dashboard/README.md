@@ -9,7 +9,7 @@ The TypeScript frontend compiles to a single ES module. Browser-native fetch, SV
 | GET `/api/live` | An evaluation timestamp, five-minute throughput history as timestamp/value pairs, and instant samples with named series, original Prometheus labels and nullable numeric values. |
 | GET `/api/models` | Immutable model/version, digest, precision, schema, runtime profile, stable flag and observed readiness from the local registry. Includes registered releases without a deployment. |
 | GET `/api/events` | Up to twelve recent namespace events ordered by time, with reason and object name. Kubernetes events expire. |
-| POST `/api/predict/{model}` | Same JSON body, status and response as the gateway for sentiment or embedding. Client specifies the adapter, gateway selects the stable version. |
+| POST `/api/predict/{model}` | Same JSON body, status and response as the gateway for sentiment or embedding. Client specifies the adapter, gateway pins the serving version at ingress. |
 
 Live observation endpoints cache responses for five seconds. Navigating away aborts the browser request. Errors are visible and live views poll again after five seconds. Non-finite Prometheus values serialize as null. Every live statistic is measured, and model assignments are taken from the worker's scrape labels. A missing worker scrape can hide a process. Gateway queues are shared by compatible version and cannot be attributed to an individual worker before reservation.
 
