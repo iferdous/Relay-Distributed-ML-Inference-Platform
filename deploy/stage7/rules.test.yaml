@@ -64,3 +64,22 @@ tests:
       - expr: relay_stage7:pressure_items
         eval_time: 20s
         exp_samples: []
+  - interval: 2s
+    input_series:
+      - series: 'relay_canary_route_fresh{job="relay-gateways",instance="isolated"}'
+        values: '0+0x10'
+      - series: 'relay_route_revision{job="relay-gateways",instance="isolated",model="embedding"}'
+        values: '20+0x10'
+      - series: 'relay_route_revision{job="relay-gateways",instance="connected",model="embedding"}'
+        values: '21+0x10'
+    alert_rule_test:
+      - eval_time: 12s
+        alertname: RelayRouteLeaseExpired
+        exp_alerts:
+          - exp_labels: {severity: warning, job: relay-gateways, instance: isolated}
+            exp_annotations: {summary: "Gateway has lost its candidate routing lease"}
+      - eval_time: 12s
+        alertname: RelayRouteRevisionDiverged
+        exp_alerts:
+          - exp_labels: {severity: warning, model: embedding}
+            exp_annotations: {summary: "Gateway release revisions have not converged"}
