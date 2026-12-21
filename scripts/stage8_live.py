@@ -272,7 +272,7 @@ class Study:
             self.watch(68)
             receipt, t = self.command("decide", self.samples(window))
             if receipt["State"] != "promoted":
-                self.switched(t,STABLE)
+                self.switched(t, STABLE)
                 raise RuntimeError(f"Release did not qualify: {receipt}")
             self.switched(t, CANDIDATE)
             self.watch(4)

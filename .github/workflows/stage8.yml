@@ -1,0 +1,52 @@
+name: Stage 8 canary recovery
+on:
+  push:
+    paths: &paths ['cluster/**', 'gateway/**', 'registry/**', 'cmd/**', 'scripts/*stage8*', '.github/workflows/stage8.yml']
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.12'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: go test -race ./... && go vet ./...
+      - name: Bootstrap the disposable kind cluster
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fLsS --retry 3 https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64 -o "$RUNNER_TEMP/bin/kind"
+          chmod +x "$RUNNER_TEMP/bin/kind"
+          export PATH="$RUNNER_TEMP/bin:$PATH"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          bash scripts/stage6_up.sh
+          python -m pip install -r proto/requirements.txt
+      - name: Register the pinned embedding and warm baseline replicas
+        run: |
+          python -m worker.bundle --manifest fixtures/embedding/manifest.json --dest .relay/models/embedding-v1
+          python -m scripts.stage6_pack --bundle .relay/models/embedding-v1 --manifest fixtures/embedding/manifest.json --output .relay/stage6/embedding.tar
+          export KUBECONFIG="$PWD/.relay/stage6/kubeconfig"
+          kubectl -n relay-stage6 exec -i deploy/relay-operator -- /relayctl register --model embedding < .relay/stage6/embedding.tar
+          kubectl -n relay-stage6 exec deploy/relay-operator -- /relayctl deploy --model embedding --replicas 1
+          kubectl -n relay-stage6 exec deploy/relay-operator -- /relayctl wait --model embedding
+      - name: Withdraw candidate endpoints during live predictions
+        run: |
+          PYTHONPATH=. python scripts/stage8_live.py fault .relay/stage8/ci
+          python scripts/audit_stage8.py .relay/stage8/ci
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: canary-recovery
+          include-hidden-files: true
+          path: .relay/stage8/ci
+      - if: always()
+        run: kind delete cluster --name relay-stage6
