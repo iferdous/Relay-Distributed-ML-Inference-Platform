@@ -271,7 +271,9 @@ class Study:
             window = self.elapsed()
             self.watch(68)
             receipt, t = self.command("decide", self.samples(window))
-            assert receipt["State"] == "promoted", receipt
+            if receipt["State"] != "promoted":
+                self.switched(t,STABLE)
+                raise RuntimeError(f"Release did not qualify: {receipt}")
             self.switched(t, CANDIDATE)
             self.watch(4)
             receipt, t = self.command("rollback")
@@ -341,7 +343,7 @@ def main():
         "--version",
         CANDIDATE,
         "--replicas",
-        "1",
+        "2",
         "--actor",
         "stage8",
     )
