@@ -16,3 +16,9 @@ docker build -f registry/Dockerfile -t "relay-registry:$tag" .
 "${lab[@]}" set image deploy/relay-operator "operator=relay-registry:$tag"
 "${lab[@]}" rollout status deploy/relay-operator --timeout=150s
 "${lab[@]}" exec deploy/relay-operator -- /relayctl migrate
+
+if "${lab[@]}" get deploy relay-prometheus >/dev/null 2>&1; then
+  "${lab[@]}" apply --server-side -f deploy/stage7/monitoring.yaml
+  "${lab[@]}" rollout restart deploy/relay-prometheus
+  "${lab[@]}" rollout status deploy/relay-prometheus --timeout=120s
+fi

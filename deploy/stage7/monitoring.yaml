@@ -104,6 +104,18 @@ data:
               + sum(avg_over_time(relay_model_inflight_items{job="relay-gateways",model="sentiment",version="v1"}[10s])
                 and on(instance) relay_stage7:covered_gateways))
               and on() relay_stage7:scrape_complete
+      - name: relay-release-routing
+        rules:
+          - alert: RelayRouteLeaseExpired
+            expr: relay_canary_route_fresh{job="relay-gateways"} == 0
+            for: 4s
+            labels: {severity: warning}
+            annotations: {summary: "Gateway has lost its candidate routing lease"}
+          - alert: RelayRouteRevisionDiverged
+            expr: max by (model) (relay_route_revision{job="relay-gateways"}) != min by (model) (relay_route_revision{job="relay-gateways"})
+            for: 8s
+            labels: {severity: warning}
+            annotations: {summary: "Gateway release revisions have not converged"}
 ---
 apiVersion: v1
 kind: Service
