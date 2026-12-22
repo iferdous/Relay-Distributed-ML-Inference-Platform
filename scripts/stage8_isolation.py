@@ -10,6 +10,12 @@ from stage6_e2e import eventually, forward, kube, names
 from stage8_live import CANDIDATE, MODEL, STABLE, Study, operator, private_check
 
 TEST = "relay-stage8-isolated"
+SERVING_LABEL = "relay.dev/stage8-serving"
+
+
+def select_serving(value):
+    patch = {"spec": {"selector": {SERVING_LABEL: value}}}
+    kube("patch", "svc/relay-gateway", "--type=merge", "-p", json.dumps(patch))
 
 
 def bind():
@@ -27,7 +33,11 @@ def gateway_pair():
     deploy = json.loads(kube("get", "deploy/relay-gateway", "-o", "json"))
     if deploy["spec"]["replicas"] != 2 or len(names("relay.dev/role=gateway")) != 2:
         raise RuntimeError("Isolation drill requires the original two-gateway lab")
+    svc = json.loads(kube("get", "svc/relay-gateway", "-o", "json"))
+    if SERVING_LABEL in svc["spec"]["selector"]:
+        raise RuntimeError("A prior isolation drill still owns the Service selector")
     template = deploy["spec"]["template"]
+    template["metadata"]["labels"][SERVING_LABEL] = "enabled"
     template["spec"]["serviceAccountName"] = TEST
     pod = {
         "apiVersion": "v1",
@@ -54,6 +64,19 @@ def gateway_pair():
             lambda: len(names("relay.dev/role=gateway")) == 2,
             "normal pool did not resize",
         )
+        kube(
+            "label",
+            "pod",
+            "-l",
+            "relay.dev/role=gateway",
+            f"{SERVING_LABEL}=enabled",
+            "--overwrite",
+        )
+        cleanup.callback(
+            kube, "label", "pod", "-l", "relay.dev/role=gateway", SERVING_LABEL + "-"
+        )
+        select_serving("enabled")
+        cleanup.callback(select_serving, None)
         yield
 
 
@@ -118,7 +141,7 @@ def experiment(s):
         if r["Start"] >= start and r["Gateway"] == TEST and r["Served"] == CANDIDATE
     ]
     assert observed, "expected direct evidence of stale promoted traffic"
-    kube("label", "pod", TEST, "relay.dev/role=isolated", "--overwrite")
+    kube("label", "pod", TEST, SERVING_LABEL + "=disabled", "--overwrite")
     eventually(
         lambda: in_service() == {survivor},
         "stale gateway still eligible for Service traffic",
@@ -137,8 +160,9 @@ def experiment(s):
         r["Correct"] and r["Served"] == STABLE for r in survivor_rows
     )
     bind()
+    s.record("discovery-restored")
     s.switched(start, STABLE)
-    kube("label", "pod", TEST, "relay.dev/role=gateway", "--overwrite")
+    kube("label", "pod", TEST, SERVING_LABEL + "=enabled", "--overwrite")
     eventually(
         lambda: in_service() == set(s.gateways),
         "restored gateway did not rejoin the Service",
