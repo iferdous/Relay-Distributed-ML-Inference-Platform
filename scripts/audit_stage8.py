@@ -26,6 +26,24 @@ def audit(directory):
         "gateways": gateways,
         "transitions": [],
     }
+    fault = next(
+        (e for e in events if e["label"] == "candidate-endpoints-withdrawn"), None
+    )
+    suppression = next(
+        (e for e in events if e["label"] == "stale-canary-suppressed"), None
+    )
+    if suppression:
+        cut = next(e["t"] for e in events if e["label"] == "discovery-disconnected")
+        stale = [
+            r
+            for r in rows
+            if r["Gateway"] == "relay-stage8-isolated"
+            and r["Start"] >= cut + 7
+            and r["End"] <= suppression["t"]
+        ]
+        assert len(stale) == suppression["stable"]
+        assert all(r["Assigned"] == "v1" and r["Correct"] for r in stale)
+        report["stale_canary_stable_responses"] = len(stale)
     for e in events:
         if "receipt" not in e:
             continue
@@ -93,6 +111,27 @@ def audit(directory):
                 if len(times) == 2
                 else None
             )
+        if fault and state == "rolled_back":
+            summary["fault_to_command_s"] = round(e["begin"] - fault["t"], 4)
+            if summary["all_confirmed_s"] is not None:
+                summary["fault_to_all_confirmed_s"] = round(
+                    summary["fault_to_command_s"] + summary["all_confirmed_s"], 4
+                )
+        if state == "rolled_back":
+            excluded = next(
+                (
+                    point
+                    for point in events
+                    if point["label"] == "removed-from-service"
+                    and point["t"] > e["begin"]
+                ),
+                None,
+            )
+            if excluded:
+                summary["service_convergence_s"] = excluded["since_command"]
+                summary["isolated_old_version_replies_before_exclusion"] = excluded[
+                    "old_version_responses"
+                ]
         report["transitions"].append(summary)
     return report
 
