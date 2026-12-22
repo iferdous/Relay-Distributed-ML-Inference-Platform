@@ -1,0 +1,570 @@
+{
+  "healthy-1": {
+    "requests": 318,
+    "http": {
+      "200": 303,
+      "503": 2,
+      "504": 11,
+      "0": 1,
+      "429": 1
+    },
+    "gateways": [
+      "relay-gateway-67fb99d579-mjk9n",
+      "relay-gateway-67fb99d579-zs4pq"
+    ],
+    "transitions": [
+      {
+        "state": "held",
+        "revision": 43052,
+        "reason": "insufficient samples or telemetry",
+        "decision": {
+          "State": "held",
+          "Reason": "insufficient samples or telemetry",
+          "Stable": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          },
+          "Candidate": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          }
+        },
+        "command_round_trip_s": 0.1005
+      },
+      {
+        "state": "held",
+        "revision": 43150,
+        "reason": "stable control unhealthy",
+        "decision": {
+          "State": "held",
+          "Reason": "stable control unhealthy",
+          "Stable": {
+            "N": 209,
+            "OK": 204,
+            "P95": 290.6
+          },
+          "Candidate": {
+            "N": 63,
+            "OK": 62,
+            "P95": 211
+          }
+        },
+        "command_round_trip_s": 0.1319
+      }
+    ]
+  },
+  "healthy-2": {
+    "requests": 272,
+    "http": {
+      "200": 271,
+      "504": 1
+    },
+    "gateways": [
+      "relay-gateway-67fb99d579-mjk9n",
+      "relay-gateway-67fb99d579-zs4pq"
+    ],
+    "transitions": [
+      {
+        "state": "held",
+        "revision": 43251,
+        "reason": "insufficient samples or telemetry",
+        "decision": {
+          "State": "held",
+          "Reason": "insufficient samples or telemetry",
+          "Stable": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          },
+          "Candidate": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          }
+        },
+        "command_round_trip_s": 0.0981
+      },
+      {
+        "state": "rolled_back",
+        "revision": 43478,
+        "reason": "candidate release gate failed",
+        "decision": {
+          "State": "rolled_back",
+          "Reason": "candidate release gate failed",
+          "Stable": {
+            "N": 176,
+            "OK": 175,
+            "P95": 102.4
+          },
+          "Candidate": {
+            "N": 50,
+            "OK": 50,
+            "P95": 228.8
+          }
+        },
+        "command_round_trip_s": 0.2614,
+        "gateways": {},
+        "all_confirmed_s": null
+      }
+    ]
+  },
+  "matched-healthy": {
+    "requests": 333,
+    "http": {
+      "200": 333
+    },
+    "gateways": [
+      "relay-gateway-76bc88dd78-mllgw",
+      "relay-gateway-76bc88dd78-ns4vt"
+    ],
+    "transitions": [
+      {
+        "state": "held",
+        "revision": 44022,
+        "reason": "insufficient samples or telemetry",
+        "decision": {
+          "State": "held",
+          "Reason": "insufficient samples or telemetry",
+          "Stable": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          },
+          "Candidate": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          }
+        },
+        "command_round_trip_s": 0.3054
+      },
+      {
+        "state": "promoted",
+        "revision": 44024,
+        "reason": "paired success and latency gates passed",
+        "decision": {
+          "State": "promoted",
+          "Reason": "paired success and latency gates passed",
+          "Stable": {
+            "N": 170,
+            "OK": 170,
+            "P95": 55.3
+          },
+          "Candidate": {
+            "N": 55,
+            "OK": 55,
+            "P95": 84.8
+          }
+        },
+        "command_round_trip_s": 0.1345,
+        "gateways": {
+          "relay-gateway-76bc88dd78-mllgw": {
+            "first_confirmed_s": 4.5523,
+            "old_version_assignments_from_requests_started_after_command": 4,
+            "old_version_successes_straddling_command": 0
+          },
+          "relay-gateway-76bc88dd78-ns4vt": {
+            "first_confirmed_s": 3.7067,
+            "old_version_assignments_from_requests_started_after_command": 4,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": 4.5523
+      },
+      {
+        "state": "rolled_back",
+        "revision": 44025,
+        "reason": "operator rollback",
+        "decision": {
+          "State": "",
+          "Reason": "",
+          "Stable": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          },
+          "Candidate": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          }
+        },
+        "command_round_trip_s": 0.122,
+        "gateways": {
+          "relay-gateway-76bc88dd78-mllgw": {
+            "first_confirmed_s": 3.1976,
+            "old_version_assignments_from_requests_started_after_command": 5,
+            "old_version_successes_straddling_command": 0
+          },
+          "relay-gateway-76bc88dd78-ns4vt": {
+            "first_confirmed_s": 3.0373,
+            "old_version_assignments_from_requests_started_after_command": 4,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": 3.1976
+      }
+    ]
+  },
+  "matched-fault": {
+    "requests": 70,
+    "http": {
+      "200": 60,
+      "503": 10
+    },
+    "gateways": [
+      "relay-gateway-76bc88dd78-mllgw",
+      "relay-gateway-76bc88dd78-ns4vt"
+    ],
+    "transitions": [
+      {
+        "state": "rolled_back",
+        "revision": 44029,
+        "reason": "candidate-specific severe failures",
+        "decision": {
+          "State": "rolled_back",
+          "Reason": "candidate-specific severe failures",
+          "Stable": {
+            "N": 10,
+            "OK": 10,
+            "P95": 56
+          },
+          "Candidate": {
+            "N": 5,
+            "OK": 0,
+            "P95": 7.2
+          }
+        },
+        "command_round_trip_s": 0.1444,
+        "gateways": {
+          "relay-gateway-76bc88dd78-mllgw": {
+            "first_confirmed_s": 3.5877,
+            "old_version_assignments_from_requests_started_after_command": 3,
+            "old_version_successes_straddling_command": 0
+          },
+          "relay-gateway-76bc88dd78-ns4vt": {
+            "first_confirmed_s": 2.6816,
+            "old_version_assignments_from_requests_started_after_command": 2,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": 3.5877,
+        "fault_to_command_s": 4.4804,
+        "fault_to_all_confirmed_s": 8.0681
+      }
+    ]
+  },
+  "linux-ci": {
+    "requests": 75,
+    "http": {
+      "200": 67,
+      "503": 8
+    },
+    "gateways": [
+      "relay-gateway-5cd997bbd8-5t8kd",
+      "relay-gateway-5cd997bbd8-scz78"
+    ],
+    "transitions": [
+      {
+        "state": "rolled_back",
+        "revision": 4,
+        "reason": "candidate-specific severe failures",
+        "decision": {
+          "State": "rolled_back",
+          "Reason": "candidate-specific severe failures",
+          "Stable": {
+            "N": 20,
+            "OK": 20,
+            "P95": 47.4
+          },
+          "Candidate": {
+            "N": 5,
+            "OK": 0,
+            "P95": 5.6
+          }
+        },
+        "command_round_trip_s": 0.1568,
+        "gateways": {
+          "relay-gateway-5cd997bbd8-5t8kd": {
+            "first_confirmed_s": 3.3018,
+            "old_version_assignments_from_requests_started_after_command": 1,
+            "old_version_successes_straddling_command": 0
+          },
+          "relay-gateway-5cd997bbd8-scz78": {
+            "first_confirmed_s": 3.6017,
+            "old_version_assignments_from_requests_started_after_command": 2,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": 3.6017,
+        "fault_to_command_s": 7.3843,
+        "fault_to_all_confirmed_s": 10.986
+      }
+    ]
+  },
+  "linux-ci-repeat": {
+    "requests": 81,
+    "http": {
+      "200": 73,
+      "503": 8
+    },
+    "gateways": [
+      "relay-gateway-5cd997bbd8-8dsds",
+      "relay-gateway-5cd997bbd8-nv8t8"
+    ],
+    "transitions": [
+      {
+        "state": "rolled_back",
+        "revision": 4,
+        "reason": "candidate-specific severe failures",
+        "decision": {
+          "State": "rolled_back",
+          "Reason": "candidate-specific severe failures",
+          "Stable": {
+            "N": 19,
+            "OK": 19,
+            "P95": 31.2
+          },
+          "Candidate": {
+            "N": 5,
+            "OK": 0,
+            "P95": 3.7
+          }
+        },
+        "command_round_trip_s": 0.1042,
+        "gateways": {
+          "relay-gateway-5cd997bbd8-8dsds": {
+            "first_confirmed_s": 3.5442,
+            "old_version_assignments_from_requests_started_after_command": 2,
+            "old_version_successes_straddling_command": 0
+          },
+          "relay-gateway-5cd997bbd8-nv8t8": {
+            "first_confirmed_s": 3.8566,
+            "old_version_assignments_from_requests_started_after_command": 1,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": 3.8566,
+        "fault_to_command_s": 7.1609,
+        "fault_to_all_confirmed_s": 11.0175
+      }
+    ]
+  },
+  "isolation": {
+    "requests": 319,
+    "http": {
+      "200": 303,
+      "504": 9,
+      "503": 7
+    },
+    "gateways": [
+      "relay-gateway-76bc88dd78-mllgw",
+      "relay-stage8-isolated"
+    ],
+    "transitions": [
+      {
+        "state": "held",
+        "revision": 44033,
+        "reason": "stable control unhealthy",
+        "decision": {
+          "State": "held",
+          "Reason": "stable control unhealthy",
+          "Stable": {
+            "N": 174,
+            "OK": 159,
+            "P95": 541.9
+          },
+          "Candidate": {
+            "N": 46,
+            "OK": 45,
+            "P95": 158.5
+          }
+        },
+        "command_round_trip_s": 0.1109
+      },
+      {
+        "state": "rolled_back",
+        "revision": 44034,
+        "reason": "operator rollback",
+        "decision": {
+          "State": "",
+          "Reason": "",
+          "Stable": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          },
+          "Candidate": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          }
+        },
+        "command_round_trip_s": 0.0914,
+        "gateways": {},
+        "all_confirmed_s": null
+      }
+    ],
+    "stale_canary_stable_responses": 11
+  },
+  "isolation-repeat": {
+    "requests": 377,
+    "http": {
+      "200": 348,
+      "503": 29
+    },
+    "gateways": [
+      "relay-gateway-6b47975b6b-hmp62",
+      "relay-stage8-isolated"
+    ],
+    "transitions": [
+      {
+        "state": "promoted",
+        "revision": 44038,
+        "reason": "paired success and latency gates passed",
+        "decision": {
+          "State": "promoted",
+          "Reason": "paired success and latency gates passed",
+          "Stable": {
+            "N": 160,
+            "OK": 160,
+            "P95": 60.3
+          },
+          "Candidate": {
+            "N": 63,
+            "OK": 63,
+            "P95": 62.2
+          }
+        },
+        "command_round_trip_s": 0.1048,
+        "gateways": {
+          "relay-gateway-6b47975b6b-hmp62": {
+            "first_confirmed_s": 3.4117,
+            "old_version_assignments_from_requests_started_after_command": 3,
+            "old_version_successes_straddling_command": 0
+          },
+          "relay-stage8-isolated": {
+            "first_confirmed_s": 3.8322,
+            "old_version_assignments_from_requests_started_after_command": 3,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": 3.8322
+      },
+      {
+        "state": "rolled_back",
+        "revision": 44039,
+        "reason": "operator rollback",
+        "decision": {
+          "State": "",
+          "Reason": "",
+          "Stable": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          },
+          "Candidate": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          }
+        },
+        "command_round_trip_s": 0.1258,
+        "gateways": {
+          "relay-gateway-6b47975b6b-hmp62": {
+            "first_confirmed_s": 5.3955,
+            "old_version_assignments_from_requests_started_after_command": 6,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": null,
+        "service_convergence_s": 5.5534,
+        "isolated_old_version_replies_before_exclusion": 6
+      }
+    ],
+    "stale_canary_stable_responses": 9
+  },
+  "isolation-selector": {
+    "requests": 306,
+    "http": {
+      "200": 306
+    },
+    "gateways": [
+      "relay-gateway-6b47975b6b-hmp62",
+      "relay-stage8-isolated"
+    ],
+    "transitions": [
+      {
+        "state": "promoted",
+        "revision": 44043,
+        "reason": "paired success and latency gates passed",
+        "decision": {
+          "State": "promoted",
+          "Reason": "paired success and latency gates passed",
+          "Stable": {
+            "N": 155,
+            "OK": 155,
+            "P95": 62.2
+          },
+          "Candidate": {
+            "N": 67,
+            "OK": 67,
+            "P95": 62
+          }
+        },
+        "command_round_trip_s": 0.1025,
+        "gateways": {
+          "relay-gateway-6b47975b6b-hmp62": {
+            "first_confirmed_s": 2.62,
+            "old_version_assignments_from_requests_started_after_command": 2,
+            "old_version_successes_straddling_command": 0
+          },
+          "relay-stage8-isolated": {
+            "first_confirmed_s": 3.0559,
+            "old_version_assignments_from_requests_started_after_command": 3,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": 3.0559
+      },
+      {
+        "state": "rolled_back",
+        "revision": 44044,
+        "reason": "operator rollback",
+        "decision": {
+          "State": "",
+          "Reason": "",
+          "Stable": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          },
+          "Candidate": {
+            "N": 0,
+            "OK": 0,
+            "P95": 0
+          }
+        },
+        "command_round_trip_s": 0.1164,
+        "gateways": {
+          "relay-gateway-6b47975b6b-hmp62": {
+            "first_confirmed_s": 1.1385,
+            "old_version_assignments_from_requests_started_after_command": 1,
+            "old_version_successes_straddling_command": 0
+          },
+          "relay-stage8-isolated": {
+            "first_confirmed_s": 5.8534,
+            "old_version_assignments_from_requests_started_after_command": 6,
+            "old_version_successes_straddling_command": 0
+          }
+        },
+        "all_confirmed_s": 5.8534,
+        "service_convergence_s": 1.2551,
+        "isolated_old_version_replies_before_exclusion": 1
+      }
+    ],
+    "stale_canary_stable_responses": 8
+  }
+}
