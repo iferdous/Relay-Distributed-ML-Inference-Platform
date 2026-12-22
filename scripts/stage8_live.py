@@ -89,13 +89,14 @@ def private_check(out):
 
 
 class Study:
-    def __init__(self, out, gateways, addresses, golden):
+    def __init__(self, out, gateways, addresses, golden, *, interval=0.6):
         self.out, self.gateways, self.addresses, self.golden = (
             out,
             gateways,
             addresses,
             golden,
         )
+        self.interval = interval
         self.rows = []
         self.lock = threading.Lock()
         self.stop = threading.Event()
@@ -157,11 +158,11 @@ class Study:
             self.rows.append(row)
 
     def traffic(self, i):
-        self.stop.wait(i * 0.3)
+        self.stop.wait(i * self.interval / 2)
         while not self.stop.is_set():
             start = time.monotonic()
             self.send(i)
-            self.stop.wait(max(0, 0.6 - time.monotonic() + start))
+            self.stop.wait(max(0, self.interval - time.monotonic() + start))
 
     def rows_now(self):
         with self.lock:

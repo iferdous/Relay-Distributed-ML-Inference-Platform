@@ -103,7 +103,7 @@ def experiment(s):
         "gateway never rejoined the canary",
     )
     window = s.elapsed()
-    s.watch(68)
+    s.watch(95)
     result, start = s.command("decide", s.samples(window))
     assert result["State"] == "promoted", result
     s.switched(start, CANDIDATE)
@@ -157,8 +157,10 @@ def main():
         forward(out) as addresses,
         ThreadPoolExecutor(max_workers=2) as pool,
     ):
-        s = Study(out, names("relay.dev/role=gateway"), addresses, golden)
-        s.record("pair", gateways=s.gateways)
+        s = Study(
+            out, names("relay.dev/role=gateway"), addresses, golden, interval=0.85
+        )
+        s.record("pair", gateways=s.gateways, per_gateway_interval_s=s.interval)
         jobs = [pool.submit(s.traffic, i) for i in range(2)]
         try:
             experiment(s)
@@ -171,11 +173,16 @@ def main():
             )
             # On a failed drill always restore stable before removing the lab pod.
             history = operator("rollout-history", "--model", MODEL)
-            if history and history[-1]["State"] in (
-                "observing",
-                "held",
-                "promoted",
-                "preparing",
+            if (
+                history
+                and history[-1]["Operation"].startswith(s.prefix + "-")
+                and history[-1]["State"]
+                in (
+                    "observing",
+                    "held",
+                    "promoted",
+                    "preparing",
+                )
             ):
                 s.command("rollback")
 
