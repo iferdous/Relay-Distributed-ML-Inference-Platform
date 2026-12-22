@@ -45,13 +45,13 @@ def gateway_pair():
         "metadata": {"name": TEST, "labels": template["metadata"]["labels"]},
         "spec": template["spec"],
     }
-    with ExitStack() as cleanup:
+    with ExitStack() as cleanup, ExitStack() as pod_lifecycle:
         kube("create", "serviceaccount", TEST)
         cleanup.callback(kube, "delete", "serviceaccount", TEST)
         bind()
         cleanup.callback(kube, "delete", "rolebinding", TEST, "--ignore-not-found")
         kube("create", "-f", "-", input=json.dumps(pod))
-        cleanup.callback(kube, "delete", "pod", TEST, "--ignore-not-found")
+        pod_lifecycle.callback(kube, "delete", "pod", TEST, "--ignore-not-found")
         kube("wait", "--for=condition=Ready", "pod/" + TEST, "--timeout=90s")
         kube("scale", "deploy/relay-gateway", "--replicas=1")
 
