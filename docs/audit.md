@@ -10,3 +10,5 @@ Baseline revision `58b12bd` contains 134 commits through Stage 7. The audit trac
 | Evidence boundary | One host, synthetic text, FP32 CPU serving. No production traffic, measured monthly uptime or cloud bill. The Stage 4 CPU comparison regressed under several loads. |
 
 The showcase adds a loopback observer outside both serving planes. Review concerns included unbounded UI history, accidentally forwarding arbitrary requests to cluster services, conflating all-outcome latency with successful latency and representing lost telemetry as zero. The console limits queries and response sizes and preserves missing values. The data plane retains its existing smoke, race, deadline, protocol, cancellation and lifecycle tests. There is no repository-wide license file. Upstream model terms are recorded in their manifests.
+
+Stage 8 adds weighted canary routing and operator-verified rollback to the historical baseline above. [Stage 8 evidence](../benchmarks/stage8/README.md)

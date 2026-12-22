@@ -46,12 +46,22 @@ Reverting a previously promoted version has a different failure case. An isolate
 | Revert after promotion while a gateway is isolated | The stale gateway is removed from serving traffic until it acknowledges the rollback. Probe the remaining path and report any reduced capacity. |
 | Rollout controller restarts | The existing revision and decision history reconcile correctly. No duplicate promotion or older snapshot overwrites it. |
 
-## Verify before advancing
+## Implementation and verification
 
-- [ ] Version selection, response metadata, batch compatibility, retries and version-specific metrics agree.
-- [ ] A healthy candidate promotes and a faulty candidate rolls back under controlled load. Stable capacity can absorb the restored traffic.
-- [ ] Sparse or missing signals prevent promotion, and stale gateways have a tested candidate-admission limit.
-- [ ] An operator can recover using the CLI and relate every transition to a metric, threshold, sample count and timestamp.
+The registry persists a single rollout per model with revision checks, replayable operation IDs, and the observed policy decision. The gateways assign 0–99.99% candidate traffic in basis points using their own request IDs. Assigned version and revision are visible even on downstream errors. Both variants remain pinned through batching and retries.
+
+The paired ARM64 lab promoted a 25% embedding canary after **55/55 candidate and 170/170 stable** predictions matched the golden response. The two gateways reverted a full promotion in **3.04 s and 3.20 s**. When the candidate lost its endpoints, the decision gate rolled back in **2.68 s and 3.59 s** from invocation. The corresponding interval from fault initiation to both confirmations was **8.07 s**. Linux CI ran its own candidate-failure drill.
+
+Sparse evidence and an unhealthy control held promotion. The isolation drill confirmed fail-closed candidate admission after the short route lease. After promotion, the lab excluded a stale gateway from the Service and required a direct v1 response under the rollback revision before readmitting it. The measured timings use predictions directed to each gateway.
+
+[Operator runbook](../../deploy/stage8/README.md) · [Measurements and raw traces](../../benchmarks/stage8/README.md)
+
+## Verified before advancing
+
+- [x] Version selection, response metadata, batch compatibility, retries and version-specific metrics agree.
+- [x] A healthy candidate promotes and a faulty candidate rolls back under controlled load. Stable capacity can absorb the restored traffic.
+- [x] Sparse or missing signals prevent promotion, and stale gateways have a tested candidate-admission limit.
+- [x] An operator can recover using the CLI and relate every transition to a metric, threshold, sample count and timestamp.
 
 **Keep.** Versioned rollout state, policy and benchmark trace, demonstration outputs, and a recovery runbook with manual controls. Stage 9 adds a data quality signal for already serving model versions.
 
