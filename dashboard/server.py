@@ -4,8 +4,11 @@ import argparse
 import json
 import math
 import mimetypes
+import os
+import sqlite3
 import subprocess
 import time
+from contextlib import closing
 from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -130,6 +133,33 @@ def evidence():
     return trials()
 
 
+def drift_reports():
+    db = Path(
+        os.environ.get("RELAY_DRIFT_DB", ROOT / ".relay/stage9/drift.sqlite")
+    ).resolve()
+    if not db.is_file():
+        return {"windows": [], "alerts": []}
+    try:
+        with closing(
+            sqlite3.connect(db.as_uri() + "?mode=ro", uri=True, timeout=1)
+        ) as connection:
+            windows = [
+                json.loads(row[0])
+                for row in connection.execute(
+                    "SELECT report FROM windows ORDER BY start DESC, version LIMIT 30"
+                )
+            ]
+            alerts = [
+                {"opened": opened, "recovered": recovered, **json.loads(evidence)}
+                for opened, recovered, evidence in connection.execute(
+                    "SELECT opened,recovered,evidence FROM alerts ORDER BY opened DESC LIMIT 20"
+                )
+            ]
+    except sqlite3.Error as error:
+        raise ValueError("drift history unavailable") from error
+    return {"windows": windows, "alerts": alerts}
+
+
 class Console(BaseHTTPRequestHandler):
     cache: ClassVar[dict] = {}
     lock = Lock()
@@ -192,6 +222,7 @@ class Console(BaseHTTPRequestHandler):
             return
         readers = {
             "/api/trials": evidence,
+            "/api/drift": drift_reports,
             "/api/scaling": lambda: json.loads(
                 (ROOT / "benchmarks/stage7/comparison.json").read_text()
             ),

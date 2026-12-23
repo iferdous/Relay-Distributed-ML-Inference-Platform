@@ -1,6 +1,7 @@
 type View =
   | "Overview"
   | "Models"
+  | "Drift"
   | "Workers"
   | "Playground"
   | "Benchmark lab"
@@ -47,19 +48,20 @@ type Line = { name: string; points: Point[] };
 const views: View[] = [
   "Overview",
   "Models",
+  "Drift",
   "Workers",
   "Playground",
   "Benchmark lab",
   "System visualizer",
 ];
 const descriptions: Record<View, string> = {
+  Drift: "Compare completed sentiment predictions with a pinned reference.",
   Overview: "Gateway outcomes and worker capacity over the last minute.",
   Models:
     "Registered releases, artifact identity and observed deployment state.",
   Workers:
     "Per-process execution, readiness and resource consumption from Prometheus.",
-  Playground:
-    "Submit text and inspect the release selected by the gateway.",
+  Playground: "Submit text and inspect the release selected by the gateway.",
   "Benchmark lab":
     "Compare measured trials from the same workload and serving topology.",
   "System visualizer":
@@ -501,6 +503,130 @@ function livePanel(live: Live, workersOnly: boolean) {
     workerTable
   );
 }
+type DriftFeature = {
+  bins: string[];
+  current: number[];
+  reference: number[] | null;
+  score: number | null;
+  threshold: number | null;
+};
+type DriftWindow = {
+  start: number;
+  end: number;
+  version: string;
+  state: string;
+  reason: string;
+  offered: number;
+  sample_count: number;
+  available_sources: number;
+  expected_sources: number;
+  completion_fraction: number | null;
+  reference_id: string | null;
+  features: Record<string, DriftFeature>;
+};
+type DriftHistory = {
+  windows: DriftWindow[];
+  alerts: {
+    key: string;
+    opened: number;
+    recovered: number | null;
+    features: string[];
+  }[];
+};
+function driftPanel(history: DriftHistory) {
+  const latest =
+    history.windows.find((w) => w.reference_id !== null) ?? history.windows[0];
+  if (!latest)
+    return "<p>No drift windows recorded. Start the Stage 9 monitor to populate this view.</p>";
+  const clock = (t: number) =>
+    new Date(t * 1000).toISOString().replace("T", " ").replace(".000Z", " UTC");
+  const stale =
+    Date.now() / 1000 - latest.end > 60
+      ? '<p class="warning">Collector history is stale. Showing recorded windows.</p>'
+      : "";
+  const metrics = [
+    metric("State", latest.state),
+    metric("Completed", String(latest.sample_count)),
+    metric("Eligible", String(latest.offered)),
+    metric(
+      "Gateway coverage",
+      latest.available_sources + "/" + latest.expected_sources,
+    ),
+    metric(
+      "Completion",
+      fmt(
+        latest.completion_fraction == null
+          ? null
+          : latest.completion_fraction * 100,
+      ),
+      "%",
+    ),
+  ];
+  const features = Object.entries(latest.features)
+    .map(([name, feature]) => {
+      const share = (values: number[] | null, index: number) =>
+        values && values.reduce((a, b) => a + b, 0) > 0
+          ? fmt((100 * values[index]) / values.reduce((a, b) => a + b, 0)) + "%"
+          : "—";
+      return box(
+        name,
+        "<p>Jensen–Shannon divergence " +
+          fmt(feature.score, 4) +
+          " · threshold " +
+          fmt(feature.threshold, 4) +
+          "</p>" +
+          table(
+            ["Bin", "Window", "Reference"],
+            feature.bins.map((bin, i) => [
+              bin,
+              share(feature.current, i),
+              share(feature.reference, i),
+            ]),
+          ),
+      );
+    })
+    .join("");
+  return (
+    stale +
+    '<div class="grid">' +
+    metrics.join("") +
+    "</div><p>" +
+    esc(latest.reason) +
+    " · " +
+    esc(latest.reference_id ?? "unreferenced") +
+    " · " +
+    esc(clock(latest.start)) +
+    " to " +
+    esc(clock(latest.end)) +
+    "</p>" +
+    features +
+    box(
+      "Recent windows",
+      table(
+        ["Start", "Version", "State", "Samples", "Gateways"],
+        history.windows.map((w) => [
+          clock(w.start),
+          w.version,
+          w.state,
+          w.sample_count,
+          w.available_sources + "/" + w.expected_sources,
+        ]),
+      ),
+    ) +
+    box(
+      "Alert history",
+      table(
+        ["Opened", "Features", "Recovered"],
+        history.alerts.map((a) => [
+          clock(a.opened),
+          a.features.join(", "),
+          a.recovered ? clock(a.recovered) : "Open",
+        ]),
+      ),
+    )
+  );
+}
+
 async function load() {
   controller.abort();
   clearTimeout(timer);
@@ -541,7 +667,11 @@ async function load() {
         benchmark(rows, scaling, body);
         return;
       }
-      if (name === "Models") {
+      if (name === "Drift") {
+        body.innerHTML = driftPanel(
+          await api<DriftHistory>("/api/drift", signal),
+        );
+      } else if (name === "Models") {
         const rows = await api<Model[]>("/api/models", signal);
         body.innerHTML =
           box(
