@@ -533,41 +533,64 @@ type DriftHistory = {
     features: string[];
   }[];
 };
-function driftPanel(history: DriftHistory) {
+function driftPanel(
+  history: DriftHistory,
+  body: HTMLElement,
+  selected: string,
+  selectWindow: (window: string) => void,
+) {
   const latest =
     history.windows.find((w) => w.reference_id !== null) ?? history.windows[0];
-  if (!latest)
-    return "<p>No drift windows recorded. Start the Stage 9 monitor to populate this view.</p>";
+  if (!latest) {
+    body.innerHTML =
+      "<p>No drift windows recorded. Start the Stage 9 monitor to populate this view.</p>";
+    return;
+  }
   const clock = (t: number) =>
     new Date(t * 1000).toISOString().replace("T", " ").replace(".000Z", " UTC");
   const stale =
     Date.now() / 1000 - latest.end > 60
       ? '<p class="warning">Collector history is stale. Showing recorded windows.</p>'
       : "";
+  const label = (w: DriftWindow) =>
+    clock(w.start) + " · " + w.version + " · " + w.state;
+  const inspected =
+    history.windows.find((w) => label(w) === selected) ?? latest;
   const metrics = [
-    metric("State", latest.state),
-    metric("Completed", String(latest.sample_count)),
-    metric("Eligible", String(latest.offered)),
+    metric("State", inspected.state),
+    metric("Completed", String(inspected.sample_count)),
+    metric("Eligible", String(inspected.offered)),
     metric(
       "Gateway coverage",
-      latest.available_sources + "/" + latest.expected_sources,
+      inspected.available_sources + "/" + inspected.expected_sources,
     ),
     metric(
       "Completion",
       fmt(
-        latest.completion_fraction == null
+        inspected.completion_fraction == null
           ? null
-          : latest.completion_fraction * 100,
+          : inspected.completion_fraction * 100,
       ),
       "%",
     ),
   ];
-  const features = Object.entries(latest.features)
+  const features = Object.entries(inspected.features)
     .map(([name, feature]) => {
-      const share = (values: number[] | null, index: number) =>
-        values && values.reduce((a, b) => a + b, 0) > 0
-          ? fmt((100 * values[index]) / values.reduce((a, b) => a + b, 0)) + "%"
-          : "—";
+      const share = (values: number[] | null, index: number) => {
+        const n = values?.reduce((a, b) => a + b, 0) ?? 0;
+        if (!values || !n) return "—";
+        const percent = (100 * values[index]) / n;
+        return `<meter min="0" max="100" value="${percent}" aria-label="Share of samples"></meter> ${fmt(percent)}%`;
+      };
+      const bins =
+        "<table><thead><tr><th>Bin</th><th>Window</th><th>Reference</th></tr></thead><tbody>" +
+        feature.bins
+          .map(
+            (bin, i) =>
+              `<tr><td>${esc(bin)}</td><td>${share(feature.current, i)}</td><td>${share(feature.reference, i)}</td></tr>`,
+          )
+          .join("") +
+        "</tbody></table>";
       return box(
         name,
         "<p>Jensen–Shannon divergence " +
@@ -575,29 +598,28 @@ function driftPanel(history: DriftHistory) {
           " · threshold " +
           fmt(feature.threshold, 4) +
           "</p>" +
-          table(
-            ["Bin", "Window", "Reference"],
-            feature.bins.map((bin, i) => [
-              bin,
-              share(feature.current, i),
-              share(feature.reference, i),
-            ]),
-          ),
+          bins,
       );
     })
     .join("");
-  return (
+  body.innerHTML =
     stale +
+    select(
+      "Inspect window",
+      "drift-window",
+      ["Latest window", ...history.windows.map(label)],
+      selected,
+    ) +
     '<div class="grid">' +
     metrics.join("") +
     "</div><p>" +
-    esc(latest.reason) +
+    esc(inspected.reason) +
     " · " +
-    esc(latest.reference_id ?? "unreferenced") +
+    esc(inspected.reference_id ?? "unreferenced") +
     " · " +
-    esc(clock(latest.start)) +
+    esc(clock(inspected.start)) +
     " to " +
-    esc(clock(latest.end)) +
+    esc(clock(inspected.end)) +
     "</p>" +
     features +
     box(
@@ -623,8 +645,9 @@ function driftPanel(history: DriftHistory) {
           a.recovered ? clock(a.recovered) : "Open",
         ]),
       ),
-    )
-  );
+    );
+  field("drift-window").onchange = () =>
+    selectWindow(field("drift-window").value);
 }
 
 async function load() {
@@ -657,6 +680,7 @@ async function load() {
     simulate(body);
     return;
   }
+  let inspectedDriftWindow = "Latest window";
   async function refresh() {
     try {
       if (name === "Benchmark lab") {
@@ -668,9 +692,12 @@ async function load() {
         return;
       }
       if (name === "Drift") {
-        body.innerHTML = driftPanel(
-          await api<DriftHistory>("/api/drift", signal),
-        );
+        const history = await api<DriftHistory>("/api/drift", signal);
+        const render = (selection: string) => {
+          inspectedDriftWindow = selection;
+          driftPanel(history, body, selection, render);
+        };
+        render(inspectedDriftWindow);
       } else if (name === "Models") {
         const rows = await api<Model[]>("/api/models", signal);
         body.innerHTML =

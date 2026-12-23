@@ -339,3 +339,11 @@ pre {
     animation: none;
   }
 }
+
+#drift-window {
+  max-width: 28rem;
+}
+meter {
+  width: min(14vw, 8rem);
+  vertical-align: middle;
+}

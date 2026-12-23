@@ -13,7 +13,7 @@ python3 scripts/stage9_monitor.py
 
 The gateway flag `--drift` opts into collection. The monitor uses two private per-pod port-forwards and writes SQLite at `.relay/stage9/drift.sqlite`. Stop the monitor before running the replay, which uses the same port-forwards. Restart it after replacing a gateway pod to discover the new names. If a source disappears during observation, missing coverage is recorded and its window cannot trigger or recover an alert.
 
-In another terminal, run `bash scripts/console.sh` and open the **Drift** tab. The window lists the reference ID, time and sample count. The feature panels show current and baseline proportions, divergence and threshold. The alert history records the opening window and the recovery. The console reads SQLite without a write connection. A stale history indicator appears when the latest result is over a minute old. Set `RELAY_DRIFT_DB` before starting the console to display a recorded replay's database.
+With the [Stage 7 monitoring services](../stage7/README.md) available, run `bash scripts/console.sh` in another terminal and open the **Drift** tab. To read drift history without those services, build and run the [standalone console](../../docs/demo.md#fastest-path). The window lists the reference ID, time and sample count. Select a recent window to inspect its side-by-side histograms, divergence and threshold. The alert history records the opening window and the recovery. The console reads SQLite without a write connection. A stale history indicator appears when the latest result is over a minute old. Set `RELAY_DRIFT_DB` before starting the console to display a recorded replay's database.
 
 ## What is measured
 
