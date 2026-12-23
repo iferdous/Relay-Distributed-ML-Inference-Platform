@@ -1,0 +1,66 @@
+{
+  "model": "sentiment",
+  "version": "v1",
+  "schema": "sentiment-distribution-v1",
+  "preprocessing_revision": "bert-wordpiece-v1",
+  "model_sha256": "252cf7048af94a1599019fef35961b2bd3d6db13df0b0a4b032b92baeae31939",
+  "tokenizer_sha256": {
+    "tokenizer_config.json": "5ab9097b4149371c5fd52b2d6e26cb6f9c07c0d19fcfdda895b1adad6b57c3e0",
+    "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3"
+  },
+  "source": "original synthetic examples in fixtures/sentiment/replay.json",
+  "source_sha256": "6ca13e44fe0c4e5479445b00ea53274ec1c476969c6a66127b2c8be744535cae",
+  "population": "all successful validated logical predictions; cohort assigned at gateway validation",
+  "sample_count": 12,
+  "features": {
+    "length": {
+      "bins": [
+        "0\u201363",
+        "64\u2013159",
+        "160\u2013399",
+        "400+"
+      ],
+      "counts": [
+        6,
+        4,
+        0,
+        2
+      ],
+      "null_q99": 0.048795,
+      "threshold": 0.08
+    },
+    "truncation": {
+      "bins": [
+        "complete",
+        "truncated"
+      ],
+      "counts": [
+        12,
+        0
+      ],
+      "null_q99": 0.0,
+      "threshold": 0.08
+    },
+    "label": {
+      "bins": [
+        "negative",
+        "positive"
+      ],
+      "counts": [
+        6,
+        6
+      ],
+      "null_q99": 0.022927,
+      "threshold": 0.08
+    }
+  },
+  "calibration": {
+    "seed": 911,
+    "windows": 400,
+    "samples_per_window": 40,
+    "quantile": 0.99,
+    "margin": 0.01,
+    "floor": 0.08
+  },
+  "id": "sentiment-v1-b601e9cd2852c419"
+}
