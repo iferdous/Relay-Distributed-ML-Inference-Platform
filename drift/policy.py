@@ -88,7 +88,7 @@ def score(start, version, counts, offered, available, expected, ref, previous):
         if state == "stable" and value is not None and value >= prior["threshold"]:
             crossing.append(name)
         features[name] = {
-            "bins": labels,
+            "bins": list(labels),
             "current": counts[name],
             "score": value,
             "reference": prior["counts"] if prior else None,

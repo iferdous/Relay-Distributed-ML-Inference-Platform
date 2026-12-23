@@ -1,0 +1,24 @@
+name: Stage 9 drift monitoring
+on:
+  push:
+    paths: &paths ['drift/**', 'gateway/**', 'batcher/**', 'cmd/relay-gateway/**', 'scripts/*stage9*', 'fixtures/sentiment/drift-reference.json', '.github/workflows/stage9.yml']
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.26.12'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: go test -race ./... && go vet ./...
+      - run: python -m unittest drift.test_observer -v
+      - run: bash -n scripts/stage9_up.sh
