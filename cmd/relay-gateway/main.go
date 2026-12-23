@@ -42,6 +42,7 @@ func run() error {
 	namespace := flag.String("kubernetes-namespace", "", "use in-cluster EndpointSlice discovery in this namespace")
 	workers := flag.String("workers", "", "comma-separated name=host:port replicas")
 	policy := flag.String("routing-policy", routing.LeastOutstanding, "round-robin or least-outstanding")
+	drift := flag.Bool("drift", false, "enable bounded sentiment summaries on the metrics listener")
 	logAttempts := flag.Bool("routing-log-attempts", false, "log each replica attempt for controlled drills")
 	quarantineFailures := flag.Int("routing-quarantine-failures", 2, "consecutive unavailable attempts before quarantine")
 	cooldown := flag.Duration("routing-quarantine-cooldown", time.Second, "minimum quarantine before readiness recheck")
@@ -75,7 +76,7 @@ func run() error {
 	}
 
 	logger := slog.New(slog.NewJSONHandler(os.Stderr, nil))
-	cfg := gateway.Config{Deadline: *deadline, MaxInFlight: *maxInFlight, APIToken: token, LogAttempts: *logAttempts}
+	cfg := gateway.Config{Deadline: *deadline, MaxInFlight: *maxInFlight, APIToken: token, LogAttempts: *logAttempts, Drift: *drift}
 	var client relayv1.InferenceClient
 	var health healthpb.HealthClient
 	var connections []*grpc.ClientConn

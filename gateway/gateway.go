@@ -46,6 +46,7 @@ type Config struct {
 	Batch       *batcher.Config
 	Replicas    *routing.Pool
 	LogAttempts bool
+	Drift       bool
 	Catalog     Catalog
 }
 
@@ -60,6 +61,7 @@ type Gateway struct {
 	scheduler *batcher.Scheduler
 	routing   *replicaMetrics
 	retry     retryBudget
+	drift     *driftCollector
 }
 
 func New(cfg Config, client predictionClient, health healthpb.HealthClient, logger *slog.Logger) (*Gateway, error) {
@@ -88,11 +90,18 @@ func New(cfg Config, client predictionClient, health healthpb.HealthClient, logg
 		registerBatchGauges(g.metrics.registry, scheduler, settings.MaxItems)
 		registerModelLoad(g)
 	}
+	if cfg.Drift {
+		g.drift = newDriftCollector()
+		g.RegisterCollector(g.drift.dropped)
+	}
 	return g, nil
 }
 
 // Close releases the optional batch scheduler and any pending requests.
 func (g *Gateway) Close() {
+	if g.drift != nil {
+		g.drift.close()
+	}
 	if g.scheduler != nil {
 		g.scheduler.Close()
 	}
@@ -117,6 +126,9 @@ func (g *Gateway) RegisterCollector(collector prometheus.Collector) {
 // service and its health checks are reachable through the public port.
 func (g *Gateway) MetricsHandler() http.Handler {
 	mux := http.NewServeMux()
+	if g.drift != nil {
+		mux.HandleFunc("GET /drift/v1/windows", g.drift.snapshot)
+	}
 	gather := promhttp.HandlerFor(g.metrics.registry, promhttp.HandlerOpts{})
 	mux.HandleFunc("GET /metrics", func(w http.ResponseWriter, r *http.Request) {
 		// Materialize known counters before gathering, even before the first
@@ -248,6 +260,12 @@ func (g *Gateway) predict(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	g.metrics.demand.WithLabelValues(key.Model, key.Version).Inc()
+	var event driftEvent
+	observe := g.drift != nil && key.Model == "sentiment" && key.Schema == schemaRevision && key.Width == sentimentKey.Width
+	if observe {
+		event = sentimentDriftEvent(key, time.Now())
+		g.drift.enqueue(event)
+	}
 	if ctx.Err() != nil {
 		fail(expired)
 		return
@@ -256,6 +274,9 @@ func (g *Gateway) predict(w http.ResponseWriter, r *http.Request) {
 	if result.Err != nil || ctx.Err() != nil {
 		fail(rpcFailure(ctx, result.Err))
 		return
+	}
+	if observe {
+		g.drift.enqueue(event.success(text, result))
 	}
 	finish(http.StatusOK, "success")
 	prediction := map[string]any{"label": result.Label, "confidence": result.Confidence}

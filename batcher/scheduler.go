@@ -35,6 +35,7 @@ type Result struct {
 	ID         string
 	Label      string
 	Confidence float64
+	Truncated  bool
 	Embedding  []float32
 	Err        error
 }

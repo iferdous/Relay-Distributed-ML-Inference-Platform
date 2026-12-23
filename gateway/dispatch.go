@@ -114,7 +114,7 @@ func (g *Gateway) issue(ctx context.Context, key batcher.Key, items []batcher.It
 			return nil, batcher.ErrProtocol
 		}
 		results = append(results, batcher.Result{
-			ID: response.GetRequestId(), Label: prediction.Label, Confidence: prediction.Confidence,
+			ID: response.GetRequestId(), Label: prediction.Label, Confidence: prediction.Confidence, Truncated: prediction.Truncated,
 		})
 	}
 	g.observeWorker(reply.GetTiming())
