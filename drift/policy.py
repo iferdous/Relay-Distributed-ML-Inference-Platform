@@ -1,5 +1,6 @@
 """Pure, versioned Jensen–Shannon scoring for Relay's approved sentiment features."""
 
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -58,6 +59,11 @@ def read_reference(path=REFERENCE_PATH):
             type(x) is not int or x < 0 for x in f["counts"]
         ):
             raise ValueError("invalid reference threshold or counts")
+    identity = hashlib.sha256(
+        json.dumps({k: v for k, v in ref.items() if k != "id"}, sort_keys=True).encode()
+    ).hexdigest()[:16]
+    if ref["id"] != f"sentiment-{ref['version']}-{identity}":
+        raise ValueError("drift reference digest differs from its ID")
     if ref["sample_count"] < 1:
         raise ValueError("empty reference")
     return ref
