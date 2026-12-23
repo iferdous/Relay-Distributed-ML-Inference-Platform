@@ -1,4 +1,5 @@
 """Pure, versioned Jensen–Shannon scoring for Relay's approved sentiment features."""
+
 import json
 import math
 from pathlib import Path
@@ -53,7 +54,9 @@ def read_reference(path=REFERENCE_PATH):
         f = ref["features"][k]
         if f["bins"] != list(labels) or sum(f["counts"]) != ref["sample_count"]:
             raise ValueError("incompatible reference histogram")
-        if not 0 < f["threshold"] <= 1 or any(type(x) is not int or x < 0 for x in f["counts"]):
+        if not 0 < f["threshold"] <= 1 or any(
+            type(x) is not int or x < 0 for x in f["counts"]
+        ):
             raise ValueError("invalid reference threshold or counts")
     if ref["sample_count"] < 1:
         raise ValueError("empty reference")
@@ -65,7 +68,11 @@ def score(start, version, counts, offered, available, expected, ref, previous):
     reference = ref if version == ref["version"] else None
     complete = sample / offered if offered else None
     state, reason = "stable", "within calibrated bounds"
-    if available != expected or any(sum(c) != sample for c in counts.values()) or sample > offered:
+    if (
+        available != expected
+        or any(sum(c) != sample for c in counts.values())
+        or sample > offered
+    ):
         state, reason = "unhealthy", "missing or incomplete gateway aggregates"
     elif not reference:
         state, reason = "unreferenced", "no reference for this serving version"
@@ -81,27 +88,54 @@ def score(start, version, counts, offered, available, expected, ref, previous):
         if state == "stable" and value is not None and value >= prior["threshold"]:
             crossing.append(name)
         features[name] = {
-            "bins": labels, "current": counts[name], "score": value,
-            "reference": prior["counts"] if prior else None, "threshold": prior["threshold"] if prior else None,
+            "bins": labels,
+            "current": counts[name],
+            "score": value,
+            "reference": prior["counts"] if prior else None,
+            "threshold": prior["threshold"] if prior else None,
         }
     adjacent = previous.get("start") == start - WINDOW
-    streak = {k: (previous.get("streak", {}).get(k, 0) if adjacent else 0) + 1 for k in crossing}
+    streak = {
+        k: (previous.get("streak", {}).get(k, 0) if adjacent else 0) + 1
+        for k in crossing
+    }
     signal = [k for k in crossing if streak[k] >= 2]
     alert = previous.get("alert")
     recovery = False
-    cleared = (previous.get("clear_windows", 0) if adjacent else 0) + 1 if state == "stable" and not crossing else 0
+    cleared = (
+        (previous.get("clear_windows", 0) if adjacent else 0) + 1
+        if state == "stable" and not crossing
+        else 0
+    )
     if signal:
         state, reason = "shifted", "two consecutive windows crossed the same threshold"
         if not alert:
-            alert = {"key": f"{ref['id']}:{start-WINDOW}", "first_crossing": start-WINDOW, "features": signal}
+            alert = {
+                "key": f"{ref['id']}:{start - WINDOW}",
+                "first_crossing": start - WINDOW,
+                "features": signal,
+            }
     elif crossing:
         state, reason = "watch", "first eligible threshold crossing"
     elif alert and cleared >= 2:
         recovery, alert = True, None
     return {
-        "start": start, "end": start+WINDOW, "model": "sentiment", "version": version, "schema": SCHEMA,
-        "reference_id": reference["id"] if reference else None, "sample_count": sample, "offered": offered,
-        "completion_fraction": complete, "available_sources": available, "expected_sources": expected,
-        "state": state, "reason": reason, "features": features, "streak": streak, "alert": alert,
-        "clear_windows": cleared, "recovered": recovery,
+        "start": start,
+        "end": start + WINDOW,
+        "model": "sentiment",
+        "version": version,
+        "schema": SCHEMA,
+        "reference_id": reference["id"] if reference else None,
+        "sample_count": sample,
+        "offered": offered,
+        "completion_fraction": complete,
+        "available_sources": available,
+        "expected_sources": expected,
+        "state": state,
+        "reason": reason,
+        "features": features,
+        "streak": streak,
+        "alert": alert,
+        "clear_windows": cleared,
+        "recovered": recovery,
     }
