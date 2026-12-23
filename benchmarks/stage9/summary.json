@@ -1,0 +1,682 @@
+{
+  "windows": [
+    {
+      "start": 1798053540,
+      "state": "stable",
+      "sample_count": 72,
+      "offered": 72,
+      "available_sources": 2,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            36,
+            24,
+            0,
+            12
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            72,
+            0
+          ],
+          "score": 0.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            36,
+            36
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": null,
+      "recovered": false,
+      "phase": "normal"
+    },
+    {
+      "start": 1798053560,
+      "state": "stable",
+      "sample_count": 72,
+      "offered": 72,
+      "available_sources": 2,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            36,
+            24,
+            0,
+            12
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            72,
+            0
+          ],
+          "score": 0.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            36,
+            36
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": null,
+      "recovered": false,
+      "phase": "normal"
+    },
+    {
+      "start": 1798053580,
+      "state": "stable",
+      "sample_count": 72,
+      "offered": 72,
+      "available_sources": 2,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            36,
+            24,
+            0,
+            12
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            72,
+            0
+          ],
+          "score": 0.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            36,
+            36
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": null,
+      "recovered": false,
+      "phase": "normal"
+    },
+    {
+      "start": 1798053600,
+      "state": "watch",
+      "sample_count": 72,
+      "offered": 72,
+      "available_sources": 2,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            0,
+            0,
+            0,
+            72
+          ],
+          "score": 0.6548575458269756,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            0,
+            72
+          ],
+          "score": 1.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            72,
+            0
+          ],
+          "score": 0.31127812445913283,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": null,
+      "recovered": false,
+      "phase": "shift"
+    },
+    {
+      "start": 1798053620,
+      "state": "shifted",
+      "sample_count": 72,
+      "offered": 72,
+      "available_sources": 2,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            0,
+            0,
+            0,
+            72
+          ],
+          "score": 0.6548575458269756,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            0,
+            72
+          ],
+          "score": 1.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            72,
+            0
+          ],
+          "score": 0.31127812445913283,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": {
+        "key": "sentiment-v1-b601e9cd2852c419:1798053600",
+        "first_crossing": 1798053600,
+        "features": [
+          "length",
+          "truncation",
+          "label"
+        ]
+      },
+      "recovered": false,
+      "phase": "shift"
+    },
+    {
+      "start": 1798053640,
+      "state": "stable",
+      "sample_count": 72,
+      "offered": 72,
+      "available_sources": 2,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            36,
+            24,
+            0,
+            12
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            72,
+            0
+          ],
+          "score": 0.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            36,
+            36
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": {
+        "key": "sentiment-v1-b601e9cd2852c419:1798053600",
+        "first_crossing": 1798053600,
+        "features": [
+          "length",
+          "truncation",
+          "label"
+        ]
+      },
+      "recovered": false,
+      "phase": "recovery"
+    },
+    {
+      "start": 1798053660,
+      "state": "stable",
+      "sample_count": 72,
+      "offered": 72,
+      "available_sources": 2,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            36,
+            24,
+            0,
+            12
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            72,
+            0
+          ],
+          "score": 0.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            36,
+            36
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": null,
+      "recovered": true,
+      "phase": "recovery"
+    },
+    {
+      "start": 1798053680,
+      "state": "insufficient",
+      "sample_count": 8,
+      "offered": 8,
+      "available_sources": 2,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            2,
+            2,
+            0,
+            4
+          ],
+          "score": 0.0978548143998655,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            8,
+            0
+          ],
+          "score": 0.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            4,
+            4
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": null,
+      "recovered": false,
+      "phase": "sparse"
+    },
+    {
+      "start": 1798053700,
+      "state": "unhealthy",
+      "sample_count": 36,
+      "offered": 36,
+      "available_sources": 1,
+      "expected_sources": 2,
+      "completion_fraction": 1.0,
+      "features": {
+        "length": {
+          "bins": [
+            "0\u201363",
+            "64\u2013159",
+            "160\u2013399",
+            "400+"
+          ],
+          "current": [
+            18,
+            12,
+            0,
+            6
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            4,
+            0,
+            2
+          ],
+          "threshold": 0.08
+        },
+        "truncation": {
+          "bins": [
+            "complete",
+            "truncated"
+          ],
+          "current": [
+            36,
+            0
+          ],
+          "score": 0.0,
+          "reference": [
+            12,
+            0
+          ],
+          "threshold": 0.08
+        },
+        "label": {
+          "bins": [
+            "negative",
+            "positive"
+          ],
+          "current": [
+            18,
+            18
+          ],
+          "score": 0.0,
+          "reference": [
+            6,
+            6
+          ],
+          "threshold": 0.08
+        }
+      },
+      "alert": null,
+      "recovered": false,
+      "phase": "missing"
+    }
+  ],
+  "alerts": [
+    {
+      "key": "sentiment-v1-b601e9cd2852c419:1798053600",
+      "opened": 1798053620,
+      "recovered": 1798053660,
+      "evidence": {
+        "key": "sentiment-v1-b601e9cd2852c419:1798053600",
+        "first_crossing": 1798053600,
+        "features": [
+          "length",
+          "truncation",
+          "label"
+        ],
+        "last_observation": 1798053640
+      }
+    }
+  ],
+  "detection_seconds": 44.011,
+  "traffic": {
+    "normal": {
+      "http": {
+        "200": 216
+      },
+      "p95_ms": 106.201
+    },
+    "shift": {
+      "http": {
+        "200": 144
+      },
+      "p95_ms": 144.924
+    },
+    "recovery": {
+      "http": {
+        "200": 144
+      },
+      "p95_ms": 122.836
+    },
+    "sparse": {
+      "http": {
+        "200": 8
+      },
+      "p95_ms": 114.208
+    },
+    "missing": {
+      "http": {
+        "200": 72
+      },
+      "p95_ms": 112.165
+    }
+  }
+}

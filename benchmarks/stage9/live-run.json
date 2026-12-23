@@ -1,0 +1,2026 @@
+{
+  "reference": "sentiment-v1-b601e9cd2852c419",
+  "seed": 6209,
+  "sources": [
+    "relay-gateway-58bcc9989-82psr",
+    "relay-gateway-58bcc9989-wkmmz"
+  ],
+  "windows": [
+    {
+      "phase": "normal",
+      "start": 1798053540,
+      "sealed_at": 1798053564.0151198,
+      "traffic": [
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            104.893,
+            79.705,
+            89.798,
+            91.745,
+            103.021,
+            83.659,
+            78.594,
+            95.938,
+            79.709,
+            86.307,
+            82.128,
+            93.873,
+            85.222,
+            87.922,
+            106.201,
+            89.988,
+            79.572,
+            84.661,
+            75.078,
+            84.567,
+            73.441,
+            97.459,
+            133.422,
+            95.691,
+            90.205,
+            77.716,
+            100.177,
+            80.222,
+            136.173,
+            86.829,
+            107.068,
+            85.118,
+            90.034,
+            99.389,
+            93.466,
+            77.55
+          ],
+          "last_completion": 1798053558.954453,
+          "p50_ms": 88.86
+        },
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            74.284,
+            81.572,
+            81.781,
+            88.472,
+            84.358,
+            78.538,
+            88.45,
+            82.436,
+            84.169,
+            86.4,
+            81.496,
+            103.352,
+            76.698,
+            80.933,
+            82.681,
+            79.872,
+            74.723,
+            70.867,
+            74.593,
+            70.771,
+            87.664,
+            78.966,
+            77.652,
+            78.901,
+            83.786,
+            78.24,
+            83.923,
+            77.342,
+            85.178,
+            87.134,
+            78.513,
+            76.41,
+            93.573,
+            81.633,
+            84.037,
+            82.358
+          ],
+          "last_completion": 1798053559.1660318,
+          "p50_ms": 81.6
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053540,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": {
+          "boot": "JNZJDHXDMLV7Y34BA2263NIQJR",
+          "boot_at_unix_ns": 1798053367823039343,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053540,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "start": 1798053540,
+        "end": 1798053560,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 72,
+        "offered": 72,
+        "completion_fraction": 1.0,
+        "available_sources": 2,
+        "expected_sources": 2,
+        "state": "stable",
+        "reason": "within calibrated bounds",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              36,
+              24,
+              0,
+              12
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              72,
+              0
+            ],
+            "score": 0.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              36,
+              36
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {},
+        "alert": null,
+        "clear_windows": 1,
+        "recovered": false,
+        "missing_sources": []
+      }
+    },
+    {
+      "phase": "normal",
+      "start": 1798053560,
+      "sealed_at": 1798053584.013312,
+      "traffic": [
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            99.332,
+            79.535,
+            93.929,
+            93.33,
+            87.845,
+            87.968,
+            73.881,
+            93.226,
+            86.229,
+            94.528,
+            86.387,
+            89.564,
+            93.069,
+            94.578,
+            96.228,
+            74.721,
+            97.352,
+            91.418,
+            86.763,
+            90.709,
+            81.115,
+            104.278,
+            86.187,
+            92.145,
+            80.306,
+            80.13,
+            96.153,
+            87.748,
+            89.393,
+            86.606,
+            91.23,
+            93.253,
+            88.893,
+            86.796,
+            97.797,
+            79.64
+          ],
+          "last_completion": 1798053578.956275,
+          "p50_ms": 89.48
+        },
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            79.223,
+            81.172,
+            76.201,
+            85.535,
+            86.654,
+            81.77,
+            123.55,
+            81.66,
+            85.494,
+            82.391,
+            80.658,
+            96.444,
+            75.975,
+            100.137,
+            81.878,
+            88.798,
+            82.905,
+            76.767,
+            85.592,
+            118.934,
+            84.343,
+            81.028,
+            85.353,
+            81.181,
+            81.35,
+            82.765,
+            82.335,
+            80.008,
+            80.573,
+            85.61,
+            90.268,
+            76.395,
+            86.864,
+            83.471,
+            76.456,
+            77.076
+          ],
+          "last_completion": 1798053579.163705,
+          "p50_ms": 82.36
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053560,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": {
+          "boot": "JNZJDHXDMLV7Y34BA2263NIQJR",
+          "boot_at_unix_ns": 1798053367823039343,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053560,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "start": 1798053560,
+        "end": 1798053580,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 72,
+        "offered": 72,
+        "completion_fraction": 1.0,
+        "available_sources": 2,
+        "expected_sources": 2,
+        "state": "stable",
+        "reason": "within calibrated bounds",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              36,
+              24,
+              0,
+              12
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              72,
+              0
+            ],
+            "score": 0.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              36,
+              36
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {},
+        "alert": null,
+        "clear_windows": 2,
+        "recovered": false,
+        "missing_sources": []
+      }
+    },
+    {
+      "phase": "normal",
+      "start": 1798053580,
+      "sealed_at": 1798053604.016105,
+      "traffic": [
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            92.971,
+            79.648,
+            94.99,
+            95.029,
+            90.005,
+            85.613,
+            86.271,
+            95.173,
+            237.668,
+            89.993,
+            78.915,
+            75.994,
+            121.92,
+            84.303,
+            105.711,
+            102.42,
+            96.952,
+            89.639,
+            110.149,
+            83.987,
+            81.38,
+            89.982,
+            103.8,
+            93.672,
+            88.077,
+            74.577,
+            97.298,
+            83.727,
+            94.533,
+            80.242,
+            86.676,
+            92.396,
+            87.547,
+            97.566,
+            95.845,
+            85.185
+          ],
+          "last_completion": 1798053598.962401,
+          "p50_ms": 90.0
+        },
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            77.418,
+            92.357,
+            76.076,
+            81.476,
+            82.912,
+            82.619,
+            83.846,
+            76.776,
+            130.412,
+            84.873,
+            80.864,
+            78.375,
+            72.24,
+            94.865,
+            92.708,
+            90.81,
+            83.812,
+            75.085,
+            80.059,
+            78.475,
+            99.221,
+            81.184,
+            84.962,
+            83.921,
+            130.28,
+            82.01,
+            79.922,
+            93.433,
+            76.405,
+            83.978,
+            77.718,
+            76.978,
+            81.206,
+            77.553,
+            89.989,
+            79.401
+          ],
+          "last_completion": 1798053599.166118,
+          "p50_ms": 81.74
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053580,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": {
+          "boot": "JNZJDHXDMLV7Y34BA2263NIQJR",
+          "boot_at_unix_ns": 1798053367823039343,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053580,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "start": 1798053580,
+        "end": 1798053600,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 72,
+        "offered": 72,
+        "completion_fraction": 1.0,
+        "available_sources": 2,
+        "expected_sources": 2,
+        "state": "stable",
+        "reason": "within calibrated bounds",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              36,
+              24,
+              0,
+              12
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              72,
+              0
+            ],
+            "score": 0.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              36,
+              36
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {},
+        "alert": null,
+        "clear_windows": 3,
+        "recovered": false,
+        "missing_sources": []
+      }
+    },
+    {
+      "phase": "shift",
+      "start": 1798053600,
+      "sealed_at": 1798053624.010978,
+      "traffic": [
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            91.719,
+            79.824,
+            86.503,
+            94.696,
+            88.194,
+            89.111,
+            77.757,
+            144.924,
+            77.391,
+            90.802,
+            85.015,
+            80.877,
+            99.442,
+            96.957,
+            95.968,
+            108.712,
+            100.911,
+            121.512,
+            91.657,
+            83.065,
+            83.545,
+            99.479,
+            146.679,
+            89.857,
+            87.436,
+            75.714,
+            82.294,
+            77.22,
+            94.289,
+            81.557,
+            80.61,
+            71.567,
+            76.623,
+            79.415,
+            128.026,
+            226.538
+          ],
+          "last_completion": 1798053619.102945,
+          "p50_ms": 88.65
+        },
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            80.891,
+            85.516,
+            78.149,
+            92.67,
+            81.616,
+            96.271,
+            83.349,
+            80.97,
+            83.256,
+            88.333,
+            77.043,
+            83.15,
+            78.414,
+            87.067,
+            82.822,
+            80.901,
+            85.558,
+            73.753,
+            82.956,
+            103.786,
+            92.76,
+            78.722,
+            79.186,
+            80.658,
+            89.037,
+            85.767,
+            88.006,
+            82.281,
+            84.785,
+            83.191,
+            77.005,
+            83.37,
+            78.033,
+            74.882,
+            93.372,
+            86.832
+          ],
+          "last_completion": 1798053619.173384,
+          "p50_ms": 83.17
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053600,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                0,
+                0,
+                0,
+                36
+              ],
+              "truncation": [
+                0,
+                36
+              ],
+              "label": [
+                36,
+                0
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": {
+          "boot": "JNZJDHXDMLV7Y34BA2263NIQJR",
+          "boot_at_unix_ns": 1798053367823039343,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053600,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                0,
+                0,
+                0,
+                36
+              ],
+              "truncation": [
+                0,
+                36
+              ],
+              "label": [
+                36,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "start": 1798053600,
+        "end": 1798053620,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 72,
+        "offered": 72,
+        "completion_fraction": 1.0,
+        "available_sources": 2,
+        "expected_sources": 2,
+        "state": "watch",
+        "reason": "first eligible threshold crossing",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              0,
+              0,
+              0,
+              72
+            ],
+            "score": 0.6548575458269756,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              0,
+              72
+            ],
+            "score": 1.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              72,
+              0
+            ],
+            "score": 0.31127812445913283,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {
+          "length": 1,
+          "truncation": 1,
+          "label": 1
+        },
+        "alert": null,
+        "clear_windows": 0,
+        "recovered": false,
+        "missing_sources": []
+      }
+    },
+    {
+      "phase": "shift",
+      "start": 1798053620,
+      "sealed_at": 1798053644.011106,
+      "traffic": [
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            183.871,
+            81.364,
+            99.387,
+            85.377,
+            94.191,
+            81.872,
+            75.818,
+            96.2,
+            83.781,
+            95.892,
+            79.776,
+            80.334,
+            83.147,
+            109.287,
+            93.453,
+            99.05,
+            94.892,
+            89.561,
+            88.685,
+            102.439,
+            86.479,
+            117.801,
+            84.264,
+            85.438,
+            86.77,
+            75.079,
+            91.195,
+            84.441,
+            85.848,
+            86.553,
+            80.56,
+            84.37,
+            92.244,
+            103.889,
+            90.512,
+            85.042
+          ],
+          "last_completion": 1798053638.962292,
+          "p50_ms": 86.66
+        },
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            136.925,
+            98.97,
+            175.956,
+            85.365,
+            191.053,
+            263.775,
+            84.423,
+            80.772,
+            86.685,
+            145.532,
+            93.344,
+            79.754,
+            76.631,
+            87.813,
+            80.412,
+            86.027,
+            89.055,
+            75.335,
+            115.966,
+            99.546,
+            84.82,
+            87.346,
+            86.218,
+            87.357,
+            87.778,
+            86.121,
+            82.976,
+            82.87,
+            86.761,
+            82.116,
+            89.339,
+            79.441,
+            84.179,
+            79.442,
+            84.253,
+            86.83
+          ],
+          "last_completion": 1798053639.173603,
+          "p50_ms": 86.45
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053620,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                0,
+                0,
+                0,
+                36
+              ],
+              "truncation": [
+                0,
+                36
+              ],
+              "label": [
+                36,
+                0
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": {
+          "boot": "JNZJDHXDMLV7Y34BA2263NIQJR",
+          "boot_at_unix_ns": 1798053367823039343,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053620,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                0,
+                0,
+                0,
+                36
+              ],
+              "truncation": [
+                0,
+                36
+              ],
+              "label": [
+                36,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "start": 1798053620,
+        "end": 1798053640,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 72,
+        "offered": 72,
+        "completion_fraction": 1.0,
+        "available_sources": 2,
+        "expected_sources": 2,
+        "state": "shifted",
+        "reason": "two consecutive windows crossed the same threshold",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              0,
+              0,
+              0,
+              72
+            ],
+            "score": 0.6548575458269756,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              0,
+              72
+            ],
+            "score": 1.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              72,
+              0
+            ],
+            "score": 0.31127812445913283,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {
+          "length": 2,
+          "truncation": 2,
+          "label": 2
+        },
+        "alert": {
+          "key": "sentiment-v1-b601e9cd2852c419:1798053600",
+          "first_crossing": 1798053600,
+          "features": [
+            "length",
+            "truncation",
+            "label"
+          ]
+        },
+        "clear_windows": 0,
+        "recovered": false,
+        "missing_sources": []
+      }
+    },
+    {
+      "phase": "recovery",
+      "start": 1798053640,
+      "sealed_at": 1798053664.014192,
+      "traffic": [
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            90.886,
+            78.795,
+            134.064,
+            89.334,
+            115.38,
+            80.234,
+            78.508,
+            94.115,
+            86.874,
+            87.299,
+            83.752,
+            108.994,
+            81.011,
+            102.363,
+            97.452,
+            84.19,
+            86.783,
+            86.438,
+            93.229,
+            86.11,
+            82.867,
+            81.047,
+            95.461,
+            122.836,
+            90.602,
+            76.685,
+            95.052,
+            85.646,
+            90.054,
+            80.371,
+            99.895,
+            100.312,
+            90.635,
+            95.28,
+            96.293,
+            80.443
+          ],
+          "last_completion": 1798053658.956856,
+          "p50_ms": 89.69
+        },
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            76.776,
+            83.569,
+            72.491,
+            84.402,
+            116.601,
+            78.264,
+            86.003,
+            80.377,
+            86.005,
+            85.247,
+            79.518,
+            79.971,
+            80.198,
+            90.492,
+            84.805,
+            149.879,
+            89.611,
+            74.112,
+            76.809,
+            79.122,
+            108.164,
+            81.431,
+            83.635,
+            89.376,
+            84.018,
+            88.875,
+            86.189,
+            79.799,
+            79.106,
+            82.226,
+            78.104,
+            76.224,
+            110.729,
+            80.578,
+            86.246,
+            83.498
+          ],
+          "last_completion": 1798053659.169914,
+          "p50_ms": 83.53
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053640,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": {
+          "boot": "JNZJDHXDMLV7Y34BA2263NIQJR",
+          "boot_at_unix_ns": 1798053367823039343,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053640,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "start": 1798053640,
+        "end": 1798053660,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 72,
+        "offered": 72,
+        "completion_fraction": 1.0,
+        "available_sources": 2,
+        "expected_sources": 2,
+        "state": "stable",
+        "reason": "within calibrated bounds",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              36,
+              24,
+              0,
+              12
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              72,
+              0
+            ],
+            "score": 0.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              36,
+              36
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {},
+        "alert": {
+          "key": "sentiment-v1-b601e9cd2852c419:1798053600",
+          "first_crossing": 1798053600,
+          "features": [
+            "length",
+            "truncation",
+            "label"
+          ]
+        },
+        "clear_windows": 1,
+        "recovered": false,
+        "missing_sources": []
+      }
+    },
+    {
+      "phase": "recovery",
+      "start": 1798053660,
+      "sealed_at": 1798053684.017914,
+      "traffic": [
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            104.339,
+            85.974,
+            98.286,
+            93.469,
+            110.367,
+            85.093,
+            79.654,
+            96.305,
+            134.669,
+            112.292,
+            78.858,
+            93.568,
+            88.588,
+            104.725,
+            97.86,
+            87.754,
+            94.257,
+            98.58,
+            90.583,
+            102.075,
+            97.16,
+            131.272,
+            73.835,
+            86.025,
+            92.005,
+            155.273,
+            93.308,
+            88.952,
+            90.207,
+            81.998,
+            94.974,
+            81.614,
+            85.859,
+            85.8,
+            123.71,
+            79.669
+          ],
+          "last_completion": 1798053678.9561338,
+          "p50_ms": 93.39
+        },
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            79.416,
+            92.47,
+            75.744,
+            244.366,
+            95.856,
+            105.579,
+            84.024,
+            88.02,
+            85.999,
+            79.597,
+            80.58,
+            76.441,
+            81.089,
+            82.392,
+            83.411,
+            80.46,
+            82.818,
+            74.306,
+            75.479,
+            88.777,
+            76.192,
+            88.257,
+            76.651,
+            104.484,
+            87.481,
+            72.41,
+            85.525,
+            120.073,
+            83.672,
+            82.382,
+            77.92,
+            79.531,
+            88.543,
+            82.749,
+            77.379,
+            81.343
+          ],
+          "last_completion": 1798053679.167731,
+          "p50_ms": 82.57
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053660,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": {
+          "boot": "JNZJDHXDMLV7Y34BA2263NIQJR",
+          "boot_at_unix_ns": 1798053367823039343,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053660,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "start": 1798053660,
+        "end": 1798053680,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 72,
+        "offered": 72,
+        "completion_fraction": 1.0,
+        "available_sources": 2,
+        "expected_sources": 2,
+        "state": "stable",
+        "reason": "within calibrated bounds",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              36,
+              24,
+              0,
+              12
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              72,
+              0
+            ],
+            "score": 0.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              36,
+              36
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {},
+        "alert": null,
+        "clear_windows": 2,
+        "recovered": true,
+        "missing_sources": []
+      }
+    },
+    {
+      "phase": "sparse",
+      "start": 1798053680,
+      "sealed_at": 1798053704.017013,
+      "traffic": [
+        {
+          "http": {
+            "200": 4
+          },
+          "latency_ms": [
+            102.812,
+            114.208,
+            79.468,
+            99.437
+          ],
+          "last_completion": 1798053694.7545679,
+          "p50_ms": 101.12
+        },
+        {
+          "http": {
+            "200": 4
+          },
+          "latency_ms": [
+            74.465,
+            78.268,
+            82.807,
+            99.755
+          ],
+          "last_completion": 1798053694.964855,
+          "p50_ms": 80.54
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053680,
+          "versions": {
+            "v1": {
+              "offered": 4,
+              "length": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "truncation": [
+                4,
+                0
+              ],
+              "label": [
+                3,
+                1
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": {
+          "boot": "JNZJDHXDMLV7Y34BA2263NIQJR",
+          "boot_at_unix_ns": 1798053367823039343,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053680,
+          "versions": {
+            "v1": {
+              "offered": 4,
+              "length": [
+                1,
+                1,
+                0,
+                2
+              ],
+              "truncation": [
+                4,
+                0
+              ],
+              "label": [
+                1,
+                3
+              ]
+            }
+          }
+        }
+      },
+      "result": {
+        "start": 1798053680,
+        "end": 1798053700,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 8,
+        "offered": 8,
+        "completion_fraction": 1.0,
+        "available_sources": 2,
+        "expected_sources": 2,
+        "state": "insufficient",
+        "reason": "too few completed predictions",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              2,
+              2,
+              0,
+              4
+            ],
+            "score": 0.0978548143998655,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              8,
+              0
+            ],
+            "score": 0.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              4,
+              4
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {},
+        "alert": null,
+        "clear_windows": 0,
+        "recovered": false,
+        "missing_sources": []
+      }
+    },
+    {
+      "phase": "missing",
+      "start": 1798053700,
+      "sealed_at": 1798053724.022412,
+      "traffic": [
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            109.252,
+            78.729,
+            97.213,
+            91.424,
+            99.955,
+            79.621,
+            76.273,
+            93.895,
+            86.36,
+            83.416,
+            174.213,
+            75.373,
+            92.296,
+            90.254,
+            89.421,
+            95.506,
+            88.526,
+            102.73,
+            93.114,
+            86.052,
+            86.096,
+            90.344,
+            82.135,
+            88.994,
+            80.189,
+            75.404,
+            94.9,
+            83.209,
+            95.934,
+            79.57,
+            97.759,
+            116.129,
+            89.098,
+            98.722,
+            92.098,
+            82.341
+          ],
+          "last_completion": 1798053718.95737,
+          "p50_ms": 89.84
+        },
+        {
+          "http": {
+            "200": 36
+          },
+          "latency_ms": [
+            76.282,
+            81.222,
+            77.461,
+            85.975,
+            80.102,
+            85.392,
+            79.766,
+            80.094,
+            82.23,
+            81.171,
+            76.12,
+            78.065,
+            121.306,
+            85.466,
+            85.267,
+            98.593,
+            86.153,
+            73.85,
+            81.136,
+            77.492,
+            82.465,
+            83.339,
+            84.283,
+            81.263,
+            87.774,
+            88.521,
+            82.505,
+            79.652,
+            112.165,
+            80.974,
+            87.275,
+            78.624,
+            81.514,
+            84.518,
+            100.146,
+            74.203
+          ],
+          "last_completion": 1798053719.1584268,
+          "p50_ms": 81.87
+        }
+      ],
+      "raw": {
+        "relay-gateway-58bcc9989-82psr": {
+          "boot": "4XUTN32DYV4DMKAX6EDI2763X3",
+          "boot_at_unix_ns": 1798053364466212716,
+          "last_loss_window": 0,
+          "pending": 0,
+          "schema": "sentiment-distribution-v1",
+          "seconds": 20,
+          "start": 1798053700,
+          "versions": {
+            "v1": {
+              "offered": 36,
+              "length": [
+                18,
+                12,
+                0,
+                6
+              ],
+              "truncation": [
+                36,
+                0
+              ],
+              "label": [
+                18,
+                18
+              ]
+            }
+          }
+        },
+        "relay-gateway-58bcc9989-wkmmz": null
+      },
+      "result": {
+        "start": 1798053700,
+        "end": 1798053720,
+        "model": "sentiment",
+        "version": "v1",
+        "schema": "sentiment-distribution-v1",
+        "reference_id": "sentiment-v1-b601e9cd2852c419",
+        "sample_count": 36,
+        "offered": 36,
+        "completion_fraction": 1.0,
+        "available_sources": 1,
+        "expected_sources": 2,
+        "state": "unhealthy",
+        "reason": "missing or incomplete gateway aggregates",
+        "features": {
+          "length": {
+            "bins": [
+              "0\u201363",
+              "64\u2013159",
+              "160\u2013399",
+              "400+"
+            ],
+            "current": [
+              18,
+              12,
+              0,
+              6
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              4,
+              0,
+              2
+            ],
+            "threshold": 0.08
+          },
+          "truncation": {
+            "bins": [
+              "complete",
+              "truncated"
+            ],
+            "current": [
+              36,
+              0
+            ],
+            "score": 0.0,
+            "reference": [
+              12,
+              0
+            ],
+            "threshold": 0.08
+          },
+          "label": {
+            "bins": [
+              "negative",
+              "positive"
+            ],
+            "current": [
+              18,
+              18
+            ],
+            "score": 0.0,
+            "reference": [
+              6,
+              6
+            ],
+            "threshold": 0.08
+          }
+        },
+        "streak": {},
+        "alert": null,
+        "clear_windows": 0,
+        "recovered": false,
+        "missing_sources": [
+          "relay-gateway-58bcc9989-wkmmz"
+        ]
+      }
+    }
+  ],
+  "detection_seconds": 44.011,
+  "reference_sha256": "7baa19b22b32d93916fdbf5d025588355fcef3fe8839dd6bf7c5e3c950c27379"
+}

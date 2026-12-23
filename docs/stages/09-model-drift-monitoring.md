@@ -46,11 +46,19 @@ An operator can check a tokenizer or schema release, changes to input sources, w
 | Two versions with different tokenizers or output schemas | Observations and references remain scoped to their version and feature revision. |
 | Replay an aggregate after a retry | The record is updated or deduplicated according to the stored window identity. Alert history does not multiply for the same event. |
 
-## Verify before advancing
+## Implemented and verified
 
-- [ ] Drift data contains only approved summaries and did not add an unbounded or blocking path to inference.
-- [ ] Threshold, sample size, coverage and persistence behavior can be checked from the stored reference and window results.
-- [ ] Stable, shifted, and undersampled replay results are reproducible. Evidence includes detection delay and observed false alerts.
-- [ ] The operator can explain one detected shift and the next investigation. Any claim about prediction quality has separate label-based evidence.
+The gateway emits bounded sentiment aggregates over its private telemetry listener. A separate SQLite observer seals UTC windows and applies per-version divergence, coverage, and sustained-crossing gates. The Drift console shows both histograms, sample coverage and alert history, including historical windows.
+
+In a two-gateway live replay, long feedback shifted the truncation rate from **0% to 100%**. The alert fired after **44.011 seconds**, then recovered after two ordinary windows. Three normal windows emitted zero alerts. The sparse window was marked insufficient. All 72 predictions in the missing-source drill completed successfully, while the drift observer marked that window unhealthy. A separate seeded test observed zero false alerts across 120 synthetic normal windows. Distribution shift does not establish a change in model accuracy.
+
+[Operator guide](../../deploy/stage9/README.md) · [Replay and audit](../../benchmarks/stage9/README.md)
+
+## Verified before advancing
+
+- [x] Drift data contains only approved summaries and did not add an unbounded or blocking path to inference.
+- [x] Threshold, sample size, coverage and persistence behavior can be checked from the stored reference and window results.
+- [x] Stable, shifted, and undersampled replay results are reproducible. Evidence includes detection delay and observed false alerts.
+- [x] The operator can explain one detected shift and the next investigation. Any claim about prediction quality has separate label-based evidence.
 
 **Keep.** Reference manifest, calibration runs, feature schema, aggregate/window records, alert example and a drift runbook. Stage 10 incorporates the replay in the final demonstration.
