@@ -82,6 +82,7 @@ def experiment(out, addresses, gateways):
     assert all(collect(sources, test_start).values()), "enable --drift on every gateway"
     first = (int(time.time()) // WINDOW + 1) * WINDOW
     with ThreadPoolExecutor(max_workers=2) as clients:
+        schedule = []
         for index, phase in enumerate(PHASES):
             start = first + index * WINDOW
             amount = 4 if phase == "sparse" else 36
@@ -102,6 +103,8 @@ def experiment(out, addresses, gateways):
                 )
                 for offset, address in enumerate(addresses)
             ]
+            schedule.append((start, phase, jobs))
+        for start, phase, jobs in schedule:
             status = [job.result() for job in jobs]
             sleep_until(start + WINDOW + GRACE)
             ran = {
