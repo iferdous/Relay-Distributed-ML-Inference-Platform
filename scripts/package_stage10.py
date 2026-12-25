@@ -52,7 +52,14 @@ def items(plan):
 
 
 def package(source, target):
-    eligible = sorted(items(load(POLICY)))
+    optional = []
+    held = source / "release-held"
+    if held.is_dir():
+        optional.extend(
+            Path("release-held") / name
+            for name in ("events.json", "requests.jsonl", "audit.json")
+        )
+    eligible = sorted([*items(load(POLICY)), *optional])
     for p in eligible:
         if not (source / p).is_file():
             raise FileNotFoundError(source / p)

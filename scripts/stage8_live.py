@@ -298,11 +298,25 @@ class Study:
                         if s["Assigned"] == CANDIDATE and s["Status"] == 503
                     ]
                     assigned = [s for s in samples if s["Assigned"] == CANDIDATE]
+                    controls = [s for s in samples if s["Assigned"] == STABLE]
+                    p95 = (
+                        sorted(s["Millis"] for s in controls)[
+                            math.ceil(0.95 * len(controls)) - 1
+                        ]
+                        if controls
+                        else math.inf
+                    )
                     if (
                         len(failed) >= 5
                         and len(failed) >= 0.8 * len(assigned)
-                        and sum(s["Correct"] and s["Served"] == STABLE for s in samples)
-                        >= 10
+                        and len(controls) >= 10
+                        and sum(
+                            s["Correct"] and s["Served"] == STABLE for s in controls
+                        )
+                        / len(controls)
+                        >= 0.99
+                        and p95 <= 250
+                        and {s["Gateway"] for s in samples} == set(self.gateways)
                     ):
                         break
                     time.sleep(0.1)
