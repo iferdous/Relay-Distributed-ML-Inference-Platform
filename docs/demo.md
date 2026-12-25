@@ -1,5 +1,7 @@
 # Run and record Relay
 
+For the final replay use the [Stage 10 runbook](../deploy/stage10/README.md). With Docker stopped, the standalone console still shows the recorded comparison under **Benchmark lab → Final study**.
+
 ## Fastest path
 
 The [quick start](../README.md#quick-start) runs one real sentiment worker. The console's recorded trial explorer runs without Docker. Install Node.js 22 with npm and Python 3.12+, then run:

@@ -1,5 +1,7 @@
 # Reading the measurements
 
+The [Stage 10 report](../benchmarks/stage10/README.md) adds three alternating capacity pairs, a reliability matrix and a public-rate cost worksheet. This guide preserves the earlier controlled studies and their original run scope.
+
 ![Throughput, p95, goodput, batch caps, failover timing and latency percentiles](../benchmarks/showcase/results.png)
 
 The first row shows the mean of two trials per point with the observed range shaded. Direct dispatch used 60-second trials, size one and sixteen used 30 seconds. The cap screen is one 10-second trial per setting. The abrupt-loss timeline measures from the kill, including replacement warmup. The last panel uses full-trace client percentiles.
