@@ -1,0 +1,30 @@
+name: Stage 10 benchmark evidence
+on:
+  push:
+    paths: &paths ['benchmarks/stage10/**', 'scripts/*stage10*', '.github/workflows/stage10.yml']
+  pull_request:
+    paths: *paths
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python scripts/test_stage10.py -v
+      - run: bash -n scripts/stage10_showcase.sh
+      - name: Reconcile published results against raw samples
+        run: |
+          cd benchmarks/stage10
+          sha256sum -c raw-evidence.tar.gz.sha256
+          cd ../..
+          mkdir -p "$RUNNER_TEMP/relay-raw" "$RUNNER_TEMP/relay-audit"
+          tar -xzf benchmarks/stage10/raw-evidence.tar.gz -C "$RUNNER_TEMP/relay-raw"
+          python scripts/audit_stage10.py "$RUNNER_TEMP/relay-raw" "$RUNNER_TEMP/relay-audit"
+          cmp "$RUNNER_TEMP/relay-audit/summary.json" benchmarks/stage10/summary.json
+          cmp "$RUNNER_TEMP/relay-audit/cost.csv" benchmarks/stage10/cost.csv
