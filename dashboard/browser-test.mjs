@@ -1,5 +1,7 @@
 // Start an isolated loopback console and exercise the production bundle.
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
@@ -36,6 +38,33 @@ try {
   page.on("pageerror", (err) => errors.push(err.message));
   await page.goto(base);
   await page.getByRole("heading", { name: "Trial measurements" }).waitFor();
+  const finalResponse = await fetch(base + "/api/final-study");
+  const report = await finalResponse.json();
+  if (report) {
+    await page.selectOption("#group", "Final study");
+    await page.getByRole("heading", { name: "All paired outcomes" }).waitFor();
+    await page
+      .getByRole("heading", { name: "Observed reachability and recovery" })
+      .waitFor();
+    const rows = await page
+      .locator("section")
+      .filter({
+        has: page.getByRole("heading", { name: "All paired outcomes" }),
+      })
+      .locator("tbody tr")
+      .count();
+    assert.equal(rows, report.pairs.length * 2);
+    if (process.env.RELAY_SHOWCASE_SCREENSHOTS) {
+      const directory = resolve(process.env.RELAY_SHOWCASE_SCREENSHOTS);
+      await mkdir(directory, { recursive: true });
+      await page.setViewportSize({ width: 1440, height: 920 });
+      await page.screenshot({ path: resolve(directory, "final-goodput.png") });
+      await page
+        .getByRole("heading", { name: "Observed reachability and recovery" })
+        .scrollIntoViewIfNeeded();
+      await page.screenshot({ path: resolve(directory, "final-recovery.png") });
+    }
+  }
   await page.selectOption("#group", "Autoscaling");
   await page.getByRole("heading", { name: "Phase measurements" }).waitFor();
   await page.getByRole("cell", { name: "451.4", exact: true }).waitFor();
