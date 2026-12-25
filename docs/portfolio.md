@@ -43,3 +43,8 @@ Finally, separating control from serving lets cached routes survive a database o
 The deployment has a single local failure domain. Weighted canaries and revision-checked rollback are implemented. Drift alarms remain planned. Repeat the scaling pair in reversed order on isolated machines, add independent external availability probes, then attach a defensible node cost basis. [Architecture and tradeoffs](architecture.md) · [Stage roadmap](stages/)
 
 For the GitHub About field use “Distributed ML inference platform featuring deadline-aware batching, replica-aware routing, fault recovery, and Kubernetes-native model deployment.” Suggested topics are `machine-learning`, `distributed-systems`, `mlops`, `inference`, `golang`, `python`, `kubernetes`, `onnx`, `grpc`, `model-serving` and `performance-engineering`. The short display name is Relay. The repository slug and release history remain available at their established locations.
+
+
+## Final benchmark evidence
+
+The final three-pair study found that autoscaling used **28.5% fewer desired replica-seconds** and lowered the modeled worker allocation cost per million timely requests from **$10.50 to $8.53**. Pricing a whole node for the same interval gave the opposite result, from **$7.29 to $8.28** per million, because the fixed pool delivered more timely predictions on aggregate. Those are public-rate estimates based on measured local workload outcomes. [Final report](../benchmarks/stage10/README.md)

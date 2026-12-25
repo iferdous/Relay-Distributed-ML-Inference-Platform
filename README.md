@@ -4,9 +4,9 @@ Relay is a distributed ML inference platform engineered for efficient model serv
 
 [![Serving CI](https://github.com/iferdous/Relay-Distributed-ML-Inference-Platform/actions/workflows/stage6.yml/badge.svg)](https://github.com/iferdous/Relay-Distributed-ML-Inference-Platform/actions/workflows/stage6.yml) [![Autoscaling CI](https://github.com/iferdous/Relay-Distributed-ML-Inference-Platform/actions/workflows/stage7.yml/badge.svg)](https://github.com/iferdous/Relay-Distributed-ML-Inference-Platform/actions/workflows/stage7.yml) [![Runtime](https://img.shields.io/badge/runtime-ONNX_CPU-384569)](worker/README.md)
 
-[Quick start](#quick-start) · [Architecture](docs/architecture.md) · [Performance lab](docs/performance.md) · [Operator demo](docs/demo.md)
+[Quick start](#quick-start) · [Architecture](docs/architecture.md) · [Final benchmark](benchmarks/stage10/README.md) · [Operator demo](deploy/stage10/README.md)
 
-In local testing Relay returned **121/121 successful predictions during an abrupt worker kill** and used **45.5% fewer ready-replica seconds** on a matched autoscaling trace. Both scaling configurations missed the peak latency target. [Measurement conditions](docs/performance.md)
+Across three matched final traces, autoscaling used **28.5% fewer desired replica-seconds**. Fixed capacity delivered **8.36 median timely predictions/s** against **7.35** on HPA. The modeled whole-node cost per million timely predictions rose with HPA on this workload. [Final measurements](benchmarks/stage10/README.md)
 
 ## Demonstration
 
@@ -18,6 +18,7 @@ Run two real models, watch worker reservations and compare measured trials in th
 
 | Local ARM64 experiment | Observed outcome | Scope |
 |---|---|---|
+| Three final capacity pairs | **8.36 vs. 7.35 timely/s**, fixed four vs. HPA | Medians across matched workload repeats. Fixed passed 1/3 full-trace gates and HPA passed 0/3. [Final capacity and cost](benchmarks/stage10/README.md) |
 | Detect an input distribution shift | **44.0 s** to alert after truncation rose from 0% to 100% | Two consecutive eligible windows, plus the collection grace period. [Drift replay](benchmarks/stage9/README.md) |
 | Revert a promoted release | **3.04 s and 3.20 s** to confirm v1 on the two gateways | Live embedding requests after a 25% canary and full promotion. [Stage 8 evidence](benchmarks/stage8/README.md) |
 | Abrupt worker loss during inference | **121/121 HTTP 200**, two items retried, loss detected in 187 ms | Two warm replicas, 6 requests/s, 20 seconds. Only 87 responses met 250 ms. [Incident timeline](benchmarks/stage5-arm64/recovery.md) |
