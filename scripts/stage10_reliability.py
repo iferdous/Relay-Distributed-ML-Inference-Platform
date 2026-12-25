@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -61,6 +62,10 @@ def inventory():
                 c["type"] == "Ready" and c["status"] == "True"
                 for c in p["status"].get("conditions", [])
             ),
+            "exit_codes": {
+                c["name"]: c.get("lastState", {}).get("terminated", {}).get("exitCode")
+                for c in p["status"].get("containerStatuses", [])
+            },
             "restarts": sum(
                 s["restartCount"] for s in p["status"].get("containerStatuses", [])
             ),
@@ -104,28 +109,42 @@ def trigger(scenario, candidates):
     if len(active) < 2:
         raise RuntimeError(f"need two ready {role} replicas before injection")
     victim = min(active, key=lambda p: p["name"])
-    at = time.time()
     if scenario == "worker_kill":
-        result = subprocess.run(
+        pod = json.loads(kube("get", "pod", victim["name"], "-o", "json"))
+        container = next(
+            c for c in pod["status"]["containerStatuses"] if c["name"] == "inference"
+        )
+        match = re.fullmatch(r"containerd://([a-f0-9]{64})", container["containerID"])
+        if (
+            not match
+            or pod["spec"]["nodeName"] != "relay-stage6-control-plane"
+            or not container["ready"]
+        ):
+            raise RuntimeError(
+                "cannot identify the ready inference container on the dedicated node"
+            )
+        at = time.time()
+        # The runtime signals container PID 1 from outside its PID namespace.
+        subprocess.run(
             [
-                *K,
+                "docker",
                 "exec",
-                victim["name"],
-                "-c",
-                "inference",
-                "--",
-                "python",
-                "-c",
-                "import os, signal; os.kill(1, signal.SIGKILL)",
+                "relay-stage6-control-plane",
+                "ctr",
+                "-n",
+                "k8s.io",
+                "tasks",
+                "kill",
+                "--signal",
+                "SIGKILL",
+                match[1],
             ],
+            check=True,
             capture_output=True,
-            text=True,
-            check=False,
             timeout=10,
         )
-        if result.returncode not in (0, 137) and "exit code 137" not in result.stderr:
-            raise RuntimeError(result.stderr)
     else:
+        at = time.time()
         kube("delete", "pod", victim["name"], "--wait=false")
     return {"invoked_epoch": at, "reply_epoch": time.time(), "target": victim}
 

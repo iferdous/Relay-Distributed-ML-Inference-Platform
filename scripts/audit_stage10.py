@@ -223,6 +223,14 @@ def reliability(directory, spec):
                     detected = round(point["time"] - after, 3)
                     break
             assert detected is not None, name
+            if name == "worker_kill":
+                assert any(
+                    p["name"] == victim
+                    and p.get("exit_codes", {}).get("inference") == 137
+                    and p["restarts"] > target["restarts"]
+                    for point in points
+                    for p in point.get("pods", [])
+                )
         trials[name] = {
             "start_epoch": start,
             "trigger_elapsed_s": round(after - start, 3),
