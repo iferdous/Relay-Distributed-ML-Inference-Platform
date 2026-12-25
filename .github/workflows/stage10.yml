@@ -28,3 +28,7 @@ jobs:
           python scripts/audit_stage10.py "$RUNNER_TEMP/relay-raw" "$RUNNER_TEMP/relay-audit"
           cmp "$RUNNER_TEMP/relay-audit/summary.json" benchmarks/stage10/summary.json
           cmp "$RUNNER_TEMP/relay-audit/cost.csv" benchmarks/stage10/cost.csv
+
+          if test -d "$RUNNER_TEMP/relay-raw/baseline"; then
+            python scripts/audit_stage3_baseline.py "$RUNNER_TEMP/relay-raw/baseline" "$RUNNER_TEMP/relay-audit/baseline" --steady-only
+          fi

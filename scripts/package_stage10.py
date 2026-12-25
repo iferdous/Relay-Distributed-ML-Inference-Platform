@@ -59,6 +59,25 @@ def package(source, target):
             Path("release-held") / name
             for name in ("events.json", "requests.jsonl", "audit.json")
         )
+    baseline = source / "baseline"
+    if baseline.is_dir():
+        optional.extend(
+            Path("baseline") / name
+            for name in ("manifest.json", "summary.json", "steady.csv")
+        )
+        optional.extend(
+            Path("baseline/rate-004-trial-1") / name
+            for name in (
+                "metrics.json.gz",
+                "summary.json",
+                "gateway-before.prom",
+                "gateway-after.prom",
+                "worker-before.prom",
+                "worker-after.prom",
+                "k6.log",
+                "warmup.log",
+            )
+        )
     eligible = sorted([*items(load(POLICY)), *optional])
     for p in eligible:
         if not (source / p).is_file():
