@@ -10,9 +10,9 @@ Across three matched final traces, autoscaling used **28.5% fewer desired replic
 
 ## Demonstration
 
-[![Relay console showing measured inference trials](docs/media/console.png)](docs/media/walkthrough.gif)
+[![Relay console showing the final paired benchmark](benchmarks/stage10/console.png)](benchmarks/stage10/console-walkthrough.gif)
 
-Run two real models, watch worker reservations and compare measured trials in the [local console and demo](docs/demo.md).
+Explore the measured comparison under **Benchmark lab → Final study**. The recorded view works with Docker stopped. Use the [live demo runbook](deploy/stage10/README.md) to exercise both models, recovery, canary rollback, and drift in the local lab.
 
 ## Performance highlights
 
@@ -108,7 +108,7 @@ Go, Python, gRPC and ONNX Runtime serve requests. PostgreSQL and SeaweedFS persi
 
 ## Development roadmap
 
-Stages 1–9 ship the serving path through autoscaling, [weighted canary rollouts](deploy/stage8/README.md), and [input drift monitoring](deploy/stage9/README.md). The [final cost and reliability study](docs/stages/10-benchmarks-cost-and-showcase.md) remains planned. The current cost proxy is ready-replica time on a fixed host.
+All ten stages are complete. The [final cost and reliability study](benchmarks/stage10/README.md) quantifies the trade-offs between fully warm capacity and autoscaling. It reports observed local outcomes and separately modeled public-rate cost.
 
 ## Detailed documentation
 

@@ -63,12 +63,20 @@ Use independent cloud machines or explicitly label the measured failure domain. 
 
 Optional external reference: compare NVIDIA Triton only if you can match preprocessing, model digest, ingress scope, resources and CPU architecture. Keep the same-system control as the primary evidence for Relay's policies. [Triton dynamic batching](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html)
 
-## Verify before publishing
+## Implemented and verified
 
-- [ ] A clean checkout reproduces a valid prediction, second-model deployment, and the primary baseline.
-- [ ] Repeated controlled experiments report valid request counts, exact measurement windows, observed variation, and comparable configurations.
-- [ ] Every uptime, throughput and cost claim identifies its test scope and links to raw evidence.
-- [ ] A reader can audit what received traffic during a rollback and see why the drift alert fired.
-- [ ] The README, report, charts and demo agree. Placeholder measurements have been replaced with actual observed values before publishing.
+Three alternating-order capacity pairs used the same pinned workload in the ARM64 kind lab. The report shows valid and timely client outcomes, tail latency, HPA warmup, and both a fixed-node price basis and a worker allocation estimate. Autoscaling used 28.5% fewer desired replica-seconds. The median whole-node cost per million timely predictions rose from $7.29 to $8.28. The independent worker allocation estimate fell from $10.50 to $8.53.
+
+The reliability suite recorded 800 valid predictions from 802 issued requests. Both sampled probe series succeeded across all four windows. Gateway replacement accounted for the two deadline errors. The separate showcase sequence reproduced canary rollback and drift, with the inconclusive initial release observation retained. The fresh Compose spot check verified the current direct serving path.
+
+[Final benchmark, charts and raw archive](../../benchmarks/stage10/README.md) · [Operator runbook](../../deploy/stage10/README.md)
+
+## Verified before publishing
+
+- [x] A clean checkout reproduces a valid prediction, second-model deployment, and the primary baseline.
+- [x] Repeated controlled experiments report valid request counts, exact measurement windows, observed variation, and comparable configurations.
+- [x] Every uptime, throughput and cost claim identifies its test scope and links to raw evidence.
+- [x] A reader can audit what received traffic during a rollback and see why the drift alert fired.
+- [x] The README, report, charts and demo agree. Placeholder measurements have been replaced with actual observed values before publishing.
 
 **Keep.** Run manifests, raw metrics, derived data, chart sources, report, reproducible scripts, architecture diagram and demonstration recording. These artifacts substantiate the portfolio claim.
