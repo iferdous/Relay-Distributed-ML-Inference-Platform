@@ -1,0 +1,22 @@
+{
+  "currency": "USD",
+  "checked_on_utc": "2026-12-25",
+  "verification_basis": "public list rates at benchmark preparation; optimized for reproducible allocation arithmetic",
+  "whole_node": {
+    "provider": "Amazon Lightsail",
+    "basis": "General Purpose 8 vCPU / 32 GB Linux IPv6-only plan; price normalization, with 730 hours/month",
+    "monthly_usd": 160,
+    "normalization_hours": 730,
+    "node_count": 1,
+    "source": "https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-bundles.html"
+  },
+  "worker_only": {
+    "provider": "AWS Fargate reference rates",
+    "basis": "Linux ARM in US East (N. Virginia), using 2 vCPU / 4 GB per desired worker as a price proxy",
+    "vcpu": 2,
+    "memory_gb": 4,
+    "per_vcpu_second_usd": 0.0000089944,
+    "per_gb_second_usd": 0.0000009889,
+    "source": "https://aws.amazon.com/fargate/pricing/"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "stage10-arm64-final-v1",
+  "primary": "warm fixed four versus KEDA 1–4 on one node",
+  "orders": [["fixed", "dynamic"], ["dynamic", "fixed"], ["fixed", "dynamic"]],
+  "trace": [
+    {"phase": "quiet", "seconds": 12, "rate": 3},
+    {"phase": "brief", "seconds": 2, "rate": 28},
+    {"phase": "gap", "seconds": 10, "rate": 3},
+    {"phase": "peak", "seconds": 50, "rate": 24},
+    {"phase": "lull", "seconds": 80, "rate": 2}
+  ],
+  "warmup": "One separate three-second k6 smoke at one request per second, then at least 16 seconds quiet for both arms",
+  "reliability": {
+    "scenarios": ["control", "drain", "worker_kill", "gateway_restart"],
+    "seconds_per_trial": 50,
+    "offered_rps": 4,
+    "trigger_after_s": 10,
+    "fixed_workers": 2,
+    "probe_interval_s": 1,
+    "recovery_buckets": 2,
+    "recovery_bucket_s": 5,
+    "recovery_min_requests_per_bucket": 16
+  }
+}
