@@ -160,6 +160,12 @@ def drift_reports():
     return {"windows": windows, "alerts": alerts}
 
 
+@lru_cache(maxsize=1)
+def final_study():
+    report = ROOT / "benchmarks/stage10/summary.json"
+    return json.loads(report.read_text()) if report.is_file() else None
+
+
 class Console(BaseHTTPRequestHandler):
     cache: ClassVar[dict] = {}
     lock = Lock()
@@ -222,6 +228,7 @@ class Console(BaseHTTPRequestHandler):
             return
         readers = {
             "/api/trials": evidence,
+            "/api/final-study": final_study,
             "/api/drift": drift_reports,
             "/api/scaling": lambda: json.loads(
                 (ROOT / "benchmarks/stage7/comparison.json").read_text()

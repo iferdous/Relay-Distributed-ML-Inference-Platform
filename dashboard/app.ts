@@ -235,7 +235,138 @@ function scalingComparison(data: Scaling) {
     )
   );
 }
-function benchmark(rows: Trial[], scaling: Scaling, body: HTMLElement) {
+type FinalCapacity = Record<
+  string,
+  { median: number; min: number; max: number }
+>;
+type FinalTrial = {
+  goodput_per_s: number;
+  valid_rate: number;
+  p95_ms: number;
+  whole_node_usd_per_million: number | null;
+  allocated_workers_usd_per_million: number | null;
+};
+type FinalPhase = {
+  start_s: number;
+  goodput_per_s: number;
+  offered_rps: number;
+};
+type FinalArm = { trial: FinalTrial; phases: Record<string, FinalPhase> };
+type FinalProbe = { ok: number; n: number };
+type FinalIncident = {
+  issued: number;
+  valid: number;
+  timely: number;
+  p95_ms: number;
+  sampled_recovery_s: number | null;
+  probe: Record<"ready" | "live", FinalProbe>;
+};
+type FinalStudy = {
+  capacity: Record<"fixed" | "dynamic", FinalCapacity>;
+  pairs: { number: number; arms: Record<"fixed" | "dynamic", FinalArm> }[];
+  reliability: Record<string, FinalIncident>;
+};
+function finalStudy(study: FinalStudy) {
+  const arms = ["fixed", "dynamic"] as const;
+  const labels = { fixed: "Fixed four", dynamic: "HPA one to four" };
+  const center = (values: number[]) =>
+    [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
+  const series = arms.map((k) => ({
+    name: labels[k],
+    points: Object.entries(study.pairs[0].arms[k].phases).map(
+      ([name, p]) =>
+        [
+          p.start_s,
+          center(
+            study.pairs.map((pair) => pair.arms[k].phases[name].goodput_per_s),
+          ),
+        ] as Point,
+    ),
+  }));
+  return (
+    "<p>Matched local traces. Plotted values are medians across " +
+    study.pairs.length +
+    " pairs.</p>" +
+    box(
+      "Timely predictions across the trace",
+      chart(series, "Phase start (seconds)", "Timely predictions / s"),
+    ) +
+    box(
+      "Serving and modeled cost",
+      table(
+        [
+          "Policy",
+          "Timely/s",
+          "Valid",
+          "Client p95",
+          "Ready-replica s",
+          "Whole-node USD / million",
+          "Worker-only USD / million",
+        ],
+        arms.map((k) => {
+          const a = study.capacity[k];
+          return [
+            labels[k],
+            fmt(a.goodput_per_s.median, 2),
+            fmt(100 * a.valid_rate.median, 2) + "%",
+            fmt(a.p95_ms.median, 0) + " ms",
+            fmt(a.ready_replica_seconds.median),
+            "$" + fmt(a.whole_node_usd_per_million?.median, 2),
+            "$" + fmt(a.allocated_workers_usd_per_million?.median, 2),
+          ];
+        }),
+      ) +
+        "<p>Per million timely predictions. Whole-node and worker-only figures use separate public-rate assumptions.</p>",
+    ) +
+    box(
+      "All paired outcomes",
+      table(
+        ["Pair", "Policy", "Goodput", "Valid", "p95 ms"],
+        study.pairs.flatMap((p) =>
+          arms.map((k) => {
+            const t = p.arms[k].trial;
+            return [
+              p.number,
+              labels[k],
+              fmt(t.goodput_per_s, 2),
+              fmt(t.valid_rate * 100, 2) + "%",
+              t.p95_ms,
+            ];
+          }),
+        ),
+      ),
+    ) +
+    box(
+      "Observed reachability and recovery",
+      table(
+        [
+          "Drill",
+          "Valid / issued",
+          "Timely",
+          "Health probes",
+          "Readiness probes",
+          "Recovery confirmed",
+        ],
+        Object.entries(study.reliability).map(([name, r]) => [
+          name.replaceAll("_", " "),
+          r.valid + "/" + r.issued,
+          r.timely,
+          r.probe.live.ok + "/" + r.probe.live.n,
+          r.probe.ready.ok + "/" + r.probe.ready.n,
+          r.sampled_recovery_s == null
+            ? "—"
+            : fmt(r.sampled_recovery_s, 2) + " s",
+        ]),
+      ),
+    )
+  );
+}
+function benchmark(
+  rows: Trial[],
+  scaling: Scaling,
+  final: FinalStudy | null,
+  body: HTMLElement,
+) {
   let group = "Batch comparison",
     rate = "All",
     condition = "uniform",
@@ -250,7 +381,11 @@ function benchmark(rows: Trial[], scaling: Scaling, body: HTMLElement) {
     const experiment = select(
       "Experiment",
       "group",
-      [...new Set(rows.map((r) => r.group)), "Autoscaling"],
+      [
+        ...new Set(rows.map((r) => r.group)),
+        "Autoscaling",
+        ...(final ? ["Final study"] : []),
+      ],
       group,
     );
     const bindExperiment = () => {
@@ -259,6 +394,12 @@ function benchmark(rows: Trial[], scaling: Scaling, body: HTMLElement) {
         render();
       };
     };
+    if (group === "Final study" && final) {
+      body.innerHTML =
+        '<div class="filters">' + experiment + "</div>" + finalStudy(final);
+      bindExperiment();
+      return;
+    }
     if (group === "Autoscaling") {
       body.innerHTML =
         '<div class="filters">' +
@@ -684,11 +825,12 @@ async function load() {
   async function refresh() {
     try {
       if (name === "Benchmark lab") {
-        const [rows, scaling] = await Promise.all([
+        const [rows, scaling, final] = await Promise.all([
           api<Trial[]>("/api/trials", signal),
           api<Scaling>("/api/scaling", signal),
+          api<FinalStudy | null>("/api/final-study", signal),
         ]);
-        benchmark(rows, scaling, body);
+        benchmark(rows, scaling, final, body);
         return;
       }
       if (name === "Drift") {
